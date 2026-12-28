@@ -72,7 +72,7 @@ After a Path of Exile 2 run, players usually dump loot into several stash tabs a
 - **Safer decisions:** p25–p75 range, confidence, anti-price-fixer cleanup and a link to double-check on Trade before selling.
 - **Alerts:** different sounds for high value, medium value, ranking and analyses finished — you can leave the app running while organising your stash.
 - **History and report:** Top 3 of the session and all-time Top 3 of the league (persisted across sessions) plus a `.md` report with financial summary and full table.
-- **Looks and languages:** four themes (Scorpion, Ember, Ivory, Obsidian), UI in Portuguese, English and Spanish, 11 configurable sounds.
+- **Looks and languages:** four themes (Scorpion, Ember, Ivory, Obsidian), UI in Portuguese, English and Spanish, 12 configurable sounds.
 - **Privacy and control:** runs 100% locally, no account, no login, no telemetry, no personal data upload; uses only public APIs with cache and rate limiting.
 - **Passive and transparent:** open source (MIT) and never sends any input to the game.
 
@@ -220,11 +220,11 @@ There is no installer: the app is **portable**.
 
 ### 7.2 If the client is in another language
 
-If you copy an item with the game client in PT-BR/ES/DE/FR, the app cannot parse the text. Instead of silently ignoring it, a **toast** appears in the panel:
+If you copy an item with the game client in PT-BR/ES/DE/FR, the app cannot parse the text. Instead of silently ignoring it, it **blocks with a warning popup that only closes when you click Got it** and plays a **system alert sound**:
 
-> “Item copiado em pt-BR. O assistente lê os itens com o cliente do jogo em inglês (EN): mude o idioma do jogo para English para capturar.”
+> "Item copiado em pt-BR. Este app só lê e mapeia itens com o cliente do jogo em inglês (English). O item NÃO foi capturado. Mude o idioma do jogo para English e copie o item novamente."
 
-The toast hides after ~9 s. Switch the game language to **English** and copy again.
+Switch the game language to **English** and copy the item again. You can change/disable the alert sound in Settings → App alerts.
 
 ### 7.3 Queue, analysis and rate limits
 
@@ -438,7 +438,7 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sounds and alerts
 
-The app synthesises 11 WAV sounds in Python (no downloaded assets) and plays them through `winsound` on Windows:
+The app synthesises 12 WAV sounds in Python (no downloaded assets) and plays them through `winsound` on Windows:
 
 | Sound | Themed name |
 |---|---|
@@ -453,8 +453,9 @@ The app synthesises 11 WAV sounds in Python (no downloaded assets) and plays the
 | `podium` | Podium Announcement (default 2nd/3rd) |
 | `champion` | League Champion (default #1) |
 | `tritone` | Classic Tone (default analyses finished) |
+| `alert` | System Alert (default for blocked-action notices, inspired by the Windows alert sound) |
 
-- Each event has on/off, sound selector and **Test** button in Settings.
+- Each event has on/off, sound selector and **Test** button in Settings. The **App alerts** group controls the warning sound played when something cannot be done (default: System Alert).
 - Sound order when pricing an item is **tier → ranking → analyses finished**, with small delays so one sound does not cut the other.
 - Master volume 0–100% in 1% steps.
 - Generated WAV files live in `data\sounds\` next to the `.exe`.
@@ -475,7 +476,7 @@ The app synthesises 11 WAV sounds in Python (no downloaded assets) and plays the
 
 - **UI:** Português (Brasil), English, Español — selector in Settings; applies to panel, tray, welcome popup, sound names and `.md` report.
 - **Items:** names, bases, rarities and modifiers stay in **English** (the parser and Trade use the EN client).
-- **Parser:** **English** item text only. PT-BR/ES/DE/FR text is detected and triggers the warning toast.
+- **Parser:** **English** item text only. PT-BR/ES/DE/FR text is detected and triggers the blocking warning popup + alert sound.
 - The interface language is stored in local settings; it does not change the game language.
 
 ---
@@ -514,7 +515,7 @@ The WebView2 Runtime may be missing (common on Windows 10), or another app insta
 Check:
 1. does the top status say “Ouvindo o clipboard” (Listening to clipboard)? If it says reconnecting, restart the app;
 2. was the text actually copied? Try pasting (Ctrl+V) into Notepad — it should start with `Item Class:` or `Rarity:`;
-3. is the **game client in English**? If the toast “Item copiado em pt-BR…” appears, switch the game language to English;
+3. is the **game client in English**? If the popup “Item copiado em pt-BR…” appears, click **Got it**, switch the game language to English and copy the item again;
 4. is the mouse over the item in an open stash? The game's `Ctrl+Alt+C` only copies with an item under the cursor;
 5. check `logs\app.log` next to the `.exe` for details.
 
@@ -626,7 +627,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.6.3 (public beta).
+- **This guide version:** v0.6.4 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

@@ -4,6 +4,7 @@ import http.client
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -174,13 +175,19 @@ def test_cursor_cell_uses_scaled_grid_and_degrades_without_calibration(
         app.shutdown()
 
 
-def test_localized_item_text_sets_notice_instead_of_silent_drop(tmp_path: Path) -> None:
+def test_localized_item_text_sets_notice_instead_of_silent_drop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     assert looks_like_item_text("Item Class: Rings\nRarity: Rare\n")
     assert looks_like_item_text("Raridade: Raro\nClasse do Item: Anéis\n")
     assert looks_like_item_text("Rareza: Raro\nClase del objeto: Anillos\n")
     assert not looks_like_item_text("texto qualquer copiado do navegador")
 
     app = _make_app(tmp_path)
+    played: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(
+        "poe2loot.app.play_sound", lambda kind, volume, directory: played.append((kind, volume)) or True
+    )
     try:
         assert app.capture_text("Raridade: Raro\nClasse do Item: Botas\n") == 0
         notice = app.notice()
@@ -189,6 +196,16 @@ def test_localized_item_text_sets_notice_instead_of_silent_drop(tmp_path: Path) 
         state = app.get_state()
         assert state["notice"]["key"] == "noticeClientEnglish"
         assert state["counts"]["items"] == 0
+        # som de alerta do sistema é disparado junto com o aviso
+        assert played and played[-1][0] == "alert"
+        # respeita configuração: desligado não toca; som escolhido é usado
+        app.update_settings({"sound_alert": False})
+        played.clear()
+        assert app.capture_text("Raridade: Raro\nClasse do Item: Botas\n") == 0
+        assert played == []
+        app.update_settings({"sound_alert": True, "sound_alert_kind": "bell"})
+        assert app.capture_text("Raridade: Raro\nClasse do Item: Botas\n") == 0
+        assert played and played[-1][0] == "bell"
 
         # aviso expira depois de 2 minutos
         stored = json.loads(app.get_state_value("notice_json"))

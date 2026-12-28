@@ -156,6 +156,15 @@ _SOUNDS: dict[str, tuple[tuple[_NOTE, ...], float]] = {
         ),
         0.80,
     ),
+    "alert": (
+        (
+            (659.25, 0.00, 0.16, 0.36),  # E5 (chamada curta)
+            (880.00, 0.13, 0.44, 0.50),  # A5 (toque principal)
+            (1760.00, 0.13, 0.26, 0.14),  # A6 (brilho metálico)
+            (2637.02, 0.13, 0.16, 0.06),  # E7 (faísca)
+        ),
+        0.64,
+    ),
 }
 
 SOUND_KINDS: tuple[str, ...] = (
@@ -170,12 +179,14 @@ SOUND_KINDS: tuple[str, ...] = (
     "podium",
     "champion",
     "tritone",
+    "alert",
 )
 DEFAULT_MEDIUM_KIND = "sparkle"
 DEFAULT_HIGH_KIND = "divine"
 DEFAULT_RANK_KIND = "podium"
 DEFAULT_CHAMPION_KIND = "champion"
 DEFAULT_COMPLETE_KIND = "tritone"
+DEFAULT_ALERT_KIND = "alert"
 
 
 def normalize_sound_kind(value: object, default: str = DEFAULT_MEDIUM_KIND) -> str:

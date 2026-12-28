@@ -127,9 +127,9 @@
       </div>
       <p class="welcome-intro" data-i18n="welcomeIntro">Um jeito rápido e seguro de precificar o loot da sua stash: você aperta Ctrl+Alt+C no jogo e o app lê o clipboard uma vez, sugere o preço em Exalted, Chaos e Divine e classifica o item.</p>
       <ol class="welcome-steps">
-        <li data-i18n="howto1">Deixe este assistente aberto / minimizado na bandeja do Windows.</li>
-        <li data-i18n="howto2">No jogo, use somente uma <b>aba de stash padrão (12×12)</b> — abas Quad/Premium Plus 4× e especiais não são mapeadas. Não precisa selecionar aba no app.</li>
-        <li data-i18n="howto3">Passe o mouse sobre o item e pressione <kbd>Ctrl+Alt+C</kbd>. O item aparece aqui em ~1–3 s com o preço sugerido em <b>Exalted, Chaos e Divine</b>.</li>
+        <li data-i18n="howto1">Deixe este app aberto / minimizado na bandeja do Windows.</li>
+        <li data-i18n="howto2">No jogo, use o modo <b>janela sem bordas</b> (Borderless/Windowed Fullscreen) com o <b>cliente em inglês (English)</b> e uma <b>aba de stash padrão (12×12)</b> — abas Quad/Premium Plus 4× e especiais não são mapeadas. Não precisa selecionar aba no app.</li>
+        <li data-i18n="howto3">Passe o mouse sobre o item e pressione <kbd>Ctrl+Alt+C</kbd>. O item aparece aqui em ~1-3 s com o preço sugerido em <b>Exalted, Chaos e Divine</b>.</li>
         <li data-i18n="howto4">Itens de <b>valor médio</b> e <b>alto valor</b> tocam um alerta sonoro (liga/desliga em Configurações).</li>
         <li data-i18n="howto5">Para analisar outra stash na mesma sessão, clique em <b>+</b> para adicionar a Stash 2, 3… (ou use <b>Limpar stash</b> para reaproveitar a mesma). Ao terminar, use <b>Nova sessão</b> ou <b>Baixar relatório .md</b>.</li>
       </ol>
@@ -199,6 +199,16 @@
               </div>
               <select id="setSoundCompleteKind" class="sound-select" aria-label="Som de análises concluídas"></select>
               <button class="btn ghost small" id="btnTestComplete" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-section-title" data-i18n="soundAppGroup">Avisos do app</div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.8 21h20.4L12 2.5Zm0 6.2c.7 0 1.2.5 1.2 1.2v5.1a1.2 1.2 0 0 1-2.4 0V9.9c0-.7.5-1.2 1.2-1.2Zm0 11.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z" fill="currentColor"/></svg></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundAlert"> <span data-i18n="soundAlertLabel">Avisos do app (item não capturado)</span></label>
+                <small data-i18n="soundAlertHint">Ex.: item copiado com o cliente do jogo fora do inglês</small>
+              </div>
+              <select id="setSoundAlertKind" class="sound-select" aria-label="Som de aviso do app"></select>
+              <button class="btn ghost small" id="btnTestAlert" type="button" data-i18n="test">Testar</button>
             </div>
             <div class="sound-section-title" data-i18n="soundRankingLabel">Ranking histórico da liga</div>
             <div class="sound-card">
@@ -288,6 +298,19 @@
       <div class="welcome-footer support-footer">
         <small class="support-note" data-i18n="supportNote">Obrigado pelo apoio! ❤</small>
         <button class="btn ghost" id="btnSupportClose" type="button" data-i18n="supportClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de aviso bloqueante (ex.: item copiado com cliente fora do inglês) -->
+  <div class="modal-overlay" id="noticeModal" hidden>
+    <div class="modal confirm-modal notice-modal" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle">
+      <div class="modal-head">
+        <div class="panel-title" id="noticeTitle">⚠️ Atenção</div>
+      </div>
+      <p class="welcome-intro confirm-text" id="noticeText"></p>
+      <div class="confirm-actions">
+        <button class="btn" id="btnNoticeOk" type="button" data-i18n="noticeOk">Entendi</button>
       </div>
     </div>
   </div>

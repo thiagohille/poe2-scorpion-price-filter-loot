@@ -1,8 +1,8 @@
 const TIER_KEYS = ["junk", "medium", "high", "unknown", "pending"];
 const $ = (id) => document.getElementById(id);
 const THEMES = ["scorpion", "ember", "ivory", "obsidian"];
-const SOUND_KINDS = ["sparkle", "medium", "coin", "bell", "high", "divine", "harp", "coins", "podium", "champion", "tritone"];
-const SOUND_SELECT_IDS = ["setSoundHighKind", "setSoundMidKind", "setSoundCompleteKind", "setSoundRankKind", "setSoundChampionKind"];
+const SOUND_KINDS = ["sparkle", "medium", "coin", "bell", "high", "divine", "harp", "coins", "podium", "champion", "tritone", "alert"];
+const SOUND_SELECT_IDS = ["setSoundHighKind", "setSoundMidKind", "setSoundCompleteKind", "setSoundAlertKind", "setSoundRankKind", "setSoundChampionKind"];
 let state = null;
 let settingsDirty = false;
 let appliedLang = "";
@@ -336,7 +336,7 @@ function fillSoundSelects() {
 }
 
 function renderSettingsMeta() {
-  const s = state.settings || { language: "pt-BR", theme: "scorpion", league: state.league || "", sound_medium: true, sound_high: true, sound_volume: 0.8, sound_medium_kind: "sparkle", sound_high_kind: "divine", sound_rank: true, sound_rank_kind: "podium", sound_champion: true, sound_champion_kind: "champion", sound_complete: true, sound_complete_kind: "tritone", welcome_hidden: false };
+  const s = state.settings || { language: "pt-BR", theme: "scorpion", league: state.league || "", sound_medium: true, sound_high: true, sound_volume: 0.8, sound_medium_kind: "sparkle", sound_high_kind: "divine", sound_rank: true, sound_rank_kind: "podium", sound_champion: true, sound_champion_kind: "champion", sound_complete: true, sound_complete_kind: "tritone", sound_alert: true, sound_alert_kind: "alert", welcome_hidden: false };
   const lang = normalizeLang(s.language || "pt-BR");
   if (!settingsDirty) applyTheme(s.theme);
   if (!settingsDirty) {
@@ -350,12 +350,14 @@ function renderSettingsMeta() {
     $("setSoundRank").checked = !!s.sound_rank;
     $("setSoundChampion").checked = !!s.sound_champion;
     $("setSoundComplete").checked = s.sound_complete !== false;
+    $("setSoundAlert").checked = s.sound_alert !== false;
     fillSoundSelects();
     $("setSoundHighKind").value = SOUND_KINDS.includes(s.sound_high_kind) ? s.sound_high_kind : "divine";
     $("setSoundMidKind").value = SOUND_KINDS.includes(s.sound_medium_kind) ? s.sound_medium_kind : "sparkle";
     $("setSoundRankKind").value = SOUND_KINDS.includes(s.sound_rank_kind) ? s.sound_rank_kind : "podium";
     $("setSoundChampionKind").value = SOUND_KINDS.includes(s.sound_champion_kind) ? s.sound_champion_kind : "champion";
     $("setSoundCompleteKind").value = SOUND_KINDS.includes(s.sound_complete_kind) ? s.sound_complete_kind : "tritone";
+    $("setSoundAlertKind").value = SOUND_KINDS.includes(s.sound_alert_kind) ? s.sound_alert_kind : "alert";
     $("volLabel").textContent = `${Math.round((s.sound_volume ?? 0.8) * 100)}%`;
   }
   if (!welcomeInit) {
@@ -384,11 +386,9 @@ function renderNotice() {
   if (!n) return;
   if (String(n.id) === String(lastNoticeId)) return;
   lastNoticeId = n.id;
-  const el = $("toast");
-  el.textContent = t(n.key, n.params || {});
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 9000);
+  $("noticeTitle").textContent = t("noticeTitle");
+  $("noticeText").textContent = t(n.key, n.params || {});
+  openModal("noticeModal");
 }
 
 function renderSupport() {
@@ -552,6 +552,7 @@ $("setSoundMid").addEventListener("change", () => { settingsDirty = true; });
 $("setSoundRank").addEventListener("change", () => { settingsDirty = true; });
 $("setSoundChampion").addEventListener("change", () => { settingsDirty = true; });
 $("setSoundComplete").addEventListener("change", () => { settingsDirty = true; });
+$("setSoundAlert").addEventListener("change", () => { settingsDirty = true; });
 SOUND_SELECT_IDS.forEach((id) => $(id).addEventListener("change", () => { settingsDirty = true; }));
 $("setVolume").addEventListener("input", () => {
   settingsDirty = true;
@@ -588,6 +589,7 @@ $("btnSupport").addEventListener("click", () => openModal("supportModal"));
 $("footerSupport").addEventListener("click", (e) => { e.preventDefault(); openModal("supportModal"); });
 $("btnCloseSupport").addEventListener("click", () => closeModal("supportModal"));
 $("btnSupportClose").addEventListener("click", () => closeModal("supportModal"));
+$("btnNoticeOk").addEventListener("click", () => closeModal("noticeModal"));
 $("btnCopyBtc").addEventListener("click", () => copySupportValue(String((state && state.support_bitcoin) || ""), $("btnCopyBtc")));
 $("btnCopyPix").addEventListener("click", () => copySupportValue(String((state && state.support_pix) || ""), $("btnCopyPix")));
 document.querySelectorAll(".modal-overlay").forEach((overlay) => {
@@ -597,11 +599,13 @@ document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     else if (overlay.id === "confirmModal") closeModal("confirmModal");
     else if (overlay.id === "clearModal") closeModal("clearModal");
     else if (overlay.id === "supportModal") closeModal("supportModal");
+    else if (overlay.id === "noticeModal") return;
     else { settingsDirty = false; closeModal(overlay.id); renderSettingsMeta(); }
   });
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (!$("noticeModal").hidden) return;
   if (!$("supportModal").hidden) closeModal("supportModal");
   else if (!$("clearModal").hidden) closeModal("clearModal");
   else if (!$("confirmModal").hidden) closeModal("confirmModal");
@@ -625,6 +629,8 @@ $("btnSaveSettings").addEventListener("click", async () => {
     sound_champion_kind: $("setSoundChampionKind").value,
     sound_complete: $("setSoundComplete").checked,
     sound_complete_kind: $("setSoundCompleteKind").value,
+    sound_alert: $("setSoundAlert").checked,
+    sound_alert_kind: $("setSoundAlertKind").value,
   };
   try {
     const r = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -647,6 +653,7 @@ $("btnTestMid").addEventListener("click", () => testSound($("setSoundMidKind").v
 $("btnTestRank").addEventListener("click", () => testSound($("setSoundRankKind").value));
 $("btnTestChampion").addEventListener("click", () => testSound($("setSoundChampionKind").value));
 $("btnTestComplete").addEventListener("click", () => testSound($("setSoundCompleteKind").value));
+$("btnTestAlert").addEventListener("click", () => testSound($("setSoundAlertKind").value));
 
 // tooltip do mapa (tema do app)
 const stashOverlayEl = $("stashOverlay");

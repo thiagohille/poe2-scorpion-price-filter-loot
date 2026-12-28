@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.3-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.4-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 > **100% manual e conduzido por você — nada é automatizado.** Você organiza a stash, passa o mouse e aperta `Ctrl+Alt+C` você mesmo, lê os modificadores/filtros do item e o preço sugerido no app, decide o que vender, anuncia manualmente no site oficial do Trade e vende por gold o que considerar **Junk** — tudo à mão no jogo. O app nunca joga por você.
@@ -76,7 +76,7 @@ Os Termos de Uso da GGG (cláusula de software de terceiros/automação, conheci
 
 ## Como usar
 
-1. Abra a **aba de stash padrão 12×12** no jogo (não use Quad / Premium 4× / abas especiais).
+1. No jogo, use o modo **janela sem bordas** (Borderless/Windowed Fullscreen) com o **cliente em inglês (English)** e abra a **aba de stash padrão 12×12** (não use Quad / Premium 4× / abas especiais).
 2. Passe o mouse sobre o item e pressione **`Ctrl+Alt+C`** (cópia manual). Em ~1–3 s o item aparece no painel com a arte oficial, o preço sugerido e a faixa.
 3. Continue despejando o loot e copiando os itens; itens de valor médio/alto tocam os sons configurados (e um toque curto quando o último pendente termina).
 4. Precisa de outra stash na mesma sessão? Clique em **+** (`Stash 2`, `Stash 3`…). Para reaproveitar a mesma, use **Limpar stash**.
@@ -90,7 +90,7 @@ Os Termos de Uso da GGG (cláusula de software de terceiros/automação, conheci
 - **Câmbio:** chips de Divine / Chaos / Exalted com ícones oficiais; atualizado **ao abrir o app** e automaticamente a cada **15 minutos** (`↻ Atualizar` também funciona).
 - **Temas:** Scorpion (roxo + azul neon, padrão), Ember, Marfim e Obsidiana — pré-visualização ao vivo nas Configurações, persistido localmente.
 - **Idiomas (só interface):** Português (Brasil), English, Español. Nomes/bases/raridades dos itens ficam em inglês.
-- **11 sons configuráveis:** alertas de faixa, ranking histórico da liga e o toque de "análises concluídas"; volume de 1 em 1%; botão Testar para cada som.
+- **12 sons configuráveis:** alertas de faixa, ranking histórico da liga, o toque de "análises concluídas" e um **alerta do sistema** (para ações bloqueadas, como item copiado com o cliente fora do inglês); volume de 1 em 1%; botão Testar para cada som.
 - **Seletor de liga:** liga atual, Standard, Hardcore, HC liga (lista do Trade oficial); ao trocar, recarrega câmbio e ranking histórico daquela liga.
 - **Relatório `.md`:** resumo da sessão no idioma da interface, salvo como `relatorio-poe2-AAAAMMDD-HHMM.md` pelo diálogo nativo de salvar.
 - **Catálogo de arte embutido:** `item_catalog.json.gz` (dump do ExileData: base/unique → caminho DDS da arte, tamanho exato na stash, classe e variantes como Tournament Mail por implícito). Ícones vêm do espelho `art.pobredux.com` com fallback no `cdn.poe2db.tw` e são cacheados localmente.
@@ -145,9 +145,9 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.6.3 beta)
+## Limitações conhecidas (v0.6.4 beta)
 
-- **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o painel mostra um aviso pedindo para mudar o jogo para English (outros idiomas ainda não são interpretados).
+- **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
 - **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).
 - **Moedas de barter** (`waystone-N`) não são convertidas → item fica ⚪ sem preço.
 - **Itens novos após um patch** podem faltar no catálogo embutido até rodar `scripts/build_item_catalog.py`; o app usa o poe2db e depois o recorte do jogo como fallback.
@@ -189,7 +189,7 @@ src/poe2loot/
   app.py                         # app principal: observador passivo, worker de preço, API HTTP, bandeja, WebView2
   item_catalog.py                # catálogo local de arte/tamanho (ExileData)
   item_sizes.py                  # prior de tamanho (catálogo exato + fallback por classe/base)
-  sounds.py                      # alertas sonoros sintetizados (11 sons)
+  sounds.py                      # alertas sonoros sintetizados (12 sons)
   i18n.py                        # textos de bandeja/relatório (PT/EN/ES)
   parser/ market/ pricing/       # parser EN, clientes Trade2/PoE2Scout, motor de preço
   ingest/                        # leitura de clipboard, sonda de janela, visão (tudo passivo)

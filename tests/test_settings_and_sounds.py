@@ -34,6 +34,7 @@ def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
     assert 1.0 <= dur_h <= 1.3
     assert medium != high
     # catálogo ampliado: todos os sons geram WAV válido, com durações distintas
+    assert "alert" in SOUND_KINDS
     wavs = {kind: build_wav(kind, 0.8) for kind in SOUND_KINDS}
     for kind, data in wavs.items():
         assert data[:4] == b"RIFF"

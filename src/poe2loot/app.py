@@ -53,6 +53,7 @@ from poe2loot.parser import StatsIndex, parse_clipboard
 from poe2loot.pricing.engine import PricingEngine
 from poe2loot.pricing.queue import BudgetExhausted, RequestBudget
 from poe2loot.sounds import (
+    DEFAULT_ALERT_KIND,
     DEFAULT_CHAMPION_KIND,
     DEFAULT_COMPLETE_KIND,
     DEFAULT_HIGH_KIND,
@@ -347,6 +348,8 @@ class AppState:
             "sound_champion_kind": DEFAULT_CHAMPION_KIND,
             "sound_complete": True,
             "sound_complete_kind": DEFAULT_COMPLETE_KIND,
+            "sound_alert": True,
+            "sound_alert_kind": DEFAULT_ALERT_KIND,
             "welcome_hidden": False,
         }
 
@@ -372,6 +375,7 @@ class AppState:
                     "sound_rank",
                     "sound_champion",
                     "sound_complete",
+                    "sound_alert",
                     "welcome_hidden",
                 ):
                     if isinstance(loaded.get(key), bool):
@@ -382,6 +386,7 @@ class AppState:
                     "sound_rank_kind",
                     "sound_champion_kind",
                     "sound_complete_kind",
+                    "sound_alert_kind",
                 ):
                     merged[key] = normalize_sound_kind(loaded.get(key), str(merged[key]))
                 volume = loaded.get("sound_volume")
@@ -407,6 +412,7 @@ class AppState:
             "sound_rank",
             "sound_champion",
             "sound_complete",
+            "sound_alert",
             "welcome_hidden",
         ):
             if key in payload:
@@ -417,6 +423,7 @@ class AppState:
             "sound_rank_kind",
             "sound_champion_kind",
             "sound_complete_kind",
+            "sound_alert_kind",
         ):
             if key in payload:
                 current[key] = normalize_sound_kind(payload.get(key), str(current[key]))
@@ -734,6 +741,20 @@ class AppState:
             self.play_complete_sound()
         except Exception:  # noqa: BLE001
             LOGGER.debug("falha ao tocar som de análises concluídas", exc_info=True)
+
+    def play_alert_sound(self) -> bool:
+        """Som de alerta quando algo não pode ser feito (ex.: item copiado com cliente fora do inglês)."""
+        cfg = self.settings()
+        if not cfg.get("sound_alert", True):
+            return False
+        kind = normalize_sound_kind(cfg.get("sound_alert_kind"), DEFAULT_ALERT_KIND)
+        return play_sound(kind, float(cfg.get("sound_volume", 0.8)), self.base_dir / "data" / "sounds")
+
+    def _play_alert_sound_safe(self) -> None:
+        try:
+            self.play_alert_sound()
+        except Exception:  # noqa: BLE001
+            LOGGER.debug("falha ao tocar som de alerta", exc_info=True)
 
     def _tier_sound_kind(self, tier: str) -> str:
         cfg = self.settings()
@@ -1478,6 +1499,7 @@ class AppState:
             lang = localized_item_header_language(text)
             if lang is not None:
                 self.set_notice("noticeClientEnglish", lang=lang)
+                self._play_alert_sound_safe()
             return 0
         with self._lock:
             session_id = self._ensure_session()

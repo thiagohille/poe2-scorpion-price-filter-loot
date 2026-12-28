@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.6.4] — 2026-12-28 (public beta)
+
+- **"How to use" updated:** the welcome/help steps now explicitly require the game in **borderless/windowed fullscreen** mode, the **game client in English**, and a **standard 12×12 stash tab** (plus the existing steps for Ctrl+Alt+C, sounds and sessions).
+- **Blocking warning popup for non-English items:** copying an item with the client in PT-BR/ES/DE/FR now opens a modal warning that must be acknowledged with **Got it / Entendi** (cannot be dismissed by clicking outside or Esc), stating clearly that the item was not captured. Replaces the old auto-hiding toast.
+- **System Alert sound:** new `alert` sound (inspired by the Windows alert tone, 12th sound in the catalog) played together with blocked-action notices. New **Settings → App alerts** card with enable toggle, sound selector and Test button (`sound_alert`, `sound_alert_kind` settings; enabled by default).
+- 142 tests passing (new coverage for the alert sound and settings toggle).
+
+[0.6.4]: ../../releases/tag/v0.6.4
+
 ## [0.6.3] — 2026-12-28 (public beta)
 
 - **Height-based proportional grid estimate for non-16:9 resolutions:** grid fallback now scales from the 2560×1440 reference by `client_height / 1440` and accepts any window where the 12×12 grid fits (not only 16:9). This covers 16:10 (e.g. 1920×1200, 2560×1600) and 21:9 ultrawide (e.g. 3440×1440, 2560×1080) as an estimate (`scaled` status + banner on the map) until validated per aspect ratio; 1920×1080 and 2560×1440 remain exact. Narrow/portrait windows where the grid does not fit stay `missing`.

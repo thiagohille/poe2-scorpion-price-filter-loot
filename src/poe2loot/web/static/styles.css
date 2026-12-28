@@ -506,3 +506,11 @@ footer::before { content:""; position:absolute; top:0; left:50%; transform:trans
 .support-btc-address { flex:1 1 260px; min-width:0; padding:5px 8px; border-radius:6px; background:var(--input-bg); border:1px solid var(--line); color:var(--text-soft); font-family:Consolas, "Cascadia Mono", monospace; font-size:12px; word-break:break-all; text-align:center; }
 .support-link.paypal { background: linear-gradient(135deg, #0070ba, #003087); color: #fff; border: 1px solid #66b9e8; box-shadow: 0 6px 20px rgba(0, 112, 186, .25); }
 .support-link.paypal:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+
+/* modal de aviso bloqueante (ex.: item copiado com cliente fora do inglês) e alerta do sistema */
+#noticeModal { z-index: 85; }
+.notice-modal { width: min(560px, 96vw); border-top: 3px solid var(--yellow); }
+.notice-modal .panel-title { color: var(--yellow); }
+.sound-ico-alert { color: var(--yellow); border-color: var(--badge-medium-border); background: var(--badge-medium-bg); }
+.sound-ico-alert svg { width: 16px; height: 16px; display: block; fill: currentColor; }

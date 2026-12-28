@@ -72,7 +72,7 @@ O nome “Dump & Sleep” resume a filosofia: você despeja o loot e deixa o app
 - **Mais segurança na decisão:** faixa p25–p75, confiança, limpeza de anúncios suspeitos (anti-price-fixer) e link para conferir no Trade antes de vender.
 - **Alertas:** sons diferentes para itens de alto valor, valor médio, ranking e fim das análises — você pode deixar o app rodando enquanto organiza a stash.
 - **Histórico e relatório:** ranking Top 3 da sessão e Top 3 histórico da liga (persistente entre sessões) + relatório `.md` com resumo financeiro e tabela completa.
-- **Visual e idiomas:** quatro temas (Scorpion, Ember, Marfim, Obsidiana), interface em Português, Inglês e Espanhol, 11 sons configuráveis.
+- **Visual e idiomas:** quatro temas (Scorpion, Ember, Marfim, Obsidiana), interface em Português, Inglês e Espanhol, 12 sons configuráveis.
 - **Privacidade e controle:** roda 100% local, sem conta, sem login, sem telemetria, sem envio de dados pessoais; usa apenas APIs públicas com cache e rate-limit.
 - **Passivo e transparente:** o código é aberto (MIT) e não envia nenhum input ao jogo.
 
@@ -220,11 +220,11 @@ Não há instalador: o app é **portátil**.
 
 ### 7.2 O que acontece se o cliente estiver em outro idioma
 
-Se você copiar um item com o cliente em PT-BR/ES/DE/FR, o app não consegue interpretar o texto. Em vez de ignorar em silêncio, aparece um **toast** no painel:
+Se você copiar um item com o cliente em PT-BR/ES/DE/FR, o app não consegue interpretar o texto. Em vez de ignorar em silêncio, ele **bloqueia com um popup de aviso que só fecha ao clicar em Entendi** e toca um **som de alerta do sistema**:
 
-> “Item copiado em pt-BR. O assistente lê os itens com o cliente do jogo em inglês (EN): mude o idioma do jogo para English para capturar.”
+> "Item copiado em pt-BR. Este app só lê e mapeia itens com o cliente do jogo em inglês (English). O item NÃO foi capturado. Mude o idioma do jogo para English e copie o item novamente."
 
-O toast some em ~9 s. Troque o idioma do jogo para **English** e copie novamente.
+Troque o idioma do jogo para **English** e copie novamente. O som do alerta pode ser trocado/desligado em Configurações → Avisos do app.
 
 ### 7.3 Fila, análise e rate limit
 
@@ -438,7 +438,7 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sons e alertas
 
-O app sintetiza 11 sons em WAV (sem baixar assets) e toca via `winsound` no Windows:
+O app sintetiza 12 sons em WAV (sem baixar assets) e toca via `winsound` no Windows:
 
 | Som | Nome temático |
 |---|---|
@@ -453,8 +453,9 @@ O app sintetiza 11 sons em WAV (sem baixar assets) e toca via `winsound` no Wind
 | `podium` | Anúncio de Pódio (padrão 2º/3º lugar) |
 | `champion` | Campeão da Liga (padrão Top 1) |
 | `tritone` | Toque Clássico (padrão de análises concluídas) |
+| `alert` | Alerta do Sistema (padrão de avisos de ação bloqueada, inspirado no aviso do Windows) |
 
-- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações.
+- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações. O grupo **Avisos do app** controla o som de alerta disparado quando algo não pode ser feito (padrão: Alerta do Sistema).
 - A ordem dos sons ao precificar um item é **faixa → ranking → análises concluídas**, com pequenos atrasos para não cortar um som no outro.
 - Volume geral de 0% a 100% em passos de 1%.
 - Os arquivos ficam em `data\sounds\` ao lado do `.exe`.
@@ -475,7 +476,7 @@ O app sintetiza 11 sons em WAV (sem baixar assets) e toca via `winsound` no Wind
 
 - **Interface:** Português (Brasil), English, Español — seletor nas Configurações; vale para painel, bandeja, popup de boas-vindas, sons (nomes) e relatório `.md`.
 - **Itens:** nomes, bases, raridades e modificadores permanecem em **inglês** (o parser e o Trade usam o cliente EN).
-- **Parser:** apenas textos de item em **inglês**. Texto em PT-BR/ES/DE/FR é detectado e gera o toast de aviso.
+- **Parser:** apenas textos de item em **inglês**. Texto em PT-BR/ES/DE/FR é detectado e gera o popup bloqueante de aviso + som de alerta.
 - O idioma da interface é salvo nas configurações locais; não altera o idioma do jogo.
 
 ---
@@ -514,7 +515,7 @@ O WebView2 Runtime pode não estar instalado (comum no Windows 10) ou há outra 
 Verifique:
 1. o status no topo está “Ouvindo o clipboard”? (se “Reconectando…”, o processo pode ter travado; reinicie);
 2. o texto foi copiado de verdade? Teste colar (Ctrl+V) em um bloco de notas — deve começar com `Item Class:` ou `Rarity:`;
-3. o **cliente do jogo está em inglês**? Se aparecer o toast “Item copiado em pt-BR…”, troque o idioma do jogo para English;
+3. o **cliente do jogo está em inglês**? Se aparecer o popup “Item copiado em pt-BR…”, clique em **Entendi**, troque o idioma do jogo para English e copie o item de novo;
 4. o item realmente está em uma stash com o mouse sobre ele? O `Ctrl+Alt+C` só existe com o item sob o cursor;
 5. veja `logs\app.log` ao lado do `.exe` para detalhes.
 
@@ -626,7 +627,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.6.3 (beta público).
+- **Versão deste guia:** v0.6.4 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 
