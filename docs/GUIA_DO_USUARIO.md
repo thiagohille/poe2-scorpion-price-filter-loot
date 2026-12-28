@@ -72,7 +72,7 @@ O nome “Dump & Sleep” resume a filosofia: você despeja o loot e deixa o app
 - **Mais segurança na decisão:** faixa p25–p75, confiança, limpeza de anúncios suspeitos (anti-price-fixer) e link para conferir no Trade antes de vender.
 - **Alertas:** sons diferentes para itens de alto valor, valor médio, ranking e fim das análises — você pode deixar o app rodando enquanto organiza a stash.
 - **Histórico e relatório:** ranking Top 3 da sessão e Top 3 histórico da liga (persistente entre sessões) + relatório `.md` com resumo financeiro e tabela completa.
-- **Visual e idiomas:** quatro temas (Scorpion, Ember, Marfim, Obsidiana), interface em Português, Inglês e Espanhol, 12 sons configuráveis.
+- **Visual e idiomas:** quatro temas (Scorpion, Ember, Marfim, Obsidiana), interface em Português, Inglês e Espanhol, 11 sons configuráveis.
 - **Privacidade e controle:** roda 100% local, sem conta, sem login, sem telemetria, sem envio de dados pessoais; usa apenas APIs públicas com cache e rate-limit.
 - **Passivo e transparente:** o código é aberto (MIT) e não envia nenhum input ao jogo.
 
@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.1` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.2` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -451,24 +451,24 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sons e alertas
 
-O app sintetiza 12 sons em WAV (sem baixar assets) com síntese moderna (FM/aditiva + ruído filtrado + reverb multi-tap, sem ondas 8-bit) e toca via `winsound` no Windows:
+O app sintetiza 11 sons em WAV (sem baixar assets) com síntese moderna (FM/aditiva + ruído filtrado + reverb multi-tap, sem ondas 8-bit) e toca via `winsound` no Windows:
 
 | Som | Nome exibido |
 |---|---|
 | `sparkle` | Brilho (padrão de valor médio) |
-| `medium` | Cristal |
-| `coin` | Moeda |
-| `bell` | Sino |
-| `high` | Celebração |
-| `divine` | Orbe Divino (padrão de alto valor) |
-| `harp` | Arpejo |
-| `coins` | Chuva de Moedas |
+| `medium` | Cristal (padrão de "análises concluídas") |
+| `tritone` | Três Notas (padrão de alto valor) |
+| `bell` | Sino (padrão de avisos do app) |
 | `podium` | Pódio (padrão de 2º/3º lugar) |
 | `champion` | Campeão (padrão de Top 1) |
-| `tritone` | Três Notas (padrão de "análises concluídas") |
-| `alert` | Alerta (padrão de ação bloqueada; três pulsos duplos ascendentes E5→B5, feito para chamar atenção) |
+| `droplet` | Gota (candidato novo) |
+| `kalimba` | Kalimba (candidato novo) |
+| `vibes` | Vibrafone (candidato novo) |
+| `cascade` | Cascata (candidato novo) |
+| `pulse` | Pulso (candidato novo) |
 
-- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações. O grupo **Avisos do app** controla o som de alerta disparado quando algo não pode ser feito (padrão: **Alerta**).
+- Padrões: alto valor = **Três Notas**, valor médio = **Brilho**, análises concluídas = **Cristal**, avisos do app = **Sino**, 2º/3º lugar = **Pódio**, Top 1 = **Campeão**. Os 6 sons antigos (Moeda, Celebração, Orbe Divino, Arpejo, Chuva de Moedas e Alerta) saíram do catálogo; entraram 5 candidatos novos para testar.
+- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações. O grupo **Avisos do app** controla o som de alerta disparado quando algo não pode ser feito (padrão: **Sino**).
 - A ordem dos sons ao precificar um item é **faixa → ranking → análises concluídas**, com pequenos atrasos para não cortar um som no outro.
 - Volume geral de 0% a 100% em passos de 1%.
 - Os arquivos ficam em `data\sounds\` ao lado do `.exe` (gerados sob demanda, com a versão da síntese no nome).
@@ -640,7 +640,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.1 (beta público).
+- **Versão deste guia:** v0.8.2 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

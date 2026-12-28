@@ -25,17 +25,34 @@ def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
     from poe2loot.sounds import SOUND_KINDS, sound_duration
 
     medium = build_wav("medium", 0.8)
-    high = build_wav("high", 0.8)
-    assert medium[:4] == b"RIFF" and high[:4] == b"RIFF"
+    long_sound = build_wav("cascade", 0.8)
+    assert medium[:4] == b"RIFF" and long_sound[:4] == b"RIFF"
     ch_m, width_m, rate_m, dur_m = _wav_info(medium)
-    ch_h, width_h, rate_h, dur_h = _wav_info(high)
+    ch_h, width_h, rate_h, dur_h = _wav_info(long_sound)
     assert (ch_m, width_m, rate_m) == (1, 2, 44100)
     assert (ch_h, width_h, rate_h) == (1, 2, 44100)
     assert 0.5 <= dur_m <= 0.7
     assert 1.0 <= dur_h <= 1.3
-    assert medium != high
-    # catálogo ampliado: todos os sons geram WAV válido, com durações distintas
-    assert "alert" in SOUND_KINDS
+    assert medium != long_sound
+    # catálogo curado: ficam os 6 sons aprovados + 5 candidatos novos; os 6 antigos removidos saem
+    from poe2loot.sounds import normalize_sound_kind
+
+    assert set(SOUND_KINDS) == {
+        "sparkle",
+        "medium",
+        "tritone",
+        "bell",
+        "podium",
+        "champion",
+        "droplet",
+        "kalimba",
+        "vibes",
+        "cascade",
+        "pulse",
+    }
+    for removed in ("coin", "high", "divine", "harp", "coins", "alert"):
+        assert removed not in SOUND_KINDS
+        assert normalize_sound_kind(removed, "sparkle") == "sparkle"
     wavs = {kind: build_wav(kind, 0.8) for kind in SOUND_KINDS}
     for kind, data in wavs.items():
         assert data[:4] == b"RIFF"
@@ -44,9 +61,9 @@ def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
         assert duration == pytest.approx(sound_duration(kind), abs=0.02)
     assert len(set(wavs.values())) == len(SOUND_KINDS)
     # volume 0 gera silêncio; volume 1 difere do volume 0.5
-    silent = build_wav("high", 0.0)
+    silent = build_wav("tritone", 0.0)
     assert set(silent[44:]) == {0}
-    assert build_wav("high", 1.0) != build_wav("high", 0.5)
+    assert build_wav("tritone", 1.0) != build_wav("tritone", 0.5)
     with pytest.raises(ValueError):
         build_wav("inexistente")
 
@@ -89,6 +106,123 @@ def test_settings_roundtrip_persists_without_stash_names(tmp_path: Path) -> None
         assert reopened.stashes() == [1] and reopened.get_active_stash() == 1
     finally:
         reopened.shutdown()
+
+
+def test_default_sound_preset_and_legacy_migration(tmp_path: Path) -> None:
+    from poe2loot.sounds import (
+        DEFAULT_ALERT_KIND,
+        DEFAULT_CHAMPION_KIND,
+        DEFAULT_COMPLETE_KIND,
+        DEFAULT_HIGH_KIND,
+        DEFAULT_MEDIUM_KIND,
+        DEFAULT_RANK_KIND,
+    )
+
+    # padrão aprovado (print das configurações): alto=Três Notas, médio=Brilho,
+    # concluído=Cristal, aviso=Sino, 2º/3º=Pódio, Top 1=Campeão
+    assert (
+        DEFAULT_MEDIUM_KIND,
+        DEFAULT_HIGH_KIND,
+        DEFAULT_COMPLETE_KIND,
+        DEFAULT_ALERT_KIND,
+        DEFAULT_RANK_KIND,
+        DEFAULT_CHAMPION_KIND,
+    ) == ("sparkle", "tritone", "medium", "bell", "podium", "champion")
+
+    app = _make_app(tmp_path)
+    try:
+        s = app.settings()
+        assert s["sound_medium_kind"] == "sparkle"
+        assert s["sound_high_kind"] == "tritone"
+        assert s["sound_complete_kind"] == "medium"
+        assert s["sound_alert_kind"] == "bell"
+        assert s["sound_rank_kind"] == "podium"
+        assert s["sound_champion_kind"] == "champion"
+        assert s["sound_defaults_version"] == 2
+        # banco antigo (v0.8.1) sem versão de padrões: migra na primeira carga
+        app.set_state_value(
+            "settings_json",
+            json.dumps(
+                {
+                    "sound_medium_kind": "sparkle",
+                    "sound_high_kind": "divine",
+                    "sound_complete_kind": "tritone",
+                    "sound_alert_kind": "alert",
+                    "sound_rank_kind": "podium",
+                    "sound_champion_kind": "champion",
+                }
+            ),
+        )
+    finally:
+        app.shutdown()
+
+    reopened = _make_app(tmp_path)
+    try:
+        s = reopened.settings()
+        assert s["sound_high_kind"] == "tritone"
+        assert s["sound_complete_kind"] == "medium"
+        assert s["sound_alert_kind"] == "bell"
+        # escolhas válidas e explícitas são preservadas na migração
+        reopened.set_state_value(
+            "settings_json",
+            json.dumps(
+                {
+                    "sound_medium_kind": "cascade",
+                    "sound_high_kind": "kalimba",
+                    "sound_complete_kind": "bell",
+                    "sound_alert_kind": "pulse",
+                    "sound_rank_kind": "bell",
+                    "sound_champion_kind": "tritone",
+                }
+            ),
+        )
+    finally:
+        reopened.shutdown()
+
+    custom = _make_app(tmp_path)
+    try:
+        s = custom.settings()
+        assert s["sound_medium_kind"] == "cascade"
+        assert s["sound_high_kind"] == "kalimba"
+        assert s["sound_complete_kind"] == "bell"
+        assert s["sound_alert_kind"] == "pulse"
+        assert s["sound_rank_kind"] == "bell"
+        assert s["sound_champion_kind"] == "tritone"
+        # chaves removidas do catálogo caem para o padrão do respectivo evento
+        custom.set_state_value(
+            "settings_json",
+            json.dumps(
+                {
+                    "sound_defaults_version": 2,
+                    "sound_medium_kind": "harp",
+                    "sound_high_kind": "coin",
+                    "sound_complete_kind": "high",
+                    "sound_alert_kind": "alert",
+                }
+            ),
+        )
+    finally:
+        custom.shutdown()
+
+    removed = _make_app(tmp_path)
+    try:
+        s = removed.settings()
+        assert s["sound_medium_kind"] == "sparkle"
+        assert s["sound_high_kind"] == "tritone"
+        assert s["sound_complete_kind"] == "medium"
+        assert s["sound_alert_kind"] == "bell"
+        # depois de salvar com a versão 2, "tritone" em concluído é escolha explícita
+        saved = removed.update_settings({"sound_complete_kind": "tritone"})
+        assert saved["sound_complete_kind"] == "tritone"
+        assert saved["sound_defaults_version"] == 2
+    finally:
+        removed.shutdown()
+
+    final = _make_app(tmp_path)
+    try:
+        assert final.settings()["sound_complete_kind"] == "tritone"
+    finally:
+        final.shutdown()
 
 
 def test_session_stashes_add_select_clear_and_new_session(tmp_path: Path) -> None:
@@ -165,17 +299,18 @@ def test_tier_sound_respects_toggles_and_volume(tmp_path: Path, monkeypatch: pyt
         assert app.play_tier_sound("high") is True
         assert app.play_tier_sound("medium") is False
         assert app.play_tier_sound("junk") is False
-        # padrões novos: alto = Divine Drop, médio = Brilho de Loot (estilo PoE 2)
-        assert calls == [("divine", 0.4)]
+        assert calls == [("tritone", 0.4)]
         app.update_settings({"sound_high": False, "sound_medium": True})
         assert app.play_tier_sound("high") is False
         assert app.play_tier_sound("medium") is True
         assert calls[-1] == ("sparkle", 0.4)
         # sons escolhidos nas configurações são respeitados
-        app.update_settings({"sound_high": True, "sound_high_kind": "coin", "sound_medium_kind": "classico_invalido"})
+        app.update_settings(
+            {"sound_high": True, "sound_high_kind": "kalimba", "sound_medium_kind": "classico_invalido"}
+        )
         assert app.settings()["sound_medium_kind"] == "sparkle"  # inválido mantém o padrão
         assert app.play_tier_sound("high") is True
-        assert calls[-1] == ("coin", 0.4)
+        assert calls[-1] == ("kalimba", 0.4)
         assert len(calls) == 3
         # volume com precisão de 1%
         saved = app.update_settings({"sound_volume": 0.37})
@@ -192,7 +327,7 @@ def test_complete_sound_on_last_pending_item(tmp_path: Path, monkeypatch: pytest
     calls: list[tuple[str, float]] = []
     monkeypatch.setattr(appmod, "play_sound", lambda kind, volume, directory: calls.append((kind, volume)) or True)
     try:
-        app.update_settings({"sound_complete": True, "sound_complete_kind": "tritone", "sound_volume": 0.8})
+        app.update_settings({"sound_complete": True, "sound_volume": 0.8})
         # dois itens pendentes na mesma sessão
         ids = []
         for idx in range(2):
@@ -219,9 +354,9 @@ def test_complete_sound_on_last_pending_item(tmp_path: Path, monkeypatch: pytest
         # primeiro termina, ainda sobra 1 pendente -> não toca o som de conclusão
         app.save_valuation(ids[0], val, None)
         assert calls == []
-        # último pendente termina -> toca o toque único (tritone)
+        # último pendente termina -> toca o toque único padrão (medium = Cristal)
         app.save_valuation(ids[1], val, None)
-        assert calls == [("tritone", 0.8)]
+        assert calls == [("medium", 0.8)]
         # desligado ou som escolhido respeitado
         app.update_settings({"sound_complete": False})
         assert app.play_complete_sound() is False
@@ -246,18 +381,18 @@ def test_ranking_sounds_respect_toggles_kinds_and_volume(tmp_path: Path, monkeyp
             {
                 "sound_rank": False,
                 "sound_champion": True,
-                "sound_champion_kind": "high",
-                "sound_rank_kind": "coin",
+                "sound_champion_kind": "tritone",
+                "sound_rank_kind": "droplet",
                 "sound_volume": 0.61,
             }
         )
         assert app.play_ranking_sound("rank") is False
         assert app.play_ranking_sound("champion") is True
-        assert calls[-1] == ("high", 0.61)
+        assert calls[-1] == ("tritone", 0.61)
         app.update_settings({"sound_champion": False, "sound_rank": True})
         assert app.play_ranking_sound("champion") is False
         assert app.play_ranking_sound("rank") is True
-        assert calls[-1] == ("coin", 0.61)
+        assert calls[-1] == ("droplet", 0.61)
     finally:
         app.shutdown()
 

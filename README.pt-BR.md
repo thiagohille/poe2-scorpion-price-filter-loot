@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.1-blue" alt="Versão 0.8.1">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.2-blue" alt="Versão 0.8.2">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="Licença MIT">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passivo-9146ff" alt="100% manual e passivo">
   <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -102,7 +102,7 @@ Os Termos de Uso da GGG (cláusula de software de terceiros/automação, conheci
 - **Câmbio:** chips de Divine / Chaos / Exalted com ícones oficiais; atualizado **ao abrir o app** e automaticamente a cada **15 minutos** (`↻ Atualizar` também funciona).
 - **Temas:** Scorpion (roxo + azul neon, padrão), Ember, Marfim e Obsidiana — pré-visualização ao vivo nas Configurações, persistido localmente.
 - **Idiomas (só interface):** Português (Brasil), English, Español. Nomes/bases/raridades dos itens ficam em inglês.
-- **12 sons modernos configuráveis:** Brilho, Cristal, Moeda, Sino, Celebração, Orbe Divino, Arpejo, Chuva de Moedas, Pódio, Campeão, Três Notas e Alerta — sintetizados com vozes FM/aditivas e reverb multi-tap (não são 8-bit). O **Alerta** é um pulso duplo triplo ascendente e urgente para ações bloqueadas; volume de 1 em 1%; botão Testar para cada som.
+- **11 sons modernos configuráveis:** Brilho, Cristal, Três Notas, Sino, Pódio e Campeão mais os novos candidatos Gota, Kalimba, Vibrafone, Cascata e Pulso — sintetizados com vozes FM/aditivas e reverb multi-tap (não são 8-bit). Padrões curados: alto valor = Três Notas, valor médio = Brilho, análises concluídas = Cristal, avisos do app = Sino, 2º/3º lugar = Pódio, Top 1 = Campeão. Volume de 1 em 1%; botão Testar para cada som.
 - **Seletor de liga:** liga atual, Standard, Hardcore, HC liga (lista do Trade oficial); ao trocar, recarrega câmbio e ranking histórico daquela liga.
 - **Relatório `.md`:** resumo da sessão no idioma da interface, salvo como `relatorio-poe2-AAAAMMDD-HHMM.md` pelo diálogo nativo de salvar.
 - **Catálogo de arte embutido:** `item_catalog.json.gz` (dump do ExileData: base/unique → caminho DDS da arte, tamanho exato na stash, classe e variantes como Tournament Mail por implícito). Ícones vêm do espelho `art.pobredux.com` com fallback no `cdn.poe2db.tw` e são cacheados localmente.
@@ -158,7 +158,7 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.8.1 beta)
+## Limitações conhecidas (v0.8.2 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
 - **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).
@@ -202,7 +202,7 @@ src/poe2loot/
   app.py                         # app principal: observador passivo, worker de preço, API HTTP, bandeja, WebView2
   item_catalog.py                # catálogo local de arte/tamanho (ExileData)
   item_sizes.py                  # prior de tamanho (catálogo exato + fallback por classe/base)
-  sounds.py                      # alertas sonoros sintetizados (12 sons)
+  sounds.py                      # alertas sonoros sintetizados (11 sons: 6 curados + 5 novos)
   updater.py                     # atualizacao automatica via GitHub Releases + loader do What's new
   i18n.py                        # textos de bandeja/relatório (PT/EN/ES)
   parser/ market/ pricing/       # parser EN, clientes Trade2/PoE2Scout, motor de preço

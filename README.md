@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.8.1-blue" alt="Version 0.8.1">
+  <img src="https://img.shields.io/badge/version-0.8.2-blue" alt="Version 0.8.2">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passive-9146ff" alt="100% manual and passive">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -102,7 +102,7 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 - **Exchange rates:** Divine / Chaos / Exalted chips with official currency icons; refreshed **on app start** and automatically every **15 minutes** (`↻ Refresh` also works).
 - **Themes:** Scorpion (purple + neon blue, default), Ember, Ivory, Obsidian — live preview in Settings, persisted locally.
 - **Languages (UI only):** Português (Brasil), English, Español. Item names/bases/rarities stay in English.
-- **12 modern configurable sounds:** Sparkle, Crystal, Coin, Bell, Celebration, Divine Orb, Arpeggio, Coin Shower, Podium, Champion, Three Notes and Alert — synthesized with FM/additive voices and multi-tap reverb (not 8-bit). The **Alert** is an urgent triple double-pulse played for blocked actions; volume 1% steps; Test button for each sound.
+- **11 modern configurable sounds:** Sparkle, Crystal, Three Notes, Bell, Podium and Champion plus new candidates Droplet, Kalimba, Vibes, Cascade and Pulse — synthesized with FM/additive voices and multi-tap reverb (not 8-bit). Curated defaults: high value = Three Notes, medium value = Sparkle, analyses finished = Crystal, app alerts = Bell, 2nd/3rd place = Podium, #1 = Champion. Volume in 1% steps; Test button for each sound.
 - **League selector:** challenge league, Standard, Hardcore, HC league (list from the official Trade API); changing it reloads exchange rates and historical ranking for that league.
 - **Markdown report:** per-session summary in the current UI language, saved as `relatorio-poe2-YYYYMMDD-HHMM.md` through the native save dialog.
 - **Item art catalog:** bundled `item_catalog.json.gz` (ExileData dump: base/unique → DDS art path, exact stash size, class, variants such as Tournament Mail by implicit). Icons come from the pobredux mirror with poe2db fallback and are cached locally.
@@ -158,7 +158,7 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.8.1 beta)
+## Known limitations (v0.8.2 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR, the app blocks with a **warning popup that must be acknowledged** (plus a system alert sound) asking you to switch the game to English — the item is not captured and prices are not parsed for other locales yet.
 - **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
@@ -202,7 +202,7 @@ src/poe2loot/
   app.py                         # main app: passive clipboard watcher, pricer worker, HTTP API, tray, WebView2
   item_catalog.py                # local art/size catalog lookup (ExileData)
   item_sizes.py                  # size prior (exact catalog size + class/base fallback)
-  sounds.py                      # synthesized WAV alerts (12 sounds)
+  sounds.py                      # synthesized WAV alerts (11 sounds: 6 curated + 5 new)
   updater.py                     # GitHub Releases auto-updater + What's new loader
   i18n.py                        # tray/report strings (PT/EN/ES)
   parser/ market/ pricing/       # EN parser, Trade2/PoE2Scout clients, pricing engine

@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.2] - 2026-12-28 (public beta)
+
+- **Curated default sounds (approved preset):** high value = **Três Notas / Three Notes** (`tritone`), medium value = **Brilho / Sparkle** (`sparkle`), analyses finished = **Cristal / Crystal** (`medium`), app alerts = **Sino / Bell** (`bell`), 2nd/3rd place = **Pódio / Podium** (`podium`), League Top 1 = **Campeão / Champion** (`champion`).
+- **Sound catalog overhauled (now 11 sounds):** the 6 old sounds that did not please (Coin, Celebration, Divine Orb, Arpeggio, Coin Shower and Alert) were removed from the UI/catalog; the 6 approved sounds are byte-for-byte unchanged and 5 new carefully designed candidates were added: **Droplet** (Gota — water-drop bloops E6→B6), **Kalimba** (warm thumb-piano G-major motif G4-B4-D5-G5), **Vibes** (Vibrafone — F-major vibraphone chord with motor tremolo), **Cascade** (Cascata — descending crystalline arpeggio C6-G5-E5-C5) and **Pulse** (Pulso — soft two-note E5→A5 alert). New synthesis voices: `drop` (pitch-bending bubble), `tine` (FM thumb-piano/electric piano) and `vibes` (tremolo metal partials); `SYNTH_VERSION` bumped to 3.
+- **Automatic settings migration:** existing `settings_json` keeps explicit custom choices; legacy defaults (`high=divine`, `complete=tritone`, `alert=alert`) and removed sound keys migrate on first load (`sound_defaults_version: 2`), so saved `tritone` for analyses finished is migrated to the new `medium` default only when it came from an older build; after that, picking `tritone` is preserved as an explicit choice.
+- Local `dist/sons_preview/index.html` audition page (not shipped) with the 6 approved sounds + 5 new candidates. Version bumped to 0.8.2; 155 tests passing.
+
+[0.8.2]: ../../releases/tag/v0.8.2
+
 ## [0.8.1] - 2026-12-28 (public beta)
 
 - **Update controls grouped in the header-left:** the **⬆ Buscar atualização** button moved out of the Settings side and now lives in the top-left hero slot together with the compact new-version alert, laid out in two rows: **"Nova versão vX disponível · Detalhes"** and **"Atualizar agora · Buscar atualização"** (plus dismiss), replacing the old full-width banner above the rates bar.

@@ -196,16 +196,16 @@ def test_localized_item_text_sets_notice_instead_of_silent_drop(
         state = app.get_state()
         assert state["notice"]["key"] == "noticeClientEnglish"
         assert state["counts"]["items"] == 0
-        # som de alerta do sistema é disparado junto com o aviso
-        assert played and played[-1][0] == "alert"
+        # som de alerta padrão (Sino) é disparado junto com o aviso
+        assert played and played[-1][0] == "bell"
         # respeita configuração: desligado não toca; som escolhido é usado
         app.update_settings({"sound_alert": False})
         played.clear()
         assert app.capture_text("Raridade: Raro\nClasse do Item: Botas\n") == 0
         assert played == []
-        app.update_settings({"sound_alert": True, "sound_alert_kind": "bell"})
+        app.update_settings({"sound_alert": True, "sound_alert_kind": "pulse"})
         assert app.capture_text("Raridade: Raro\nClasse do Item: Botas\n") == 0
-        assert played and played[-1][0] == "bell"
+        assert played and played[-1][0] == "pulse"
 
         # aviso expira depois de 2 minutos
         stored = json.loads(app.get_state_value("notice_json"))

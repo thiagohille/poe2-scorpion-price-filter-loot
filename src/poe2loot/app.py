@@ -357,6 +357,7 @@ class AppState:
             "sound_complete_kind": DEFAULT_COMPLETE_KIND,
             "sound_alert": True,
             "sound_alert_kind": DEFAULT_ALERT_KIND,
+            "sound_defaults_version": 2,
             "welcome_hidden": False,
         }
 
@@ -387,6 +388,10 @@ class AppState:
                 ):
                     if isinstance(loaded.get(key), bool):
                         merged[key] = loaded[key]
+                try:
+                    legacy_sound_defaults = int(loaded.get("sound_defaults_version") or 0) < 2
+                except (TypeError, ValueError):
+                    legacy_sound_defaults = True
                 for key in (
                     "sound_medium_kind",
                     "sound_high_kind",
@@ -395,7 +400,12 @@ class AppState:
                     "sound_complete_kind",
                     "sound_alert_kind",
                 ):
-                    merged[key] = normalize_sound_kind(loaded.get(key), str(merged[key]))
+                    value = loaded.get(key)
+                    # Antes da v0.8.2 o padrão de "análises concluídas" era `tritone`;
+                    # migra para o novo padrão (`medium` = Cristal) só na primeira carga.
+                    if legacy_sound_defaults and key == "sound_complete_kind" and value == "tritone":
+                        value = DEFAULT_COMPLETE_KIND
+                    merged[key] = normalize_sound_kind(value, str(merged[key]))
                 volume = loaded.get("sound_volume")
                 if isinstance(volume, (int, float)):
                     merged["sound_volume"] = max(0.0, min(1.0, float(volume)))

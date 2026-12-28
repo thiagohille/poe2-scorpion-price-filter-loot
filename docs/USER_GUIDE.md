@@ -72,7 +72,7 @@ After a Path of Exile 2 run, players usually dump loot into several stash tabs a
 - **Safer decisions:** p25–p75 range, confidence, anti-price-fixer cleanup and a link to double-check on Trade before selling.
 - **Alerts:** different sounds for high value, medium value, ranking and analyses finished — you can leave the app running while organising your stash.
 - **History and report:** Top 3 of the session and all-time Top 3 of the league (persisted across sessions) plus a `.md` report with financial summary and full table.
-- **Looks and languages:** four themes (Scorpion, Ember, Ivory, Obsidian), UI in Portuguese, English and Spanish, 12 configurable sounds.
+- **Looks and languages:** four themes (Scorpion, Ember, Ivory, Obsidian), UI in Portuguese, English and Spanish, 11 configurable sounds.
 - **Privacy and control:** runs 100% locally, no account, no login, no telemetry, no personal data upload; uses only public APIs with cache and rate limiting.
 - **Passive and transparent:** open source (MIT) and never sends any input to the game.
 
@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.1` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.2` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -451,24 +451,24 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sounds and alerts
 
-The app synthesises 12 WAV sounds in Python (no downloaded assets) with modern synthesis (FM/additive voices + filtered noise + multi-tap reverb, no 8-bit waves) and plays them through `winsound` on Windows:
+The app synthesises 11 WAV sounds in Python (no downloaded assets) with modern synthesis (FM/additive voices + filtered noise + multi-tap reverb, no 8-bit waves) and plays them through `winsound` on Windows:
 
 | Sound | Displayed name |
 |---|---|
 | `sparkle` | Brilho / Sparkle (default medium value) |
-| `medium` | Cristal / Crystal |
-| `coin` | Moeda / Coin |
-| `bell` | Sino / Bell |
-| `high` | Celebração / Celebration |
-| `divine` | Orbe Divino / Divine Orb (default high value) |
-| `harp` | Arpejo / Arpeggio |
-| `coins` | Chuva de Moedas / Coin Shower |
+| `medium` | Cristal / Crystal (default analyses finished) |
+| `tritone` | Três Notas / Three Notes (default high value) |
+| `bell` | Sino / Bell (default app alerts) |
 | `podium` | Pódio / Podium (default 2nd/3rd place) |
 | `champion` | Campeão / Champion (default #1) |
-| `tritone` | Três Notas / Three Notes (default analyses finished) |
-| `alert` | Alerta / Alert (default for blocked-action notices; three rising double pulses E5→B5, designed to grab attention) |
+| `droplet` | Gota / Droplet (new candidate) |
+| `kalimba` | Kalimba (new candidate) |
+| `vibes` | Vibrafone / Vibes (new candidate) |
+| `cascade` | Cascata / Cascade (new candidate) |
+| `pulse` | Pulso / Pulse (new candidate) |
 
-- Each event has on/off, sound selector and **Test** button in Settings. The **App alerts** group controls the warning sound played when something cannot be done (default: **Alerta**).
+- Defaults: high value = **Three Notes**, medium value = **Sparkle**, analyses finished = **Crystal**, app alerts = **Bell**, 2nd/3rd place = **Podium**, #1 = **Champion**. The 6 old sounds (Coin, Celebration, Divine Orb, Arpeggio, Coin Shower and Alert) were removed; 5 new candidates were added to try.
+- Each event has on/off, sound selector and **Test** button in Settings. The **App alerts** group controls the warning sound played when something cannot happen (default: **Bell**).
 - Sound order when pricing an item is **tier → ranking → analyses finished**, with small delays so one sound does not cut the other.
 - Master volume 0-100% in 1% steps.
 - Generated WAV files live in `data\sounds\` next to the `.exe` (generated on demand, with the synthesis version in the filename).
@@ -640,7 +640,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.1 (public beta).
+- **This guide version:** v0.8.2 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

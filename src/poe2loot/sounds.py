@@ -2,19 +2,18 @@
 
 Catálogo (`SOUND_KINDS`), nomes exibidos na interface:
 - `sparkle`  : Brilho (padrão do alerta de valor médio)
-- `medium`   : Cristal (chime suave de duas notas)
-- `coin`     : Moeda (clink metálico curto)
-- `bell`     : Sino (sino moderno com cauda)
-- `high`     : Celebração (padrão do alerta de alto valor)
-- `divine`   : Orbe Divino (arpejo cristalino com pad, padrão de alto valor)
-- `harp`     : Arpejo (harpa suave)
-- `coins`    : Chuva de Moedas (cascata de clinks)
-- `podium`   : Pódio (anúncio de 2º/3º lugar no ranking)
-- `champion` : Campeão (fanfarra moderna do Top 1)
-- `tritone`  : Três Notas (padrão de "análises concluídas")
-- `alert`    : Alerta (padrão de avisos de ação bloqueada)
+- `medium`   : Cristal (padrão de "análises concluídas")
+- `tritone`  : Três Notas (padrão do alerta de alto valor)
+- `bell`     : Sino (padrão de avisos do app)
+- `podium`   : Pódio (padrão do anúncio de 2º/3º lugar no ranking)
+- `champion` : Campeão (padrão da fanfarra do Top 1)
+- `droplet`  : Gota (candidato novo)
+- `kalimba`  : Kalimba (candidato novo)
+- `vibes`    : Vibrafone (candidato novo)
+- `cascade`  : Cascata (candidato novo)
+- `pulse`    : Pulso (candidato novo)
 
-Síntese moderna (FM/additiva + ruído filtrado + reverb multi-tap), sem ondas
+Síntese moderna (FM/aditiva + ruído filtrado + reverb multi-tap), sem ondas
 quadradas/8-bit. No Windows toca de forma assíncrona via `winsound`; em outros
 sistemas retorna False (o app segue normal).
 """
@@ -33,7 +32,7 @@ from pathlib import Path
 
 SAMPLE_RATE = 44100
 #: Versão da síntese; entra no nome do WAV em cache para invalidar arquivos antigos.
-SYNTH_VERSION = 2
+SYNTH_VERSION = 3
 
 _SEMITONES = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
 
@@ -201,6 +200,65 @@ def _add_event(mix: list[float], ev: Event) -> None:
             mix[begin + i] += ev.amp * env * (0.82 * body + warm)
         return
 
+    if voice == "drop":
+        # gota: seno com pitch subindo de freq*ratio até freq (ratio = multiplicador inicial)
+        bend = max(0.2, min(0.95, ev.ratio))
+        tau = max(0.015, ev.partial)
+        harmonic = max(0.0, ev.index)
+        for i in range(length):
+            t = i / SAMPLE_RATE
+            if i < attack:
+                env = 0.5 - 0.5 * math.cos(math.pi * i / attack)
+            else:
+                env = math.exp(-ev.decay * t / ev.dur)
+            if length - i < release:
+                env *= (length - i) / release
+            glide = t + (bend - 1.0) * tau * (1.0 - math.exp(-t / tau))
+            phase = two_pi * ev.freq * glide
+            wave = math.sin(phase) + harmonic * math.exp(-t * 22.0) * math.sin(2.0 * phase)
+            mix[begin + i] += ev.amp * env * wave
+        return
+
+    if voice == "tine":
+        # kalimba/teclas: FM curto no ataque + corpo senoidal quente
+        for i in range(length):
+            t = i / SAMPLE_RATE
+            if i < attack:
+                env = 0.5 - 0.5 * math.cos(math.pi * i / attack)
+            else:
+                env = math.exp(-ev.decay * t / ev.dur)
+            if length - i < release:
+                env *= (length - i) / release
+            phase = two_pi * ev.freq * t
+            idx = ev.index * math.exp(-t * 26.0)
+            body = math.sin(phase + idx * math.sin(phase * ev.ratio))
+            over = (
+                0.18 * math.sin(phase * 2.0) * math.exp(-t * 12.0)
+                + 0.07 * math.sin(phase * 3.0) * math.exp(-t * 20.0)
+            )
+            mix[begin + i] += ev.amp * env * (0.86 * body + over)
+        return
+
+    if voice == "vibes":
+        # vibrafone: parciais metálicos suaves + motor (tremolo ~4.8 Hz)
+        for i in range(length):
+            t = i / SAMPLE_RATE
+            if i < attack:
+                env = 0.5 - 0.5 * math.cos(math.pi * i / attack)
+            else:
+                env = math.exp(-ev.decay * t / ev.dur)
+            if length - i < release:
+                env *= (length - i) / release
+            trem = 0.84 + 0.16 * math.sin(two_pi * 4.8 * t)
+            phase = two_pi * ev.freq * t
+            wave = (
+                math.sin(phase)
+                + 0.20 * math.sin(phase * 2.0) * math.exp(-t * 3.5)
+                + 0.075 * math.sin(phase * 4.0) * math.exp(-t * 8.0)
+            )
+            mix[begin + i] += ev.amp * env * trem * wave * 0.78
+        return
+
     # voice == "glass": parciais inarmônicos de sino/cristal, com leve coro
     partials = ((1.0, 1.0, 1.0), (2.0, 0.26, 1.75), (2.76, 0.16, 2.5), (4.07, 0.09, 3.4), (5.4, 0.05, 4.4))
     for i in range(length):
@@ -245,6 +303,18 @@ def _air(start: float, dur: float, amp: float, **kw: float) -> Event:
     return Event("noise", 0.0, start, dur, amp, **kw)
 
 
+def _drop(freq: float, start: float, dur: float, amp: float, **kw: float) -> Event:
+    return Event("drop", freq, start, dur, amp, **kw)
+
+
+def _tine(freq: float, start: float, dur: float, amp: float, **kw: float) -> Event:
+    return Event("tine", freq, start, dur, amp, **kw)
+
+
+def _vibes(freq: float, start: float, dur: float, amp: float, **kw: float) -> Event:
+    return Event("vibes", freq, start, dur, amp, **kw)
+
+
 def _build_songs() -> tuple[dict[str, tuple[float, tuple[Event, ...]]], dict[str, float]]:
     songs: dict[str, tuple[float, tuple[Event, ...]]] = {
         # ping curto e moderno de loot (3 notas cristalinas + ar)
@@ -269,17 +339,6 @@ def _build_songs() -> tuple[dict[str, tuple[float, tuple[Event, ...]]], dict[str
                 _sub(_hz("E4"), 0.00, 0.30, 0.12, decay=4.0, attack=0.008),
             ),
         ),
-        # moeda: clink metálico curto e redondo
-        "coin": (
-            0.52,
-            (
-                _g(_hz("D6"), 0.00, 0.24, 0.46, decay=11.0, attack=0.002, detune=0.006),
-                _g(_hz("A6"), 0.028, 0.26, 0.32, decay=12.0, attack=0.002, detune=0.006),
-                _g(_hz("D7"), 0.065, 0.20, 0.14, decay=14.0, attack=0.002),
-                _m(_hz("A5"), 0.00, 0.20, 0.20, ratio=2.4, index=1.6, decay=9.0, attack=0.003),
-                _air(0.0, 0.07, 0.10, attack=0.001, decay=60, partial=0.82),
-            ),
-        ),
         # sino moderno com corpo e cauda longa
         "bell": (
             1.06,
@@ -289,69 +348,6 @@ def _build_songs() -> tuple[dict[str, tuple[float, tuple[Event, ...]]], dict[str
                 _m(_hz("A4"), 0.00, 0.85, 0.34, ratio=2.0, index=1.1, decay=4.6, attack=0.006),
                 _g(_hz("E6"), 0.006, 0.86, 0.15, decay=5.0, attack=0.004),
                 _sub(_hz("A3"), 0.00, 0.70, 0.12, decay=3.2, attack=0.01),
-            ),
-        ),
-        # celebração moderna: motivo ascendente + acorde final (alto valor)
-        "high": (
-            1.18,
-            (
-                _pad(_hz("C4"), 0.00, 1.14, 0.15, attack=0.10, detune=0.006),
-                _pad(_hz("G4"), 0.05, 1.10, 0.11, attack=0.12, detune=0.006),
-                _m(_hz("C5"), 0.00, 0.30, 0.42, ratio=3.0, index=0.9, decay=6.0),
-                _m(_hz("E5"), 0.09, 0.30, 0.44, ratio=3.0, index=1.0, decay=6.0),
-                _m(_hz("G5"), 0.18, 0.34, 0.46, ratio=3.01, index=1.0, decay=5.5),
-                _g(_hz("C6"), 0.27, 0.84, 0.44, decay=4.6, attack=0.004),
-                _m(_hz("C6"), 0.27, 0.82, 0.34, ratio=2.01, index=0.9, decay=4.4),
-                _g(_hz("E6"), 0.275, 0.78, 0.20, decay=5.0, attack=0.004),
-                _g(_hz("G6"), 0.28, 0.72, 0.15, decay=5.5, attack=0.004),
-                _air(0.26, 0.42, 0.045, attack=0.04, decay=12, partial=0.62),
-            ),
-        ),
-        # orbe divino: arpejo etéreo + pad quente + shimmer
-        "divine": (
-            1.38,
-            (
-                _sub(_hz("D3"), 0.00, 1.10, 0.22, decay=2.4, attack=0.015),
-                _pad(_hz("D4"), 0.02, 1.32, 0.16, attack=0.16, detune=0.007),
-                _pad(_hz("A4"), 0.10, 1.24, 0.12, attack=0.18, detune=0.007),
-                _g(_hz("D5"), 0.00, 0.55, 0.36, decay=5.0, attack=0.004),
-                _g(_hz("F#5"), 0.07, 0.55, 0.36, decay=5.0, attack=0.004),
-                _g(_hz("A5"), 0.14, 0.58, 0.38, decay=4.8, attack=0.004),
-                _g(_hz("D6"), 0.21, 0.68, 0.42, decay=4.4, attack=0.004),
-                _g(_hz("F#6"), 0.28, 0.72, 0.28, decay=4.8, attack=0.004),
-                _g(_hz("D7"), 0.36, 0.62, 0.14, decay=6.0, attack=0.004),
-                _air(0.10, 0.80, 0.05, attack=0.12, decay=6.0, partial=0.68),
-            ),
-        ),
-        # arpejo de harpa suave (pluck + vidro no topo)
-        "harp": (
-            1.12,
-            (
-                _p(_hz("G4"), 0.00, 0.55, 0.36, decay=4.5, attack=0.003),
-                _p(_hz("C5"), 0.08, 0.55, 0.38, decay=4.5, attack=0.003),
-                _p(_hz("E5"), 0.16, 0.58, 0.38, decay=4.5, attack=0.003),
-                _p(_hz("G5"), 0.24, 0.62, 0.40, decay=4.3, attack=0.003),
-                _p(_hz("C6"), 0.32, 0.66, 0.38, decay=4.2, attack=0.003),
-                _p(_hz("E6"), 0.40, 0.68, 0.30, decay=4.6, attack=0.003),
-                _g(_hz("E6"), 0.40, 0.64, 0.14, decay=5.4, attack=0.004),
-                _g(_hz("G6"), 0.46, 0.60, 0.12, decay=5.8, attack=0.004),
-                _air(0.04, 0.55, 0.035, attack=0.05, decay=10, partial=0.5),
-            ),
-        ),
-        # cascata de moedas (clinks variados)
-        "coins": (
-            0.88,
-            (
-                _g(_hz("D6"), 0.00, 0.24, 0.34, decay=11.0, attack=0.002, detune=0.006),
-                _g(_hz("F#6"), 0.07, 0.24, 0.30, decay=12.0, attack=0.002, detune=0.006),
-                _g(_hz("A6"), 0.14, 0.26, 0.30, decay=12.0, attack=0.002, detune=0.006),
-                _g(_hz("C#7"), 0.21, 0.24, 0.24, decay=13.0, attack=0.002),
-                _g(_hz("E6"), 0.29, 0.26, 0.30, decay=11.0, attack=0.002, detune=0.006),
-                _g(_hz("B6"), 0.36, 0.28, 0.26, decay=12.0, attack=0.002),
-                _g(_hz("D7"), 0.43, 0.30, 0.22, decay=13.0, attack=0.002),
-                _g(_hz("F#7"), 0.50, 0.30, 0.16, decay=14.0, attack=0.002),
-                _air(0.0, 0.10, 0.06, attack=0.001, decay=45, partial=0.8),
-                _air(0.28, 0.12, 0.045, attack=0.001, decay=45, partial=0.78),
             ),
         ),
         # anúncio de pódio (2º/3º): motivo ascendente quente com sino
@@ -388,7 +384,7 @@ def _build_songs() -> tuple[dict[str, tuple[float, tuple[Event, ...]]], dict[str
                 _air(0.52, 0.75, 0.05, attack=0.06, decay=6.0, partial=0.64),
             ),
         ),
-        # três notas ascendentes suaves (análises concluídas)
+        # três notas ascendentes suaves (análises concluídas / alto valor)
         "tritone": (
             0.86,
             (
@@ -399,32 +395,62 @@ def _build_songs() -> tuple[dict[str, tuple[float, tuple[Event, ...]]], dict[str
                 _air(0.20, 0.34, 0.035, attack=0.05, decay=12, partial=0.55),
             ),
         ),
-        # alerta moderno e inconfundível: três pulsos duplos ascendentes (E5→B5)
-        "alert": (
-            0.98,
+        # gota d'água: dois "bloops" suaves subindo (E6→B6)
+        "droplet": (
+            0.66,
             (
-                # 1º pulso
-                _g(_hz("E5"), 0.00, 0.17, 0.54, decay=11.0, attack=0.002, detune=0.006),
-                _m(_hz("E5"), 0.00, 0.14, 0.32, ratio=2.0, index=1.4, decay=12.0, attack=0.002),
-                _g(_hz("B5"), 0.07, 0.19, 0.60, decay=10.5, attack=0.002, detune=0.006),
-                _g(_hz("E6"), 0.07, 0.14, 0.16, decay=14.0, attack=0.002),
-                # 2º pulso
-                _g(_hz("E5"), 0.21, 0.17, 0.54, decay=11.0, attack=0.002, detune=0.006),
-                _m(_hz("E5"), 0.21, 0.14, 0.32, ratio=2.0, index=1.4, decay=12.0, attack=0.002),
-                _g(_hz("B5"), 0.28, 0.19, 0.60, decay=10.5, attack=0.002, detune=0.006),
-                _g(_hz("E6"), 0.28, 0.14, 0.16, decay=14.0, attack=0.002),
-                # 3º pulso (mais longo, fecha com cauda)
-                _g(_hz("E5"), 0.42, 0.20, 0.54, decay=9.5, attack=0.002, detune=0.006),
-                _m(_hz("E5"), 0.42, 0.16, 0.32, ratio=2.0, index=1.4, decay=10.5, attack=0.002),
-                _g(_hz("B5"), 0.49, 0.46, 0.62, decay=5.6, attack=0.002, detune=0.006),
-                _g(_hz("E6"), 0.49, 0.40, 0.23, decay=6.5, attack=0.002),
-                _g(_hz("B6"), 0.495, 0.34, 0.11, decay=7.5, attack=0.002),
-                _sub(_hz("E4"), 0.00, 0.18, 0.12, decay=8.0, attack=0.004),
-                _sub(_hz("E4"), 0.21, 0.18, 0.12, decay=8.0, attack=0.004),
-                _sub(_hz("E4"), 0.42, 0.24, 0.14, decay=6.0, attack=0.004),
-                _air(0.0, 0.04, 0.06, attack=0.001, decay=60, partial=0.78),
-                _air(0.21, 0.04, 0.06, attack=0.001, decay=60, partial=0.78),
-                _air(0.42, 0.05, 0.065, attack=0.001, decay=55, partial=0.78),
+                _drop(_hz("E6"), 0.00, 0.36, 0.58, attack=0.004, decay=7.2, ratio=0.58, partial=0.055, index=0.16),
+                _drop(_hz("B6"), 0.115, 0.42, 0.40, attack=0.004, decay=6.4, ratio=0.62, partial=0.050, index=0.12),
+                _air(0.0, 0.09, 0.035, attack=0.002, decay=38, partial=0.70),
+            ),
+        ),
+        # kalimba: motivo ascendente em Sol maior (G4-B4-D5-G5)
+        "kalimba": (
+            1.12,
+            (
+                _tine(_hz("G4"), 0.00, 0.88, 0.39, ratio=2.0, index=0.42, decay=5.6, attack=0.004),
+                _tine(_hz("B4"), 0.125, 0.82, 0.36, ratio=2.0, index=0.45, decay=5.8, attack=0.004),
+                _tine(_hz("D5"), 0.250, 0.78, 0.36, ratio=2.0, index=0.48, decay=6.0, attack=0.004),
+                _tine(_hz("G5"), 0.375, 0.72, 0.29, ratio=2.0, index=0.50, decay=6.4, attack=0.004),
+                _air(0.0, 0.08, 0.022, attack=0.002, decay=40, partial=0.55),
+            ),
+        ),
+        # vibrafone: acorde de Fá maior suave com motor (tremolo)
+        "vibes": (
+            1.26,
+            (
+                _vibes(_hz("F5"), 0.00, 1.20, 0.46, decay=4.4, attack=0.006),
+                _vibes(_hz("A5"), 0.045, 1.15, 0.36, decay=4.6, attack=0.006),
+                _vibes(_hz("C6"), 0.090, 1.08, 0.30, decay=4.8, attack=0.006),
+                _air(0.0, 0.55, 0.022, attack=0.10, decay=9, partial=0.5),
+            ),
+        ),
+        # cascata: arpejo cristalino descendente em Dó maior (C6-G5-E5-C5)
+        "cascade": (
+            1.00,
+            (
+                _g(_hz("G6"), 0.00, 0.34, 0.14, decay=8.0, attack=0.004),
+                _g(_hz("C6"), 0.00, 0.55, 0.42, decay=5.6, attack=0.004),
+                _g(_hz("G5"), 0.085, 0.58, 0.40, decay=5.5, attack=0.004),
+                _g(_hz("E5"), 0.170, 0.62, 0.40, decay=5.2, attack=0.004),
+                _g(_hz("C5"), 0.255, 0.70, 0.44, decay=4.9, attack=0.004),
+                _m(_hz("C5"), 0.255, 0.66, 0.22, ratio=2.0, index=0.7, decay=4.8, attack=0.006),
+                _m(_hz("C4"), 0.00, 0.55, 0.12, ratio=2.0, index=0.6, decay=5.0, attack=0.008),
+                _air(0.06, 0.58, 0.030, attack=0.10, decay=8, partial=0.50),
+            ),
+        ),
+        # pulso: notificação macia em duas notas (E5→A5) com corpo quente
+        "pulse": (
+            0.78,
+            (
+                _m(_hz("E5"), 0.00, 0.30, 0.42, ratio=2.0, index=0.80, decay=6.8, attack=0.004),
+                _g(_hz("E5"), 0.00, 0.34, 0.24, decay=7.6, attack=0.004),
+                _g(_hz("B5"), 0.00, 0.28, 0.12, decay=8.6, attack=0.004),
+                _m(_hz("A5"), 0.16, 0.46, 0.46, ratio=2.0, index=0.85, decay=5.8, attack=0.004),
+                _g(_hz("A5"), 0.16, 0.52, 0.30, decay=6.4, attack=0.004),
+                _g(_hz("E6"), 0.163, 0.46, 0.16, decay=7.2, attack=0.004),
+                _sub(_hz("A3"), 0.16, 0.30, 0.11, decay=3.6, attack=0.010),
+                _air(0.0, 0.42, 0.025, attack=0.08, decay=9, partial=0.55),
             ),
         ),
     }
@@ -437,23 +463,22 @@ _SONGS, _DURATIONS = _build_songs()
 SOUND_KINDS: tuple[str, ...] = (
     "sparkle",
     "medium",
-    "coin",
+    "tritone",
     "bell",
-    "high",
-    "divine",
-    "harp",
-    "coins",
     "podium",
     "champion",
-    "tritone",
-    "alert",
+    "droplet",
+    "kalimba",
+    "vibes",
+    "cascade",
+    "pulse",
 )
 DEFAULT_MEDIUM_KIND = "sparkle"
-DEFAULT_HIGH_KIND = "divine"
+DEFAULT_HIGH_KIND = "tritone"
 DEFAULT_RANK_KIND = "podium"
 DEFAULT_CHAMPION_KIND = "champion"
-DEFAULT_COMPLETE_KIND = "tritone"
-DEFAULT_ALERT_KIND = "alert"
+DEFAULT_COMPLETE_KIND = "medium"
+DEFAULT_ALERT_KIND = "bell"
 
 
 def normalize_sound_kind(value: object, default: str = DEFAULT_MEDIUM_KIND) -> str:
