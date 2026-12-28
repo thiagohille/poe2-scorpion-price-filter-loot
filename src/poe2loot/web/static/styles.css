@@ -427,6 +427,7 @@ footer::before { content:""; position:absolute; top:0; left:50%; transform:trans
 .map-tooltip .conf-label { font-size:12px; }
 
 /* painel de áudio repaginado */
+.settings-modal { width:min(800px, 96vw); }
 .sound-panel { display:flex; flex-direction:column; gap:7px; padding:10px 11px 11px; border:1px solid var(--line); border-radius:10px; background:var(--row-hover); }
 .sound-section-title { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--title-accent); margin-top:4px; padding:0 2px; }
 .sound-section-title:first-child { margin-top:0; }
@@ -442,15 +443,15 @@ footer::before { content:""; position:absolute; top:0; left:50%; transform:trans
 .sound-label { flex:1 1 auto; min-width:0; }
 .sound-label .check { display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer; }
 .sound-label small { display:block; margin-top:2px; font-size:11.5px; color:var(--dim); line-height:1.25; }
-.sound-card .sound-select { flex:0 1 195px; width:auto; min-width:120px; padding:5px 7px; font-size:12.5px; border-radius:6px; }
-.sound-card .btn.small { flex:0 0 auto; }
+.sound-card .sound-select { flex:0 0 210px; width:210px; min-width:120px; padding:5px 7px; font-size:12.5px; border-radius:6px; }
+.sound-card .btn.small { flex:0 0 auto; min-width:62px; text-align:center; }
 .sound-volume-row { display:flex; align-items:center; gap:10px; margin-top:3px; padding-top:9px; border-top:1px solid var(--line); }
 .sound-volume-row .vol-label { font-size:12.5px; font-weight:600; color:var(--text-soft); min-width:100px; }
 .sound-volume-row input[type=range] { flex:1; accent-color:var(--gold); }
 @media (max-width: 680px) {
   .sound-card { flex-wrap:wrap; }
   .sound-label { flex-basis: calc(100% - 40px); }
-  .sound-card .sound-select { flex:1 1 auto; }
+  .sound-card .sound-select { flex:1 1 auto; width:auto; }
 }
 
 /* stashes da sessão (mapas 12x12) */
@@ -471,7 +472,13 @@ footer::before { content:""; position:absolute; top:0; left:50%; transform:trans
 .stashes-label { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; min-width:0; }
 .stashes-title { font-family:Georgia, serif; color:var(--title-accent); font-size:15px; letter-spacing:.04em; white-space:nowrap; }
 .stashes-hint { font-size:11.5px; color:var(--dim); }
-.stash-tabs-wrap { min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; padding:2px 0; }
+.stash-tabs-wrap { min-width:0; overflow-x:auto; overflow-y:hidden; padding:2px 2px 4px; }
+/* barra de rolagem horizontal das stashes personalizada com o tema ativo */
+.stash-tabs-wrap::-webkit-scrollbar { height:10px; }
+.stash-tabs-wrap::-webkit-scrollbar-track { background:linear-gradient(90deg, var(--tab-bg-2), var(--tab-bg-1)); border:1px solid var(--line); border-radius:999px; }
+.stash-tabs-wrap::-webkit-scrollbar-thumb { background:linear-gradient(90deg, var(--gold), var(--gold2)); border:2px solid var(--input-bg); border-radius:999px; box-shadow:0 0 8px var(--accent-glow); }
+.stash-tabs-wrap::-webkit-scrollbar-thumb:hover { background:var(--accent-fill); }
+.stash-tabs-wrap::-webkit-scrollbar-corner { background:transparent; }
 .stashes-row .stash-tabs { display:flex; flex-wrap:nowrap; gap:6px; width:max-content; margin:0 auto; }
 .stashes-row .stash-tabs .tab { min-width:76px; padding:5px 12px; font-size:13.5px; border-radius:6px; flex:0 0 auto; }
 .stashes-actions { display:flex; align-items:center; gap:6px; justify-self:end; white-space:nowrap; }

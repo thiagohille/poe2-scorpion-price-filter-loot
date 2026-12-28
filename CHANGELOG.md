@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.7.1] - 2026-12-28 (public beta)
+
+- **Wider Settings modal:** `.settings-modal` now uses `min(800px, 96vw)` and the sound selector column has a fixed width, so labels/hints fit on one line and the selects and **Test** buttons are aligned across all sound rows.
+- **Themed horizontal scrollbar for stash tabs:** when many stashes overflow the bar, the scrollbar now follows the active theme (gradient track/thumb using the theme accent colors: purple→cyan on Scorpion, gold on Ember, brown/gold on Ivory, silver on Obsidian) instead of the default white Windows scrollbar.
+- **Footer fixed:** now reads `ScorpioN PoE 2 Price Filter Loot - 2026 · v0.7.1` — year updated to **2026** and the version is rendered dynamically from `/api/state` (`state.version`), so it always matches the running app instead of the old fixed `v0.6`.
+- 143 tests passing.
+
+[0.7.1]: ../../releases/tag/v0.7.1
+
 ## [0.7.0] - 2026-12-28 (public beta)
 
 ### Pricing: realistic sell-through price (p25 + 25% toward median)

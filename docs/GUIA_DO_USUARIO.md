@@ -325,7 +325,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2027 · v0.6` (marca fixa; a versão aparece em `/api/state`).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.7.1` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -626,7 +626,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.7.0 (beta público).
+- **Versão deste guia:** v0.7.1 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

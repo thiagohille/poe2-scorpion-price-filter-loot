@@ -54,6 +54,17 @@ def test_language_and_welcome_settings_persist(tmp_path: Path) -> None:
         reopened.shutdown()
 
 
+def test_footer_uses_2026_and_dynamic_app_version() -> None:
+    static = Path("src/poe2loot/web/static")
+    i18n = (static / "i18n.js").read_text(encoding="utf-8")
+    app_js = (static / "app.js").read_text(encoding="utf-8")
+    html = (static / "index.html").read_text(encoding="utf-8")
+    assert i18n.count("ScorpioN PoE 2 Price Filter Loot - 2026 · v{version}") == 3
+    assert "2027" not in i18n
+    assert 'id="footerText"' in html and "2026" in html and 'data-i18n="footerText"' not in html
+    assert "function renderFooter()" in app_js and "state.version" in app_js
+
+
 def test_report_markdown_follows_language(tmp_path: Path) -> None:
     app = _make_app(tmp_path)
     try:

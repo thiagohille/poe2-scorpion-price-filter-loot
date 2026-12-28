@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.7.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.7.1-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 > **100% manual e conduzido por você — nada é automatizado.** Você organiza a stash, passa o mouse e aperta `Ctrl+Alt+C` você mesmo, lê os modificadores/filtros do item e o preço sugerido no app, decide o que vender, anuncia manualmente no site oficial do Trade e vende por gold o que considerar **Junk** — tudo à mão no jogo. O app nunca joga por você.
@@ -145,7 +145,7 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.7.0 beta)
+## Limitações conhecidas (v0.7.1 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
 - **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).

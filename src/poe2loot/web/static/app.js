@@ -83,7 +83,15 @@ function renderTabs() {
   scrollActiveStashIntoView();
 }
 
+function renderFooter() {
+  const el = $("footerText");
+  if (!el) return;
+  const version = (state && state.version) ? String(state.version) : "";
+  el.textContent = t("footerText", { version: version || "-" });
+}
+
 function renderCards() {
+  renderFooter();
   const totals = state.totals, c = state.counts;
   $("totalEx").textContent = `${fmt(totals.exalted)} Ex`;
   $("totalEq").textContent = `≈ ${fmt(totals.chaos)} Chaos · ≈ ${fmt(totals.divine)} Divine`;
