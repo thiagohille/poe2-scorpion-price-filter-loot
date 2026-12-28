@@ -384,8 +384,9 @@ A posição do item no mapa 12×12 depende de onde a grade da stash aparece na *
 
 | Resolução do cliente | O que o app faz | Status |
 |---|---|---|
-| **2560×1440** | Usa a grade exata medida ao vivo | `exact` |
-| **Outras 16:9** (ex.: **1920×1080**, **3840×2160**, 1600×900) | **Escala proporcional** a partir da referência: `escala = largura / 2560` (igual à razão de altura em 16:9). Ex.: 1920×1080 → ×0,75 → origem `(16.5, 160.5)`, célula `52.5×52.5`; 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105` | `scaled` (mostra aviso no mapa) |
+| **2560×1440** | Usa a grade exata medida ao vivo (origem `(22, 214)`, célula `70×70`) | `exact` |
+| **1920×1080** | Usa a grade exata **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, célula `52.5×52.5` — exatamente ×0,75 da referência) | `exact` |
+| **Outras 16:9** (ex.: **3840×2160**, 1600×900) | **Escala proporcional** a partir da referência: `escala = largura / 2560` (igual à razão de altura em 16:9). Ex.: 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105` | `scaled` (mostra aviso no mapa) |
 | **Outras proporções** (ultrawide 21:9, 16:10 etc.) | Sem grade por padrão: os itens continuam sendo precificados, mas ficam **sem posição no mapa** | `missing` (mostra aviso) |
 | **Perfil manual salvo** para aquela resolução | Usa exatamente os valores salvos | `exact` |
 
@@ -393,7 +394,7 @@ A posição do item no mapa 12×12 depende de onde a grade da stash aparece na *
 
 - **Escala de UI do jogo / mods visuais:** se o jogo tiver alguma opção de escala de interface diferente do padrão (ou overlays que mudem a UI), a proporção pode não bater; nesse caso use um perfil manual.
 - **Proporções diferentes de 16:9:** a fórmula de largura/altura não é suficiente (o painel da stash pode ser ancorado de forma diferente); por isso o app não chuta nesses casos — mostra aviso e deixa o item sem posição até você salvar uma calibração manual.
-- **Validação real:** 1920×1080 usa a estimativa proporcional até ser medido em um monitor Full HD real; quando validado, a grade exata pode ser embutida (status `exact`) e 3840×2160 (4K, também 16:9) segue a mesma proporção (×1,5 em relação a 1440p). Sempre confira o aviso no mapa: se aparecer `scaled`, a posição é estimada; se aparecer aviso de resolução sem calibração, use a calibração manual.
+- **Validação real:** 1920×1080 já foi medido ao vivo em um monitor Full HD e embutido como grade exata (status `exact`); a medição confirmou exatamente a proporção ×0,75. 3840×2160 (4K, também 16:9) segue a mesma proporção (×1,5 em relação a 1440p) como estimativa (`scaled`) até ser validado. Sempre confira o aviso no mapa: se aparecer `scaled`, a posição é estimada; se aparecer aviso de resolução sem calibração, use a calibração manual.
 
 ### 11.2 Como salvar uma calibração manual (avançado)
 
@@ -565,7 +566,7 @@ Veja a seção [20. Como reportar um problema](#20-como-reportar-um-problema).
 
 - **Cliente do jogo em inglês obrigatório** para o parser; outros idiomas apenas geram aviso.
 - **Mapa 12×12 só para a aba padrão**; Quad/Premium 4× e abas especiais não têm posição mapeada.
-- **Calibração:** 2560×1440 exata; demais 16:9 por estimativa proporcional (até validação/medição); outras proporções precisam de calibração manual e, sem ela, ficam sem posição no mapa. UI scale do jogo diferente do padrão pode exigir calibração manual.
+- **Calibração:** 2560×1440 e 1920×1080 exatas (medidas ao vivo); demais 16:9 por estimativa proporcional; outras proporções precisam de calibração manual e, sem ela, ficam sem posição no mapa. UI scale do jogo diferente do padrão pode exigir calibração manual.
 - **Moedas de barter** (`waystone-N`) não são convertidas → item sem preço.
 - **Itens recém-lançados** podem faltar no catálogo até rodar `scripts/build_item_catalog.py` (ou usar fallback do poe2db/recorte).
 - **Duplicatas:** copiar o mesmo item em células diferentes gera linhas separadas (o preço é reaproveitado pelo cache).
@@ -625,7 +626,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.6.1 (beta público).
+- **Versão deste guia:** v0.6.2 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

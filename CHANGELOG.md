@@ -3,6 +3,13 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.6.2] — 2026-12-27 (public beta)
+
+- **1920×1080 exact built-in grid:** captured the game client area on a real Full HD monitor (Monitor2, borderless 1920×1080) and measured the 12×12 stash grid: origin `(16.5, 160.5)`, cells `52.5×52.5` px — exactly 0.75× the validated 2560×1440 reference, confirming proportional scaling. 1920×1080 now reports `exact` (no warning banner); 3840×2160 and other 16:9 resolutions remain `scaled` estimates.
+- Repository history rewritten to a single clean initial release commit (early internal automation prototypes and docs removed from history); Release notes rewritten with install/compliance/support info. Code, tests and functionality unchanged from 0.6.1.
+
+[0.6.2]: ../../releases/tag/v0.6.2
+
 ## [0.6.1] — 2026-12-27 (public beta)
 
 ### Branding: 100% manual, no "assistant"

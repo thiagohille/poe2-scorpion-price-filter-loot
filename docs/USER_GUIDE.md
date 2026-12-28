@@ -384,8 +384,9 @@ The item position on the 12×12 map depends on where the stash grid sits inside 
 
 | Client resolution | What the app does | Status |
 |---|---|---|
-| **2560×1440** | Uses the exact measured grid | `exact` |
-| **Other 16:9** (e.g. **1920×1080**, **3840×2160**, 1600×900) | **Proportional scaling** from the reference: `scale = width / 2560` (same as height ratio in 16:9). E.g. 1920×1080 → ×0.75 → origin `(16.5, 160.5)`, cell `52.5×52.5`; 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105` | `scaled` (banner on the map) |
+| **2560×1440** | Uses the exact measured grid (origin `(22, 214)`, cell `70×70`) | `exact` |
+| **1920×1080** | Uses the exact grid **measured live on a Full HD monitor** (origin `(16.5, 160.5)`, cell `52.5×52.5` — exactly ×0.75 of the reference) | `exact` |
+| **Other 16:9** (e.g. **3840×2160**, 1600×900) | **Proportional scaling** from the reference: `scale = width / 2560` (same as height ratio in 16:9). E.g. 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105` | `scaled` (banner on the map) |
 | **Other aspect ratios** (ultrawide 21:9, 16:10, etc.) | No grid by default: items are still priced but shown **without map position** | `missing` (banner) |
 | **Manual profile saved** for that resolution | Uses the exact saved values | `exact` |
 
@@ -393,7 +394,7 @@ The item position on the 12×12 map depends on where the stash grid sits inside 
 
 - **In-game UI scale / visual mods:** if the game has a non-default UI scale option (or overlays that change the UI), the proportion may not match; save a manual profile in that case.
 - **Aspect ratios other than 16:9:** the width/height formula is not enough (the stash panel may be anchored differently); the app does not guess there — it shows a banner and leaves items without a position until you save a manual calibration.
-- **Real-world validation:** 1920×1080 uses the proportional estimate until measured on a real Full HD monitor; once validated, the exact grid can be embedded (status `exact`). 3840×2160 (4K, also 16:9) follows the same proportion (×1.5 relative to 1440p). Always check the banner: if it shows the estimated/grid banner, the position is estimated; if it warns about no calibration, use manual calibration.
+- **Real-world validation:** 1920×1080 was measured live on a Full HD monitor and embedded as an exact grid (status `exact`); the measurement confirmed the ×0.75 proportion exactly. 3840×2160 (4K, also 16:9) follows the same proportion (×1.5 relative to 1440p) as an estimate (`scaled`) until validated. Always check the banner: if it shows the estimated/grid banner, the position is estimated; if it warns about no calibration, use manual calibration.
 
 ### 11.2 Saving a manual calibration (advanced)
 
@@ -565,7 +566,7 @@ See [20. How to report a problem](#20-how-to-report-a-problem).
 
 - **English game client required** for the parser; other languages only raise a warning.
 - **12×12 map only for the standard stash tab**; Quad/Premium 4× and special tabs have no mapped position.
-- **Calibration:** 2560×1440 is exact; other 16:9 resolutions use a proportional estimate (until validated/measured); other aspect ratios need manual calibration and otherwise show no map position. Non-default UI scale may require manual calibration.
+- **Calibration:** 2560×1440 and 1920×1080 are exact (measured live); other 16:9 resolutions use a proportional estimate; other aspect ratios need manual calibration and otherwise show no map position. Non-default UI scale may require manual calibration.
 - **Barter currencies** (`waystone-N`) are not converted → item has no price.
 - **Brand-new items** may be missing from the catalog until `scripts/build_item_catalog.py` is run (or the poe2db/screenshot fallback is used).
 - **Duplicates:** copying the same item into different cells creates separate rows (price is reused from cache).
@@ -625,7 +626,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.6.1 (public beta).
+- **This guide version:** v0.6.2 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

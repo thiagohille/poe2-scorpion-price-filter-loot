@@ -28,10 +28,15 @@ def test_calibration_resolution_profiles_and_scaling(tmp_path: Path) -> None:
         assert (ref.grid_x, ref.grid_y, ref.cell_w, ref.cell_h) == REFERENCE_GRID
         assert app.calibration_state()["status"] == "exact"
 
-        # 1920x1080 (16:9): escala proporcional da grade de referência
+        # 1920x1080: grade embutida medida ao vivo (confirma a escala proporcional 0,75 da referência)
+        assert (
+            app.calibration_state()["profiles"] == ["1920x1080", "2560x1440"]
+            or "1920x1080" in app.calibration_state()["profiles"]
+        )
         full_hd = app.calibration_for(None, (1920, 1080))
         assert full_hd is not None
-        assert app.calibration_state()["status"] == "scaled"
+        assert app.calibration_state()["status"] == "exact"
+        assert app.calibration_state()["detected"] == "1920x1080"
         assert full_hd.grid_x == pytest.approx(16.5)
         assert full_hd.grid_y == pytest.approx(160.5)
         assert full_hd.cell_w == pytest.approx(52.5)
@@ -115,21 +120,28 @@ def test_cursor_cell_uses_scaled_grid_and_degrades_without_calibration(
 ) -> None:
     app = _make_app(tmp_path)
     try:
-        rect = {"value": (100, 50, 1920, 1080)}
+        rect = {"value": (100, 50, 1600, 900)}
         monkeypatch.setattr(app, "_game_window_rect", lambda: rect["value"])
         import win32api
 
-        # centro da célula (col=3, row=4) na grade proporcional 1920x1080
-        cell_w = 70.0 * 0.75
-        cell_h = 70.0 * 0.75
+        # centro da célula (col=3, row=4) na grade proporcional 1600x900 (escala 0,625)
+        scale = 1600 / 2560
+        cell_w = 70.0 * scale
+        cell_h = 70.0 * scale
         cursor = {
-            "x": int(round(100 + 22.0 * 0.75 + 3.5 * cell_w)),
-            "y": int(round(50 + 214.0 * 0.75 + 4.5 * cell_h)),
+            "x": int(round(100 + 22.0 * scale + 3.5 * cell_w)),
+            "y": int(round(50 + 214.0 * scale + 4.5 * cell_h)),
         }
         monkeypatch.setattr(win32api, "GetCursorPos", lambda: (cursor["x"], cursor["y"]))
         assert app.cursor_cell() == (3, 4)
         assert app.calibration_state()["status"] == "scaled"
-        assert app.calibration_state()["detected"] == "1920x1080"
+        assert app.calibration_state()["detected"] == "1600x900"
+        # 1920x1080 usa a grade embutida exata medida ao vivo
+        rect["value"] = (100, 50, 1920, 1080)
+        cursor["x"] = int(round(100 + 16.5 + 3.5 * 52.5))
+        cursor["y"] = int(round(50 + 160.5 + 4.5 * 52.5))
+        assert app.cursor_cell() == (3, 4)
+        assert app.calibration_state()["status"] == "exact"
 
         # resolução sem grade (ultrawide) -> sem posição, sem tentar ler a tela
         rect["value"] = (0, 0, 3440, 1440)

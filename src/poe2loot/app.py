@@ -107,6 +107,9 @@ REFERENCE_GRID = (22.0, 214.0, 70.0, 70.0)  # grid_x, grid_y, cell_w, cell_h
 # Grades medidas ao vivo por resolução (quando disponíveis). Outras resoluções 16:9 usam escala proporcional.
 BUILTIN_CALIBRATIONS: dict[tuple[int, int], tuple[float, float, float, float]] = {
     REFERENCE_CLIENT_SIZE: REFERENCE_GRID,
+    # 1920x1080 medido ao vivo em um monitor Full HD (Monitor2): linhas verticais 14..646, horizontais 160..790,
+    # célula ~52.5 px — confirma a escala proporcional de 0,75 da grade de referência.
+    (1920, 1080): (16.5, 160.5, 52.5, 52.5),
 }
 LOCALIZED_ITEM_HEADERS: dict[str, tuple[str, ...]] = {
     "pt-BR": ("Classe do Item:", "Raridade:"),

@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.1-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.2-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 > **100% manual e conduzido por você — nada é automatizado.** Você organiza a stash, passa o mouse e aperta `Ctrl+Alt+C` você mesmo, lê os modificadores/filtros do item e o preço sugerido no app, decide o que vender, anuncia manualmente no site oficial do Trade e vende por gold o que considerar **Junk** — tudo à mão no jogo. O app nunca joga por você.
@@ -118,7 +118,8 @@ A posição no mapa depende do layout da grade da stash:
 | Resolução do cliente | Comportamento |
 |---|---|
 | **2560×1440** | Grade embutida medida ao vivo (origem `(22, 214)`, células 70×70 px). Exata. |
-| **Outras 16:9** (1920×1080, 3840×2160…) | Grade **estimada proporcionalmente** a partir da referência 2560×1440. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
+| **1920×1080** | Grade embutida **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, células 52,5×52,5 px — exatamente 0,75× a referência 1440p). Exata. |
+| **Outras 16:9** (3840×2160, 1600×900…) | Grade **estimada proporcionalmente** a partir da referência 2560×1440. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
 | **Outras proporções** (ultrawide etc.) | Sem grade por padrão: os itens continuam sendo precificados, mas ficam **sem posição no mapa** (aviso no mapa). |
 
 Você pode salvar uma grade exata para qualquer resolução — o app passa a usá-la para aquele tamanho de cliente (guardada em `data\poe2loot.db`, chave `calibration_json`):
@@ -144,7 +145,7 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.6.1 beta)
+## Limitações conhecidas (v0.6.2 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o painel mostra um aviso pedindo para mudar o jogo para English (outros idiomas ainda não são interpretados).
 - **Calibração da grade** é exata em 2560×1440; outras resoluções 16:9 usam estimativa proporcional e proporções diferentes precisam de um perfil manual (veja acima).

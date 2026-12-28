@@ -352,3 +352,12 @@ Artes: `%USERPROFILE%\Pictures\Wallpapers\PoE2\` (14 wallpapers oficiais 3840x21
 - **Historico do Git limpo:** a historia antiga (46 commits com arquivos legados/prototipos de automacao, docs internos e mensagens antigas) foi removida do remoto e substituida por um unico commit raiz `621fef7` ("ScorpioN Price Filter Loot v0.6.1 — initial public release"), com backup local em `%TEMP%\opencode\poe2-history-backup-before-clean.bundle` (fora do repo). Remote `origin/main` tem apenas `621fef7`; tag `v0.6.1` recriada nesse commit; tag/release antigos `v0.6.0` e `v0.6.1` (commit 9d92b78) foram apagados no GitHub.
 - **Release `v0.6.1` recriada pelo workflow** (`Release #3`, assets `ScorpioNPriceFilterLoot.exe` 86.6 MB e `.sha256` em `releases/tag/v0.6.1`) e com **notas ricas editadas** via web: resumo 100% manual, download/execucao, SmartScreen, requisitos, destaques, opcoes de apoio (Pix/Lightning/PayPal) e conformidade/GGG.
 - **Repo segue privado** ate a validacao em 1920x1080 no Monitor2; depois disso, atualizar calibracao embutida (se necessario novo build/release), tornar publico e divulgar. `AGENTS.md` ganhou nota no topo explicando que ele e diario interno e que os prototipos antigos foram removidos.
+
+
+## 34. Validacao 1920x1080 no Monitor2 (grade exata embutida) e v0.6.2
+
+- Usuario colocou o jogo em **Windowed Fullscreen 1920x1080 no Monitor2** (cliente em `(-1920, 0)` tamanho 1920x1080, aspect 1.7778) com stash padrao aberta.
+- Captura unica da area cliente (`ImageGrab`, sem input no jogo): `%TEMP%\poe2_1080p_capture.png` (1920x1080). `detect_grid` no frame inteiro falhou (muita UI), entao a grade foi medida por perfis de bordas (Sobel) na regiao da stash: linhas verticais em x = 14..646 (centros ~16.5 + k*52.5), horizontais em y = 160..790 (centros ~160.5 + k*52.5). Overlay com grade `(16.5, 160.5, 52.5, 52.5)` alinhou perfeitamente as celulas. Confirmado que a proporcao 0,75 da referencia 1440p e exata.
+- `BUILTIN_CALIBRATIONS` agora tem `(1920, 1080): (16.5, 160.5, 52.5, 52.5)` (status `exact`, sem banner); 3840x2160 segue `scaled` (x1.5) e 16:10/ultrawide `missing`.
+- Testes atualizados (1080p exact; 1600x900 cobre `scaled`; cursor 1080p exato) — 142 testes. Versao bumpada para **0.6.2** (`__init__.py`, `pyproject.toml`, badges, guias, CHANGELOG); READMEs/guias com tabela de resolucao atualizada (1440p e 1080p exatos; outras 16:9 estimadas).
+- Proximo: rebuild + smoke, commit/push, tag `v0.6.2` + Release (apagar v0.6.1 antigo), e tornar o repositorio **publico** (historico ja limpo, sem dados pessoais).
