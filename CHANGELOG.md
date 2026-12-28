@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.1] - 2026-12-28 (public beta)
+
+- **Update controls grouped in the header-left:** the **⬆ Buscar atualização** button moved out of the Settings side and now lives in the top-left hero slot together with the compact new-version alert, laid out in two rows: **"Nova versão vX disponível · Detalhes"** and **"Atualizar agora · Buscar atualização"** (plus dismiss), replacing the old full-width banner above the rates bar.
+- **"Ouvindo o clipboard" moved next to the stash capture:** the status pill now lives in the active stash map title (`Mapa · Stash N`), right above the map where clipboard capture happens.
+- `src/poe2loot/data/whats_new.json` gained a **0.8.1** entry (PT/EN/ES), so the first launch of this version shows the What's new modal.
+- 154 tests passing; docs/screenshots updated.
+
+[0.8.1]: ../../releases/tag/v0.8.1
+
 ## [0.8.0] - 2026-12-28 (public beta)
 
 ### Automatic updater (GitHub Releases)

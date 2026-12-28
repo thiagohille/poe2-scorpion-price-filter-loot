@@ -260,7 +260,7 @@ Ordem da página: **Cabeçalho → Câmbio → Stashes da sessão → Mapa 12×1
 - **Status pill** (canto superior esquerdo): “Ouvindo o clipboard” quando o app está conectado; muda para “Reconectando…” se o servidor local não responder.
 - **Logo e título:** **Price Filter Loot** (by ScorpioN · 100% manual) + botões **☕ Apoie**, **Como usar** e **⚙ Configurações**.
 - **Botões:** **Como usar** (reabre o popup de boas-vindas) e **⚙ Configurações** (abre o modal de configurações).
-- **Buscar atualização:** botão **⬆ Buscar atualização** no cabeçalho; verifica o GitHub, mostra o modal de atualizações e, quando há versão nova, exibe um banner com **Atualizar agora** e uma bolinha de destaque no botão (seção 10.1).
+- **Buscar atualização:** botão **⬆ Buscar atualização** no canto superior esquerdo do cabeçalho (agrupado com o alerta de atualização, longe de Configurações); verifica o GitHub, mostra o modal de atualizações e, quando há versão nova, destaca o botão e exibe um alerta compacto junto dele com **Atualizar agora**, **Detalhes** e dispensar (seção 10.1).
 
 ### 8.2 Barra de câmbio
 
@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.0` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.1` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -376,8 +376,8 @@ Clique em **⚙ Configurações** no canto superior direito. As alterações sã
 
 O app pode se atualizar sozinho usando apenas as **releases públicas do GitHub** (`thiagohille/poe2-scorpion-price-filter-loot`):
 
-- **Verificação automática:** ao abrir (em background, alguns segundos depois) e a cada 6 horas o app consulta a última release; o resultado fica em cache por 6 horas. Se houver versão nova, aparece um **banner no topo** ("Nova versão vX disponível") com **Atualizar agora**, **Detalhes** e um botão para dispensar o aviso (o botão do topo ganha um destaque), além de uma notificação na bandeja do Windows.
-- **Buscar atualização manual:** clique em **⬆ Buscar atualização** no cabeçalho (ou abra o modal de atualizações). Ele mostra a versão atual, a última versão e a data da última verificação. Também é possível reconsultar pelo botão **Buscar atualização** dentro do modal.
+- **Verificação automática:** ao abrir (em background, alguns segundos depois) e a cada 6 horas o app consulta a última release; o resultado fica em cache por 6 horas. Se houver versão nova, aparece um **alerta compacto no canto superior esquerdo do cabeçalho**, agrupado com o botão **Buscar atualização**, com **Atualizar agora**, **Detalhes** e um botão para dispensar o aviso (o botão ganha um destaque), além de uma notificação na bandeja do Windows.
+- **Buscar atualização manual:** clique em **⬆ Buscar atualização** no canto superior esquerdo do cabeçalho (ou abra o modal de atualizações). Ele mostra a versão atual, a última versão e a data da última verificação. Também é possível reconsultar pelo botão **Buscar atualização** dentro do modal.
 - **Baixar e instalar:** ao clicar em **Atualizar agora**, o app baixa o asset `ScorpioNPriceFilterLoot.exe` da release, confere o **SHA-256** contra o arquivo `.sha256` publicado junto, mostra o progresso, gera um script auxiliar do PowerShell, fecha o app, substitui o `.exe` (com backup `.old` para rollback), inicia a nova versão e apaga o backup.
 - **Segurança:** só aceita URLs `https://github.com/<repo>/releases/download/...`; aborta se o SHA-256 não conferir, se o arquivo não começar com `MZ` (executável Windows) ou se exceder o limite de tamanho. Seus dados em `data\poe2loot.db`, `config.yaml` externo e ícones/sons não são afetados.
 - **Modo desenvolvimento / falhas:** a instalação automática só funciona no executável (`.exe`); no modo Python/browser o modal informa e oferece o link para baixar no GitHub. Sem internet, rate limit do GitHub ou erro de rede, o modal mostra a mensagem e permite tentar de novo.
@@ -640,7 +640,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.0 (beta público).
+- **Versão deste guia:** v0.8.1 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

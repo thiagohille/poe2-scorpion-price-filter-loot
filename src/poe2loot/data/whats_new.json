@@ -1,4 +1,24 @@
 {
+  "0.8.1": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "O botão “Buscar atualização” e o alerta de nova versão agora ficam agrupados no canto superior esquerdo do cabeçalho (fora do lado de Configurações), em duas linhas: “Nova versão disponível · Detalhes” e “Atualizar agora · Buscar atualização”.",
+        "O indicador “Ouvindo o clipboard” foi para o título do mapa da stash ativa, junto de onde a captura acontece.",
+        "Tudo da v0.8.0 continua: atualização automática pelo GitHub e tela “Novidades” na primeira abertura de cada versão."
+      ],
+      "en": [
+        "The “Check for updates” button and the new-version alert are now grouped in the top-left corner of the header (away from Settings), in two rows: “New version available · Details” and “Update now · Check for updates”.",
+        "The “Listening to clipboard” indicator moved to the active stash map title, right next to where capture happens.",
+        "Everything from v0.8.0 remains: automatic updates from GitHub and the “What's new” screen on first launch of each version."
+      ],
+      "es": [
+        "El botón “Buscar actualización” y el aviso de nueva versión ahora están agrupados en la esquina superior izquierda de la cabecera (fuera del lado de Configuración), en dos filas: “Nueva versión disponible · Detalles” y “Actualizar ahora · Buscar actualización”.",
+        "El indicador “Escuchando el portapapeles” pasó al título del mapa del alijo activo, junto a donde ocurre la captura.",
+        "Todo lo de la v0.8.0 sigue: actualización automática desde GitHub y pantalla “Novedades” al abrir por primera vez cada versión."
+      ]
+    }
+  },
   "0.8.0": {
     "date": "2026-12-28",
     "highlights": {

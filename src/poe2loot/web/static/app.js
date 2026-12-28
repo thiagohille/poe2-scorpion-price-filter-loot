@@ -115,12 +115,19 @@ function renderUpdate() {
   const btn = $("btnUpdate");
   if (btn) btn.classList.toggle("has-update", available);
   const banner = $("updateBanner");
+  const bannerVisible = available && !u.dismissed;
   if (banner) {
-    banner.hidden = !(available && !u.dismissed);
-    if (!banner.hidden) {
-      $("updateBannerText").textContent = t("updateBannerText", { version: latest || "?", current });
-      $("btnUpdateNow").disabled = busy || !u.install_supported;
+    banner.hidden = !bannerVisible;
+    if (bannerVisible) {
+      const bannerText = $("updateBannerText");
+      bannerText.textContent = t("updateBannerText", { version: latest || "?", current });
+      bannerText.title = t("updateAvailable", { version: latest || "?", current });
     }
+  }
+  const updateNow = $("btnUpdateNow");
+  if (updateNow) {
+    updateNow.hidden = !bannerVisible;
+    updateNow.disabled = busy || !u.install_supported;
   }
   if (!$("updateModal")) return;
   $("updateCurrent").textContent = `v${current}`;

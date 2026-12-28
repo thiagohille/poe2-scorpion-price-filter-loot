@@ -73,6 +73,14 @@ Open an issue using the bug template and include:
 
 For security problems (e.g. local HTTP server), please report privately via GitHub Security Advisories instead of opening a public issue.
 
+## Versioning policy (0.x beta)
+
+The project uses SemVer with a **beta 0.x** cadence, so the minor number is not spent on small fixes:
+
+- **Patch (third number) - `0.8.0` -> `0.8.1`:** small/low-impact changes, UI tweaks, copy/docs, bugfixes. Do **not** bump the second number for these.
+- **Minor (second number) - `0.7.1` -> `0.8.0`:** relevant new features/behavior (e.g. the automatic updater, the pricing model change).
+- **`1.0.0`:** only when the app leaves beta.
+
 ## Release process (maintainers)
 
 1. Update version in `pyproject.toml` and `src/poe2loot/__init__.py`; update `src/poe2loot/web/static/i18n.js` footer and `CHANGELOG.md`.

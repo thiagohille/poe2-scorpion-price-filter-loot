@@ -260,7 +260,7 @@ Page order: **Header → Exchange rates → Session stashes → 12×12 map + Ran
 - **Status pill** (top left): “Ouvindo o clipboard” (Listening to clipboard) when connected; switches to “Reconectando…” if the local server stops responding.
 - **Logo and title:** **Price Filter Loot** (by ScorpioN · 100% manual) + **☕ Support**, **How to use** and **⚙ Settings** buttons.
 - **Buttons:** **Como usar** (reopens the welcome popup) and **⚙ Configurações** (opens settings).
-- **Check for updates:** **⬆ Check for updates** button in the header; queries GitHub, opens the updates modal and, when a newer version exists, shows a banner with **Update now** and a highlight dot on the button (section 10.1).
+- **Check for updates:** **⬆ Check for updates** button in the top-left header corner (grouped with the update alert, away from Settings); queries GitHub, opens the updates modal and, when a newer version exists, highlights the button and shows a compact alert next to it with **Update now**, **Details** and dismiss (section 10.1).
 
 ### 8.2 Exchange rate bar
 
@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.0` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.1` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -376,8 +376,8 @@ Click **⚙ Configurações** (Settings) at the top right. Changes are saved in 
 
 The app can update itself using only the **public GitHub Releases** (`thiagohille/poe2-scorpion-price-filter-loot`):
 
-- **Automatic check:** on startup (in the background, a few seconds later) and every 6 hours the app queries the latest release; the result is cached for 6 hours. If a newer version exists, a **banner at the top** appears ("New version vX available") with **Update now**, **Details** and a dismiss button (the header button gets a highlighted dot), plus a Windows tray notification.
-- **Manual check:** click **⬆ Check for updates** in the header (or open the updates modal). It shows current version, latest version and last check time; you can check again with the **Check for updates** button in the modal.
+- **Automatic check:** on startup (in the background, a few seconds later) and every 6 hours the app queries the latest release; the result is cached for 6 hours. If a newer version exists, a **compact alert in the top-left header corner** appears, grouped with the **Check for updates** button, with **Update now**, **Details** and a dismiss button (the button gets a highlighted dot), plus a Windows tray notification.
+- **Manual check:** click **⬆ Check for updates** in the top-left header corner (or open the updates modal). It shows current version, latest version and last check time; you can check again with the **Check for updates** button in the modal.
 - **Download & install:** clicking **Update now** downloads the release `ScorpioNPriceFilterLoot.exe`, verifies its **SHA-256** against the published `.sha256` asset, shows progress, writes a small PowerShell helper, closes the app, swaps the `.exe` (keeping an `.old` backup for rollback), starts the new version and deletes the backup.
 - **Security:** only `https://github.com/<repo>/releases/download/...` URLs are accepted; it aborts if SHA-256 does not match, if the file does not start with `MZ` (Windows executable) or if it exceeds the size cap. Your `data\poe2loot.db`, external `config.yaml`, icons and sounds are untouched.
 - **Development mode / failures:** automatic install only works in the built `.exe`; in Python/browser mode the modal explains that and links to GitHub. Offline, GitHub rate limit or network errors show a friendly message and allow retrying.
@@ -640,7 +640,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.0 (public beta).
+- **This guide version:** v0.8.1 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

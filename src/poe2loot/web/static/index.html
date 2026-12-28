@@ -12,7 +12,18 @@
   <main class="wrap">
     <header class="hero">
       <div class="hero-left">
-        <div class="status-pill" id="statusPill"><span class="dot"></span> <span data-i18n="listening">Ouvindo o clipboard</span></div>
+        <div class="update-area" id="updateArea">
+          <div class="update-banner" id="updateBanner" hidden>
+            <span class="update-banner-ico" aria-hidden="true">⬆</span>
+            <span class="update-banner-text" id="updateBannerText"></span>
+            <button id="btnUpdateDetails" class="btn ghost small" type="button" data-i18n="updateDetails">Detalhes</button>
+            <button id="btnUpdateDismiss" class="btn ghost small update-dismiss" type="button" data-i18n-title="updateDismissTitle" title="Dispensar aviso" aria-label="Dispensar aviso">✕</button>
+          </div>
+          <div class="update-action-row">
+            <button id="btnUpdateNow" class="btn small" type="button" data-i18n="updateInstallBtn" hidden>Atualizar agora</button>
+            <button id="btnUpdate" class="btn ghost small update-btn" type="button" data-i18n="updateButton" data-i18n-title="updateButtonTitle" title="Verificar e instalar atualizações">⬆ Buscar atualização</button>
+          </div>
+        </div>
       </div>
       <div class="hero-center">
         <div class="hero-brand">
@@ -29,21 +40,10 @@
         <div class="hero-actions">
           <button id="btnSupport" class="btn ghost small support-btn" type="button" data-i18n="supportButton" hidden>☕ Apoie</button>
           <button id="btnHelp" class="btn ghost small" type="button" data-i18n="helpButton">Como usar</button>
-          <button id="btnUpdate" class="btn ghost small update-btn" type="button" data-i18n="updateButton" data-i18n-title="updateButtonTitle" title="Verificar e instalar atualizações">⬆ Buscar atualização</button>
           <button id="btnSettings" class="btn small" type="button" data-i18n="settingsButton">⚙ Configurações</button>
         </div>
       </div>
     </header>
-
-    <section class="update-banner" id="updateBanner" hidden>
-      <span class="update-banner-ico" aria-hidden="true">⬆</span>
-      <span class="update-banner-text" id="updateBannerText"></span>
-      <div class="update-banner-actions">
-        <button id="btnUpdateNow" class="btn small" type="button" data-i18n="updateInstallBtn">Atualizar agora</button>
-        <button id="btnUpdateDetails" class="btn ghost small" type="button" data-i18n="updateDetails">Detalhes</button>
-        <button id="btnUpdateDismiss" class="btn ghost small update-dismiss" type="button" data-i18n-title="updateDismissTitle" title="Dispensar aviso" aria-label="Dispensar aviso">✕</button>
-      </div>
-    </section>
 
     <section class="panel rates-panel">
       <div class="rates-row">
@@ -78,7 +78,10 @@
 
     <section class="grid2">
       <div class="panel map-panel">
-        <div class="panel-title"><span data-i18n="mapOfTab">Mapa ·</span> <b id="mapTitle">Stash 1</b> <small data-i18n="mapHint">(células onde você copiou itens)</small></div>
+        <div class="panel-title map-title">
+          <span class="map-title-text"><span data-i18n="mapOfTab">Mapa ·</span> <b id="mapTitle">Stash 1</b> <small data-i18n="mapHint">(células onde você copiou itens)</small></span>
+          <span class="status-pill map-status" id="statusPill"><span class="dot"></span> <span data-i18n="listening">Ouvindo o clipboard</span></span>
+        </div>
         <div id="calibNote" class="calib-note" hidden></div>
         <div class="map-wrap"><div id="stashMap" class="stash-map"></div><div id="stashOverlay" class="stash-overlay"></div></div>
         <div class="legend">

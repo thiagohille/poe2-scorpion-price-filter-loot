@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-0.8.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **100% manual and player-driven — nothing is automated.** You organize your stash, hover the item and press `Ctrl+Alt+C` yourself, read the item's mods/filters and suggested price in the app, decide what to sell, list it manually on the official Trade site and vendor for gold whatever you classify as **Junk** — all by hand in game. The app never plays the game for you.
@@ -95,7 +95,7 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 - **League selector:** challenge league, Standard, Hardcore, HC league (list from the official Trade API); changing it reloads exchange rates and historical ranking for that league.
 - **Markdown report:** per-session summary in the current UI language, saved as `relatorio-poe2-YYYYMMDD-HHMM.md` through the native save dialog.
 - **Item art catalog:** bundled `item_catalog.json.gz` (ExileData dump: base/unique → DDS art path, exact stash size, class, variants such as Tournament Mail by implicit). Icons come from the pobredux mirror with poe2db fallback and are cached locally.
-- **Automatic updates + What's new:** checks the latest public release on GitHub (`/api/state` -> `update`), downloads the official `.exe`, verifies its SHA-256, swaps the executable after closing and restarts automatically. Header button **Check for updates**, new-version banner with progress bar and tray notification. First launch of each version shows a localized **What's new** modal (before the welcome popup when both apply).
+- **Automatic updates + What's new:** checks the latest public release on GitHub (`/api/state` -> `update`), downloads the official `.exe`, verifies its SHA-256, swaps the executable after closing and restarts automatically. **Check for updates** button and new-version alert grouped in the top-left header corner, progress bar in the modal and tray notification. First launch of each version shows a localized **What's new** modal (before the welcome popup when both apply).
 - **Local-only:** HTTP panel bound to `127.0.0.1` with Host/Origin validation; no accounts, no telemetry.
 
 ## Settings
@@ -147,7 +147,7 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.8.0 beta)
+## Known limitations (v0.8.1 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR, the app blocks with a **warning popup that must be acknowledged** (plus a system alert sound) asking you to switch the game to English — the item is not captured and prices are not parsed for other locales yet.
 - **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
