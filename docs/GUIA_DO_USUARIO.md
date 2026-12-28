@@ -201,7 +201,7 @@ Não há instalador: o app é **portátil**.
 2. No jogo, abra a **aba de stash padrão 12×12**.
 3. Passe o mouse sobre um item e aperte **`Ctrl+Alt+C`** (cópia do item do jogo).
 4. Em ~1–3 s o item aparece no painel com arte, preço sugerido, faixa e classificação; itens de valor médio/alto tocam o som configurado.
-5. Ao terminar, veja o **mapa**, os **rankings**, os **cards de resultado** e baixe o **relatório `.md`**. Use **+** para adicionar outra stash na mesma sessão, **Limpar stash** para reaproveitar a atual e **Nova sessão** para começar outra leva.
+5. Ao terminar, veja o **mapa**, os **rankings**, os **cards de resultado** e baixe o **relatório `.md`**. Na barra das stashes, use **+** para adicionar outra stash na mesma sessão (o botão fica sempre no mesmo lugar), **Limpar stash** para reaproveitar a atual e **Nova sessão** para começar outra leva.
 
 ---
 
@@ -237,9 +237,9 @@ Troque o idioma do jogo para **English** e copie novamente. O som do alerta pode
 ### 7.4 Stashes da sessão
 
 - A sessão nasce com a **Stash 1**. O contador de páginas é só seu (o app não sabe qual aba do jogo está aberta; você usa a mesma stash padrão no jogo).
-- Ao analisar outra stash na mesma leva, clique em **+** para criar **Stash 2, 3…** (a nova já fica ativa) e continue copiando.
+- Ao analisar outra stash na mesma leva, clique em **+** para criar **Stash 2, 3…** (a nova já fica ativa) e continue copiando. O botão **+** permanece fixo no mesmo lugar enquanto as abas rolam horizontalmente.
 - **Limpar stash** (com modal de confirmação) apaga os itens **apenas da stash ativa**; a página continua existindo e o ranking histórico não muda.
-- **Nova sessão** (com modal de confirmação) encerra a sessão atual e cria outra: itens e stashes voltam para **Stash 1** vazia; o **ranking histórico da liga** é preservado.
+- **Nova sessão** (com modal de confirmação; disponível na barra das stashes e em Itens capturados) encerra a sessão atual e cria outra: itens e stashes voltam para **Stash 1** vazia; o **ranking histórico da liga** é preservado.
 
 ### 7.5 Ao final da run
 
@@ -331,25 +331,24 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ## 9. Como o preço é calculado
 
-O preço sugerido é uma **estimativa estatística** baseada em anúncios reais do Trade oficial, não um valor garantido de venda.
+O preço sugerido é uma **estimativa estatística** baseada em anúncios reais do Trade oficial, não um valor garantido de venda. O Trade mostra **preços pedidos** (anúncios ativos), não preços de vendas concluídas; por isso o app limpa a amostra e sugere um valor **para vender**, mais perto do terço inferior da faixa, em vez do preço de vitrine mediano.
 
 1. **Identificação do item:** o parser em inglês extrai classe, raridade, nome, base, ilvl, propriedades, requisitos e modificadores (incluindo tiers e faixas de rolagem). Para itens mágicos/normais sem linha de base, o catálogo tenta inferir a base pelo nome.
 2. **Montagem da busca:** o app escolhe a estratégia por família:
    - **unique** (nome + base, depois base); **rare** (filtros por categoria/slot, raridade e modificadores com pesos por slot e similaridade de ~80%); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
-3. **Coleta:** busca no Trade2 (status online, ordenado por preço, colapso por conta) e baixa até 2 lotes de 10 anúncios.
-4. **Limpeza anti-price-fixer:**
-   - agrupa/colapsa anúncios do mesmo vendedor para não deixar um vendedor manipular a mediana;
-   - ignora anúncios com mais de **7 dias**;
-   - descarta outliers por IQR × 1,5;
-   - aplica piso de **25% da mediana bruta** para evitar anúncios-isca absurdamente baixos.
-5. **Estatística:** estratégia `balanced` (padrão) usa a **mediana** da amostra limpa; `quick_sale` usa p25 e `patient` usa p75 (configuráveis em `config.yaml`). Exibe também p25–p75.
-6. **Conversão:** moeda base Exalted; o câmbio da sessão (PoE2Scout) converte para Chaos e Divine; valores ≥ 1 Divine são exibidos em Divine, abaixo disso em Exalted, com equivalências nas três moedas.
-7. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca.
-8. **Falhas / sem preço:** anúncios em moedas de barter (ex.: `waystone-10`) não são convertidos → o item fica **Sem preço**; itens sem anúncios suficientes também. O motivo aparece junto ao item.
+3. **Coleta:** busca no Trade2 (status online, ordenado por preço, colapso por conta) e baixa até 2 lotes de 10 anúncios (os mais baratos primeiro).
+4. **Limpeza anti-price-fixer / anúncios suspeitos:**
+   - colapsa anúncios do mesmo vendedor (fica só o mais barato da conta);
+   - ignora anúncios com mais de **5 dias** quando há amostra recente suficiente (senão mantém com aviso);
+   - descarta outliers por IQR × 1,5 (corta tanto iscas muito baixas quanto pedidos irreais muito altos);
+   - aplica piso de **25% da mediana bruta** para descartar anúncios-isca absurdamente baixos (ex.: 1 Ex num item de 100 Ex).
+5. **Preço sugerido (estratégia `balanced`, padrão):** `preço = p25 + 25% × (mediana − p25)` da amostra limpa. Em vez de usar a mediana (preço pedido típico), o app começa no **p25** e sobe só um quarto do caminho até a mediana. Em mercados apertados (p25 perto da mediana) o valor fica praticamente na mediana; em mercados dispersos (muitos anúncios parados/otimistas) fica no terço inferior, à frente da concorrência, aumentando a chance real de venda. `quick_sale` usa p25 e `patient` usa p75 (configuráveis em `config.yaml`).
+6. **Faixa p25–p75:** são os percentis 25 e 75 da **amostra limpa** de anúncios (25% dos anúncios válidos ficam abaixo do p25 e 25% acima do p75) — é a dispersão real do mercado, não uma margem inventada. Use-a para escolher entre vender rápido (perto do p25), justo (sugerido) ou esperar (perto do p75).
+7. **Conversão:** moeda base Exalted; o câmbio da sessão (PoE2Scout) converte para Chaos e Divine; valores = 1 Divine são exibidos em Divine, abaixo disso em Exalted, com equivalências nas três moedas.
+8. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca.
+9. **Falhas / sem preço:** anúncios em moedas de barter (ex.: `waystone-10`) não são convertidos → o item fica **Sem preço**; itens sem anúncios suficientes também. O motivo aparece junto ao item.
 
 > **Importante:** preços de PoE 2 mudam rápido (especialmente no começo de liga). Use o botão **abrir Trade** para conferir os anúncios atuais antes de vender ou comprar.
-
----
 
 ## 10. Configurações
 
@@ -438,27 +437,27 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sons e alertas
 
-O app sintetiza 12 sons em WAV (sem baixar assets) e toca via `winsound` no Windows:
+O app sintetiza 12 sons em WAV (sem baixar assets) com síntese moderna (FM/aditiva + ruído filtrado + reverb multi-tap, sem ondas 8-bit) e toca via `winsound` no Windows:
 
-| Som | Nome temático |
+| Som | Nome exibido |
 |---|---|
-| `sparkle` | Brilho de Loot (padrão 🟡) |
-| `medium` | Chime Clássico |
-| `coin` | Moeda / Exalted |
-| `bell` | Sino de Prata |
-| `high` | Fanfarra Clássica |
-| `divine` | Orbe Divino (padrão 🟢) |
-| `harp` | Harpa Etérea |
+| `sparkle` | Brilho (padrão de valor médio) |
+| `medium` | Cristal |
+| `coin` | Moeda |
+| `bell` | Sino |
+| `high` | Celebração |
+| `divine` | Orbe Divino (padrão de alto valor) |
+| `harp` | Arpejo |
 | `coins` | Chuva de Moedas |
-| `podium` | Anúncio de Pódio (padrão 2º/3º lugar) |
-| `champion` | Campeão da Liga (padrão Top 1) |
-| `tritone` | Toque Clássico (padrão de análises concluídas) |
-| `alert` | Alerta do Sistema (padrão de avisos de ação bloqueada, inspirado no aviso do Windows) |
+| `podium` | Pódio (padrão de 2º/3º lugar) |
+| `champion` | Campeão (padrão de Top 1) |
+| `tritone` | Três Notas (padrão de "análises concluídas") |
+| `alert` | Alerta (padrão de ação bloqueada; três pulsos duplos ascendentes E5→B5, feito para chamar atenção) |
 
-- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações. O grupo **Avisos do app** controla o som de alerta disparado quando algo não pode ser feito (padrão: Alerta do Sistema).
+- Cada evento tem liga/desliga, seletor de som e botão **Testar** nas Configurações. O grupo **Avisos do app** controla o som de alerta disparado quando algo não pode ser feito (padrão: **Alerta**).
 - A ordem dos sons ao precificar um item é **faixa → ranking → análises concluídas**, com pequenos atrasos para não cortar um som no outro.
 - Volume geral de 0% a 100% em passos de 1%.
-- Os arquivos ficam em `data\sounds\` ao lado do `.exe`.
+- Os arquivos ficam em `data\sounds\` ao lado do `.exe` (gerados sob demanda, com a versão da síntese no nome).
 
 ---
 
@@ -494,7 +493,7 @@ O app sintetiza 12 sons em WAV (sem baixar assets) e toca via `winsound` no Wind
   - `api.poe2scout.com` (câmbio);
   - `data.exiledata.dev` (usado pelo script de catálogo, não pelo app em execução);
   - CDNs de arte (`art.pobredux.com`, `cdn.poe2db.tw`).
-- **Sem telemetria, sem login, sem envio de dados pessoais.** O `User-Agent` enviado é genérico (`PoE2-Scorpion-PriceFilterLoot/0.6 ...`), conforme boas práticas de identificação das APIs.
+- **Sem telemetria, sem login, sem envio de dados pessoais.** O `User-Agent` enviado é genérico (`PoE2-Scorpion-PriceFilterLoot/0.7 ...`), conforme boas práticas de identificação das APIs.
 - **Backup:** copie `data\poe2loot.db` com o app fechado.
 - **Resetar dados:** feche o app e apague/mova o arquivo `data\poe2loot.db` (perde sessões, rankings e configurações). Para começar só uma nova leva, use **Nova sessão** no painel.
 
@@ -541,7 +540,7 @@ Pode ser moeda de barter não convertível (`waystone-N`), item sem anúncios su
 O Trade oficial limitou as requisições. O app respeita o limite, dorme o tempo indicado e retoma automaticamente; a contagem regressiva aparece no card. Não é preciso reiniciar; evite copiar dezenas de itens muito rápido no começo de liga.
 
 **O preço parece errado (muito baixo ou muito alto).**
-O preço é uma mediana de anúncios válidos; itens raros com mods incomuns podem ter pouca amostra (confiança baixa/média). Confira sempre a faixa p25–p75 e o link do Trade. Se a liga estiver errada, troque em Configurações. Se o câmbio estiver estranho, clique em **↻ Atualizar**.
+O preço sugerido é um valor para vender (`p25 + 25%` do caminho até a mediana) calculado sobre anúncios válidos após a limpeza anti-price-fixer — anúncios são preços pedidos, não vendas concluídas. Itens raros com mods incomuns podem ter pouca amostra (confiança baixa/média). Confira sempre a faixa p25–p75 e o link do Trade. Se a liga estiver errada, troque em Configurações. Se o câmbio estiver estranho, clique em **↻ Atualizar**.
 
 **Baixei o relatório `.md` e o arquivo não apareceu.**
 Na janela nativa, o clique abre o diálogo **Salvar como**; confirme a pasta escolhida (por padrão, Downloads/Documentos). No modo `--browser`, o download vai para a pasta de downloads do navegador. Se o botão não abrir nada, verifique se o app é a versão atual (o suporte a download no WebView2 foi corrigido na v0.6) e veja `logs\app.log`.
@@ -550,7 +549,7 @@ Na janela nativa, o clique abre o diálogo **Salvar como**; confirme a pasta esc
 Abra **⚙ Configurações**; escolha e clique em **Salvar configurações**. O tema pré-visualiza na hora; fechar sem salvar reverte.
 
 **Como faço para começar uma nova leva de itens?**
-Clique em **Nova sessão** e confirme. Para só limpar a stash atual e continuar na mesma sessão, use **Limpar stash**.
+Clique em **Nova sessão** (na barra das stashes ou em Itens capturados) e confirme. Para só limpar a stash atual e continuar na mesma sessão, use **Limpar stash**.
 
 **O app pode ficar aberto o dia todo na bandeja?**
 Sim. Ele só reage a mudanças no clipboard e atualiza o câmbio a cada 15 min.
@@ -627,7 +626,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.6.4 (beta público).
+- **Versão deste guia:** v0.7.0 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

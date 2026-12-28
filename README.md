@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Version](https://img.shields.io/badge/version-0.6.4-blue)
+![Version](https://img.shields.io/badge/version-0.7.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **100% manual and player-driven — nothing is automated.** You organize your stash, hover the item and press `Ctrl+Alt+C` yourself, read the item's mods/filters and suggested price in the app, decide what to sell, list it manually on the official Trade site and vendor for gold whatever you classify as **Junk** — all by hand in game. The app never plays the game for you.
@@ -79,18 +79,18 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 1. In game, use **borderless/windowed fullscreen** with the **client in English**, and open your **standard 12×12 stash tab** (not Quad / Premium 4× / special tabs).
 2. Hover an item and press **`Ctrl+Alt+C`** (manual copy). After ~1–3 s the item appears in the panel with its official art, suggested price and tier.
 3. Keep dumping loot and copying items; medium/high-value items play configurable sounds (and a short chime when the last pending item finishes).
-4. Need another stash in the same session? Click **+** (`Stash 2`, `Stash 3`…). To reuse the same stash, use **Clear stash**.
+4. Need another stash in the same session? Click **+** (`Stash 2`, `Stash 3`…) — the `+` button stays in the same place while the stash tabs scroll. Use **Clear stash** to reuse the current one, or **New session** (also in the stash bar) to start a new batch.
 5. At the end of the run, check the panel and/or download the **`.md` report** (`Baixar relatório .md`). **New session** clears the session map/items and starts fresh; the league's all-time Top 3 ranking is kept.
 
 ## Features
 
-- **Stashes per session:** the session starts with Stash 1 (12×12 map); `+` adds Stash 2, 3…; **Clear stash** empties only the active stash; **New session** resets to Stash 1 while keeping the league ranking.
+- **Stashes per session:** the session starts with Stash 1 (12×12 map); `+` adds Stash 2, 3… with the tabs scrolling inside a fixed lane (the action buttons never move); **Clear stash** empties only the active stash; **New session** (in the stash bar and in Captured items) resets to Stash 1 while keeping the league ranking.
 - **Map + rankings + items:** 12×12 map with official clean item art, **Top 3 of the League** (all-time) and **Top 3 of the Session** podiums, and a compact items table with tier icon, suggested price (Ex / Chaos / Div), confidence radar and direct Trade link.
 - **Confidence:** lower = fewer than 5 valid listings after anti-price-fixer cleanup; high = 10+ valid listings with p25–p75 spread ≤ 50% of the median; medium otherwise. PoE2Scout reference commodities are always high.
 - **Exchange rates:** Divine / Chaos / Exalted chips with official currency icons; refreshed **on app start** and automatically every **15 minutes** (`↻ Refresh` also works).
 - **Themes:** Scorpion (purple + neon blue, default), Ember, Ivory, Obsidian — live preview in Settings, persisted locally.
 - **Languages (UI only):** Português (Brasil), English, Español. Item names/bases/rarities stay in English.
-- **12 configurable sounds:** item tier alerts, league ranking alerts, the "analyses finished" chime and a **system alert** (for blocked actions such as copying an item with the client not in English); volume 1% steps; Test button for each sound.
+- **12 modern configurable sounds:** Sparkle, Crystal, Coin, Bell, Celebration, Divine Orb, Arpeggio, Coin Shower, Podium, Champion, Three Notes and Alert — synthesized with FM/additive voices and multi-tap reverb (not 8-bit). The **Alert** is an urgent triple double-pulse played for blocked actions; volume 1% steps; Test button for each sound.
 - **League selector:** challenge league, Standard, Hardcore, HC league (list from the official Trade API); changing it reloads exchange rates and historical ranking for that league.
 - **Markdown report:** per-session summary in the current UI language, saved as `relatorio-poe2-YYYYMMDD-HHMM.md` through the native save dialog.
 - **Item art catalog:** bundled `item_catalog.json.gz` (ExileData dump: base/unique → DDS art path, exact stash size, class, variants such as Tournament Mail by implicit). Icons come from the pobredux mirror with poe2db fallback and are cached locally.
@@ -145,13 +145,13 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.6.4 beta)
+## Known limitations (v0.7.0 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR, the app blocks with a **warning popup that must be acknowledged** (plus a system alert sound) asking you to switch the game to English — the item is not captured and prices are not parsed for other locales yet.
 - **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
 - **Barter currency listings** (`waystone-N`) are not converted → item shows ⚪ with no price.
 - **New items after a game patch** may be missing from the bundled catalog until `scripts/build_item_catalog.py` is run; the app falls back to poe2db and then to the in-game crop.
-- Prices are statistical suggestions (median of valid listings) — always check the Trade link before selling.
+- Prices are statistical suggestions (sell-through price derived from valid listings, not sold-price data) — always check the Trade link before selling.
 - The executable is unsigned, and WebView2 is required for the native window (browser fallback available with `--browser`).
 - Duplicate copies of the same item appear as separate rows (same fingerprint uses cached prices).
 

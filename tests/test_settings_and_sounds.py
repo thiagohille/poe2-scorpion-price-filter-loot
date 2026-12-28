@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import json
 import wave
 from pathlib import Path
 
@@ -51,8 +52,10 @@ def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
 
 
 def test_ensure_wav_writes_file_once(tmp_path: Path) -> None:
+    from poe2loot.sounds import SYNTH_VERSION
+
     path = ensure_wav("medium", 0.5, tmp_path)
-    assert path.exists() and path.name == "medium_50.wav"
+    assert path.exists() and path.name == f"medium_v{SYNTH_VERSION}_50.wav"
     mtime = path.stat().st_mtime_ns
     again = ensure_wav("medium", 0.5, tmp_path)
     assert again == path and again.stat().st_mtime_ns == mtime
@@ -124,6 +127,31 @@ def test_session_stashes_add_select_clear_and_new_session(tmp_path: Path) -> Non
             app.db.fetchone("SELECT id FROM session_items WHERE session_id = ? AND fingerprint = 'fp-2'", (sid,))
             is not None
         )
+    finally:
+        app.shutdown()
+
+
+def test_cached_valuation_requires_current_pricing_version(tmp_path: Path) -> None:
+    app = _make_app(tmp_path)
+    try:
+        sid = app.current_session_id()
+        now = "2026-01-01T00:00:00+00:00"
+
+        def insert_raw(raw: str | None) -> int:
+            cur = app.db.execute(
+                "INSERT INTO session_items(session_id, tab, tab_index, col, row, width, height, fingerprint, raw_text, "
+                "status, valuation_json, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (sid, "1", 1, 0, 0, 1, 1, "fp-cache", "raw", "done", raw, now, now),
+            )
+            return int(cur.lastrowid or 0)
+
+        insert_raw(json.dumps({"details": {"strategy": "balanced"}}))
+        assert app.find_cached_valuation("fp-cache", 999) is None
+        new_raw = json.dumps({"details": {"pricing_version": "2"}})
+        new_id = insert_raw(new_raw)
+        assert app.find_cached_valuation("fp-cache", 999) == new_raw
+        # o proprio item novo nao conta como cache; o antigo sem versao e ignorado
+        assert app.find_cached_valuation("fp-cache", new_id) is None
     finally:
         app.shutdown()
 

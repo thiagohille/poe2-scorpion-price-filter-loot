@@ -52,6 +52,7 @@ from poe2loot.models.valuation import Valuation
 from poe2loot.parser import StatsIndex, parse_clipboard
 from poe2loot.pricing.engine import PricingEngine
 from poe2loot.pricing.queue import BudgetExhausted, RequestBudget
+from poe2loot.pricing.statistics import PRICING_MODEL_VERSION
 from poe2loot.sounds import (
     DEFAULT_ALERT_KIND,
     DEFAULT_CHAMPION_KIND,
@@ -868,7 +869,7 @@ class AppState:
         payload: bytes | None = None
         for url in catalog_icon_urls(dds):
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": "PoE2-Scorpion-PriceFilterLoot/0.6"})
+                request = urllib.request.Request(url, headers={"User-Agent": "PoE2-Scorpion-PriceFilterLoot/0.7"})
                 with urllib.request.urlopen(request, timeout=10) as response:
                     data = response.read()
                 if data and len(data) > 100:
@@ -1369,7 +1370,7 @@ class AppState:
 
                 req = urllib.request.Request(
                     f"https://poe2db.tw/us/{slug}",
-                    headers={"User-Agent": "Mozilla/5.0 (PoE2-Scorpion-PriceFilterLoot/0.6)"},
+                    headers={"User-Agent": "Mozilla/5.0 (PoE2-Scorpion-PriceFilterLoot/0.7)"},
                 )
                 html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
                 found = re.findall(r"https://cdn\.poe2db\.tw/image/Art/2DItems/[^\"'\s<>]+?\.(?:webp|png)", html)
@@ -1629,14 +1630,24 @@ class AppState:
         self.db.execute(f"UPDATE session_items SET {columns} WHERE id = ?", (*fields.values(), item_id))
 
     def find_cached_valuation(self, fingerprint: str, exclude_id: int) -> str | None:
-        row = self.db.fetchone(
+        rows = self.db.fetchall(
             "SELECT si.valuation_json FROM session_items si LEFT JOIN sessions s ON s.id = si.session_id "
             "WHERE si.fingerprint = ? AND si.id <> ? AND si.status = 'done' "
             "AND si.valuation_json IS NOT NULL AND (s.league = ? OR s.league IS NULL) "
-            "ORDER BY si.id DESC LIMIT 1",
+            "ORDER BY si.id DESC LIMIT 50",
             (fingerprint, exclude_id, self.current_league()),
         )
-        return str(row["valuation_json"]) if row is not None and row["valuation_json"] else None
+        for row in rows:
+            raw = row["valuation_json"]
+            if not raw:
+                continue
+            try:
+                data = json.loads(raw)
+            except (TypeError, ValueError):
+                continue
+            if str((data.get("details") or {}).get("pricing_version") or "") == PRICING_MODEL_VERSION:
+                return str(raw)
+        return None
 
     # ------------------------------------------------------------------ pódio histórico (por liga, não reseta)
     def _seed_podium_history(self) -> None:

@@ -100,13 +100,14 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     valuation = await engine.price(item)
 
     assert valuation.strategy == "unique:unique exato (nome + base)"
-    assert valuation.tier == Tier.MEDIUM
+    assert valuation.tier == Tier.JUNK  # 9.25 Ex < 10 Ex (preco para vender abaixo da mediana)
     assert valuation.confidence == Confidence.MEDIUM
-    assert valuation.estimated_ex == 10.0
-    assert valuation.estimated_div == 0.1
-    assert valuation.suggested_amount == 10.0
+    assert valuation.estimated_ex == 9.25  # p25=9 + 25% de (mediana 10 - 9)
+    assert valuation.estimated_div == 0.0925
+    assert valuation.suggested_amount == 9.0
     assert valuation.suggested_currency == "exalted"
-    assert valuation.suggested_text == "10 Exalted Orbs"
+    assert valuation.suggested_text == "9 Exalted Orbs"
+    assert valuation.details["pricing_version"] == "2"
     assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
     assert valuation.samples_used == 5
     assert valuation.samples_total == 7
@@ -134,7 +135,7 @@ async def test_unique_falls_back_when_first_query_returns_nothing(
 
     assert valuation.strategy == "unique:base + raridade unique"
     assert valuation.relaxation_level == 1
-    assert valuation.estimated_ex == 122.0
+    assert valuation.estimated_ex == 121.25
     assert valuation.tier == Tier.HIGH  # >= 1 Divine (100 Ex no snapshot de teste)
     assert valuation.suggested_currency == "divine"
     assert valuation.suggested_amount == 1.2
@@ -150,9 +151,9 @@ async def test_junk_below_ten_exalted(clipboard_dir: Path, project_config_path: 
     item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
     engine, _ = _engine([_prices([1.0, 2.0, 3.0, 4.0, 5.0])], config)
     valuation = await engine.price(item)
-    assert valuation.estimated_ex == 3.0
+    assert valuation.estimated_ex == 2.25
     assert valuation.tier == Tier.JUNK
-    assert valuation.suggested_text == "3 Exalted Orbs"
+    assert valuation.suggested_text == "2 Exalted Orbs"
 
 
 async def test_quick_sale_strategy_uses_p25(clipboard_dir: Path, project_config_path: Path) -> None:
@@ -203,7 +204,7 @@ async def test_commodity_falls_back_to_market_query(clipboard_dir: Path, project
     engine, fake = _engine([_prices([20.0, 21.0, 22.0, 23.0, 24.0])], config)
     valuation = await engine.price(uncut)
     assert valuation.strategy == "commodity_market"
-    assert valuation.estimated_ex == 22.0
+    assert valuation.estimated_ex == 21.25
     assert valuation.tier == Tier.MEDIUM
     assert fake.search_calls[0]["query"]["type"] == "Uncut Support Gem (Level 5)"
     assert engine.budget.searches_used == 1
@@ -232,7 +233,7 @@ async def test_rare_ladder_relaxes_until_min_samples(
 
     assert valuation.strategy == "rare:3 mods @ 70%"
     assert valuation.relaxation_level == 1
-    assert valuation.estimated_ex == 64.0
+    assert valuation.estimated_ex == 62.5  # [60..68] -> p25=62 + 25% de (64-62)
     assert valuation.tier == Tier.MEDIUM
     assert valuation.confidence == Confidence.MEDIUM
     assert valuation.details["slot"] == "boots"
@@ -262,7 +263,7 @@ async def test_rare_without_canonical_mods_uses_base_query_only(clipboard_dir: P
     valuation = await engine.price(item)
     assert valuation.strategy == "rare:base + raridade (sem mods)"
     assert valuation.relaxation_level == 0
-    assert valuation.estimated_ex == 29.0
+    assert valuation.estimated_ex == 27.5
     assert len(fake.search_calls) == 1
     query = fake.search_calls[0]
     assert "type" not in query["query"]
@@ -279,7 +280,7 @@ async def test_waystone_uses_tier_query(clipboard_dir: Path, project_config_path
     engine, fake = _engine([_prices([200.0, 201.0, 202.0, 203.0, 204.0])], config)
     valuation = await engine.price(item)
     assert valuation.strategy == "waystone:waystone por tier"
-    assert valuation.estimated_ex == 202.0
+    assert valuation.estimated_ex == 201.25
     assert valuation.tier == Tier.HIGH
     assert valuation.suggested_text == "2 Divine Orbs"
     assert fake.search_calls[0]["query"]["type"] == "Waystone (Tier 15)"
@@ -293,7 +294,7 @@ async def test_tablet_uses_rare_like_strategy(
     engine, fake = _engine([_prices([30.0, 31.0, 32.0, 33.0, 34.0])], config)
     valuation = await engine.price(item)
     assert valuation.strategy == "tablet:3 mods @ 80%"
-    assert valuation.estimated_ex == 32.0
+    assert valuation.estimated_ex == 31.25
     assert valuation.tier == Tier.MEDIUM
     query = fake.search_calls[0]
     assert "type" not in query["query"]
@@ -384,7 +385,7 @@ async def test_unknown_family_uses_fallback(clipboard_dir: Path, project_config_
     engine, fake = _engine([_prices([12.0, 13.0, 14.0, 15.0, 16.0])], config)
     valuation = await engine.price(item)
     assert valuation.strategy == "fallback"
-    assert valuation.estimated_ex == 14.0
+    assert valuation.estimated_ex == 13.25
     assert valuation.tier == Tier.MEDIUM
     assert fake.search_calls[0]["query"]["type"] == "Mystery Box"
 
@@ -396,3 +397,4 @@ def test_pricing_section_defaults_match_rfc() -> None:
     assert section.strategy == "balanced"
     assert section.similarity_ratio == 0.8
     assert section.min_samples == 5
+    assert section.max_listing_age_days == 5

@@ -54,8 +54,11 @@
           <span class="stashes-title" data-i18n="stashesTitle">Stashes da sessão</span>
           <small class="stashes-hint" data-i18n="stashesHint">(use + para adicionar outra stash na mesma sessão)</small>
         </div>
-        <div class="tabs stash-tabs" id="tabs"></div>
+        <div class="stash-tabs-wrap" id="stashTabsWrap">
+          <div class="tabs stash-tabs" id="tabs"></div>
+        </div>
         <div class="stashes-actions">
+          <button id="btnNewStash" class="btn small" type="button" data-i18n="newSession">Nova sessão</button>
           <button id="btnClearStash" class="btn ghost small" type="button" data-i18n="clearStash">Limpar stash</button>
           <button id="btnAddStash" class="btn small stash-add" type="button" data-i18n-title="addStash" title="Adicionar stash">+</button>
         </div>

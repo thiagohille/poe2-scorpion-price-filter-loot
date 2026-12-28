@@ -9,6 +9,7 @@ let appliedLang = "";
 let appliedTheme = "";
 let leagueOptionsSig = "";
 let welcomeInit = false;
+let tabsSig = "";
 let mapTipId = null;
 let mapTipX = 0;
 let mapTipY = 0;
@@ -56,15 +57,30 @@ function confidenceRadar(level) {
 
 function stashLabel(page) { return t("stashLabel", { n: page }); }
 
+function scrollActiveStashIntoView() {
+  const wrap = $("stashTabsWrap");
+  const activeBtn = document.querySelector("#tabs .tab.active");
+  if (!wrap || !activeBtn) return;
+  const wrapRect = wrap.getBoundingClientRect();
+  const btnRect = activeBtn.getBoundingClientRect();
+  const target = wrap.scrollLeft + (btnRect.left - wrapRect.left) - (wrap.clientWidth - btnRect.width) / 2;
+  wrap.scrollLeft = Math.max(0, target);
+}
+
 function renderTabs() {
   const el = $("tabs");
   const pages = (state.stashes || []).map(Number);
   const active = Number(state.active_stash || pages[0] || 1);
+  $("mapTitle").textContent = stashLabel(active);
+  const sig = `${LANG}|${pages.join(",")}|${active}`;
+  if (sig === tabsSig) return;
+  tabsSig = sig;
   el.innerHTML = pages.map((page) =>
     `<button class="tab ${page === active ? "active" : ""}" data-page="${page}" title="${esc(stashLabel(page))}">${esc(stashLabel(page))}</button>`
   ).join("");
   el.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => setStash(Number(btn.dataset.page))));
-  $("mapTitle").textContent = stashLabel(active);
+  // mantem a stash ativa visivel na faixa com rolagem horizontal (sem mover a barra de acoes)
+  scrollActiveStashIntoView();
 }
 
 function renderCards() {
@@ -489,7 +505,7 @@ function scheduleFitMap() {
   if (mapFitRaf) return;
   mapFitRaf = requestAnimationFrame(() => { mapFitRaf = 0; fitMap(); });
 }
-window.addEventListener("resize", scheduleFitMap);
+window.addEventListener("resize", () => { scheduleFitMap(); scrollActiveStashIntoView(); });
 
 async function refresh() {
   try {
@@ -681,6 +697,7 @@ window.addEventListener("scroll", hideMapTooltip, true);
 window.addEventListener("blur", hideMapTooltip);
 
 $("btnNew").addEventListener("click", () => openModal("confirmModal"));
+$("btnNewStash").addEventListener("click", () => openModal("confirmModal"));
 $("btnReport").addEventListener("click", () => { window.location = "/api/report.md"; });
 $("btnRates").addEventListener("click", async () => {
   const btn = $("btnRates"), note = $("ratesNote");

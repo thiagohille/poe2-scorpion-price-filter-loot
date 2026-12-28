@@ -3,6 +3,29 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.7.0] - 2026-12-28 (public beta)
+
+### Pricing: realistic sell-through price (p25 + 25% toward median)
+- **New default `balanced` formula:** `p25 + 25% × (median − p25)` of the clean sample instead of the asking median. Trade listings are **asking prices, not completed sales**; in wide/stale markets the suggestion now sits in the lower third of the range (about 20-30% lower on the historic 30+ test items), ahead of the competition and much closer to what actually sells. Tight markets remain close to the median.
+- **Stale listings:** listings older than **5 days** (was 7) are dropped when enough recent sample exists.
+- **Cache invalidation by pricing version:** valuations store `pricing_version = 2`; cached valuations from older versions are ignored and recalculated automatically.
+- **p25-p75 range** documented as the real spread of the cleaned listing sample (not an invented margin).
+- Anti-price-fixer cleanup retained: seller collapse, 25% of raw median floor for bait listings, IQR × 1.5 outlier fence, 2 batches of 10 cheapest online listings.
+
+### Stash toolbar
+- **Fixed `+` button:** stash tabs now live in a dedicated horizontally scrollable lane; the **Nova sessão / Limpar stash / +** actions stay pinned on the right and the `+` never shifts when stashes are added. The active tab auto-scrolls into view (also on window resize).
+- **New session in the stash bar:** added next to **Limpar stash** (kept in Captured items too), opening the same themed confirmation modal.
+- Help / "How to use" step 5 and PT/EN/ES texts updated for the new toolbar.
+
+### Modern sounds overhaul
+- **All 12 sounds re-synthesized** with a modern engine: FM/additive mallet, glass and pluck voices, detuned pads, filtered noise, multi-tap low-pass reverb and soft saturation — no square/8-bit waves.
+- **New intuitive names** (PT / EN / ES): Brilho / Sparkle, Cristal / Crystal, Moeda / Coin, Sino / Bell, Celebração / Celebration, Orbe Divino / Divine Orb, Arpejo / Arpeggio, Chuva de Moedas / Coin Shower, Pódio / Podium, Campeão / Champion, Três Notas / Three Notes and **Alerta / Alert** (replacing "Toque Clássico", "Alerta do Sistema", "Chime Clássico", "Fanfarra Clássica" etc.).
+- **New Alert sound** designed to actually alert: three rising double pulses (E5→B5) with sub body and crisp attack; remains the default for blocked-action notices.
+- **WAV cache versioned** (`_v2_` in filenames) so old cached sounds are not reused after the synthesis update.
+- 143 tests passing (new test for pricing-version cache invalidation; updated pricing expectations).
+
+[0.7.0]: ../../releases/tag/v0.7.0
+
 ## [0.6.4] — 2026-12-28 (public beta)
 
 - **"How to use" updated:** the welcome/help steps now explicitly require the game in **borderless/windowed fullscreen** mode, the **game client in English**, and a **standard 12×12 stash tab** (plus the existing steps for Ctrl+Alt+C, sounds and sessions).

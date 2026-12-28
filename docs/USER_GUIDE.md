@@ -201,7 +201,7 @@ There is no installer: the app is **portable**.
 2. In game, open the **standard 12×12 stash tab**.
 3. Hover an item and press **`Ctrl+Alt+C`** (the game's copy-item shortcut).
 4. Within ~1–3 s the item appears in the panel with art, suggested price, range and tier; medium/high value items play the configured sound.
-5. When done, check the **map**, **rankings**, **result cards** and download the **`.md` report**. Use **+** to add another stash to the same session, **Clear stash** to reuse the current one, and **New session** to start a new batch.
+5. When done, check the **map**, **rankings**, **result cards** and download the **`.md` report**. In the stash bar, use **+** to add another stash to the same session (the button stays in the same place), **Clear stash** to reuse the current one, and **New session** to start a new batch.
 
 ---
 
@@ -237,9 +237,9 @@ Switch the game language to **English** and copy the item again. You can change/
 ### 7.4 Session stashes
 
 - A session starts with **Stash 1**. Page numbers are only your own labels (the app does not know which game tab is open; you keep using the same standard stash in game).
-- To analyze another stash in the same batch, click **+** to add **Stash 2, 3…** (the new one becomes active) and keep copying.
+- To analyze another stash in the same batch, click **+** to add **Stash 2, 3…** (the new one becomes active) and keep copying. The **+** button stays fixed while the tabs scroll horizontally.
 - **Clear stash** (with confirmation modal) deletes the items of the **active stash only**; the page remains and the historical ranking is untouched.
-- **New session** (with confirmation modal) ends the current session and starts another: items and stashes reset to an empty **Stash 1**; the **league all-time ranking** is preserved.
+- **New session** (with confirmation modal; available in the stash bar and in Captured items) ends the current session and starts another: items and stashes reset to an empty **Stash 1**; the **league all-time ranking** is preserved.
 
 ### 7.5 At the end of the run
 
@@ -331,25 +331,24 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ## 9. How prices are calculated
 
-The suggested price is a **statistical estimate** based on real official Trade listings, not a guaranteed sale value.
+The suggested price is a **statistical estimate** based on real official Trade listings, not a guaranteed sale value. The Trade shows **asking prices** (active listings), not completed sales; so the app cleans the sample and suggests a **sell-through price** nearer the lower third of the range instead of the typical asking median.
 
 1. **Item identification:** the English parser extracts class, rarity, name, base, ilvl, properties, requirements and modifiers (including tiers and roll ranges). For magic/normal items without a base line, the catalog infers the base from the name.
 2. **Query building:** the engine picks a strategy per family:
    - **unique** (name + base, then base); **rare** (category/slot filters, rarity and mods with per-slot weights and ~80% similarity); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
-3. **Fetching:** Trade2 search (online status, price ascending, collapse by account) and up to 2 batches of 10 listings.
-4. **Anti-price-fixer cleanup:**
-   - collapses listings by seller so one seller cannot manipulate the median;
-   - ignores listings older than **7 days**;
-   - removes outliers by IQR × 1.5;
-   - applies a **25% of raw median** floor to drop absurd lowball bait listings.
-5. **Statistics:** `balanced` strategy (default) uses the **median** of the clean sample; `quick_sale` uses p25 and `patient` uses p75 (configurable in `config.yaml`). The p25–p75 range is also shown.
-6. **Conversion:** base currency is Exalted; the session exchange rate (PoE2Scout) converts to Chaos and Divine; values ≥ 1 Divine are displayed in Divine, below that in Exalted, with equivalents in all three currencies.
-7. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations.
-8. **Failures / no price:** barter-currency listings (e.g. `waystone-10`) are not converted → **No price**; items without enough listings also show **No price**, with the reason.
+3. **Fetching:** Trade2 search (online status, price ascending, collapse by account) and up to 2 batches of 10 listings (cheapest first).
+4. **Anti-price-fixer / suspicious-listing cleanup:**
+   - collapses listings by seller (keeps the cheapest listing per account);
+   - ignores listings older than **5 days** when there is enough recent sample (otherwise keeps them with a note);
+   - removes outliers by IQR × 1.5 (trimming both very low bait listings and unrealistic high asks);
+   - applies a **25% of raw median** floor to drop absurd lowball bait listings (e.g. 1 Ex on a 100 Ex item).
+5. **Suggested price (`balanced` strategy, default):** `price = p25 + 25% × (median − p25)` of the clean sample. Instead of the median (typical asking price), the app starts at **p25** and climbs only a quarter of the way to the median. In tight markets (p25 close to median) the value stays near the median; in wide markets (many stale/optimistic listings) it lands in the lower third, ahead of the competition, improving real sell-through. `quick_sale` uses p25 and `patient` uses p75 (configurable in `config.yaml`).
+6. **p25–p75 range:** these are the 25th and 75th percentiles of the **clean listing sample** (25% of valid listings are below p25 and 25% are above p75) — the real market spread, not an invented margin. Use it to choose between selling fast (near p25), fair (suggested) or waiting (near p75).
+7. **Conversion:** base currency is Exalted; the session exchange rate (PoE2Scout) converts to Chaos and Divine; values = 1 Divine are displayed in Divine, below that in Exalted, with equivalents in all three currencies.
+8. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations.
+9. **Failures / no price:** barter-currency listings (e.g. `waystone-10`) are not converted → **No price**; items without enough listings also show **No price**, with the reason.
 
 > **Important:** PoE 2 prices move fast (especially at league start). Use the **abrir Trade** button to review current listings before selling or buying.
-
----
 
 ## 10. Settings
 
@@ -438,27 +437,27 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8765/api/calibration" `
 
 ## 13. Sounds and alerts
 
-The app synthesises 12 WAV sounds in Python (no downloaded assets) and plays them through `winsound` on Windows:
+The app synthesises 12 WAV sounds in Python (no downloaded assets) with modern synthesis (FM/additive voices + filtered noise + multi-tap reverb, no 8-bit waves) and plays them through `winsound` on Windows:
 
-| Sound | Themed name |
+| Sound | Displayed name |
 |---|---|
-| `sparkle` | Loot Sparkle (default 🟡) |
-| `medium` | Classic Chime |
-| `coin` | Coin / Exalted |
-| `bell` | Silver Bell |
-| `high` | Classic Fanfare |
-| `divine` | Divine Orb (default 🟢) |
-| `harp` | Ethereal Harp |
-| `coins` | Coin Rain |
-| `podium` | Podium Announcement (default 2nd/3rd) |
-| `champion` | League Champion (default #1) |
-| `tritone` | Classic Tone (default analyses finished) |
-| `alert` | System Alert (default for blocked-action notices, inspired by the Windows alert sound) |
+| `sparkle` | Brilho / Sparkle (default medium value) |
+| `medium` | Cristal / Crystal |
+| `coin` | Moeda / Coin |
+| `bell` | Sino / Bell |
+| `high` | Celebração / Celebration |
+| `divine` | Orbe Divino / Divine Orb (default high value) |
+| `harp` | Arpejo / Arpeggio |
+| `coins` | Chuva de Moedas / Coin Shower |
+| `podium` | Pódio / Podium (default 2nd/3rd place) |
+| `champion` | Campeão / Champion (default #1) |
+| `tritone` | Três Notas / Three Notes (default analyses finished) |
+| `alert` | Alerta / Alert (default for blocked-action notices; three rising double pulses E5→B5, designed to grab attention) |
 
-- Each event has on/off, sound selector and **Test** button in Settings. The **App alerts** group controls the warning sound played when something cannot be done (default: System Alert).
+- Each event has on/off, sound selector and **Test** button in Settings. The **App alerts** group controls the warning sound played when something cannot be done (default: **Alerta**).
 - Sound order when pricing an item is **tier → ranking → analyses finished**, with small delays so one sound does not cut the other.
-- Master volume 0–100% in 1% steps.
-- Generated WAV files live in `data\sounds\` next to the `.exe`.
+- Master volume 0-100% in 1% steps.
+- Generated WAV files live in `data\sounds\` next to the `.exe` (generated on demand, with the synthesis version in the filename).
 
 ---
 
@@ -494,7 +493,7 @@ The app synthesises 12 WAV sounds in Python (no downloaded assets) and plays the
   - `api.poe2scout.com` (exchange rates);
   - `data.exiledata.dev` (used by the catalog build script, not by the app at runtime);
   - art CDNs (`art.pobredux.com`, `cdn.poe2db.tw`).
-- **No telemetry, no login, no personal data upload.** The `User-Agent` sent is generic (`PoE2-Scorpion-PriceFilterLoot/0.6 ...`), following API identification best practices.
+- **No telemetry, no login, no personal data upload.** The `User-Agent` sent is generic (`PoE2-Scorpion-PriceFilterLoot/0.7 ...`), following API identification best practices.
 - **Backup:** copy `data\poe2loot.db` while the app is closed.
 - **Reset data:** close the app and delete/move `data\poe2loot.db` (loses sessions, rankings and settings). To just start a new batch, use **New session** in the panel.
 
@@ -541,7 +540,7 @@ It may be an unconvertible barter currency (`waystone-N`), an item with too few 
 The official Trade API rate-limited requests. The app respects the limit, sleeps the indicated time and resumes automatically; the countdown is shown in the card. No restart needed; avoid copying dozens of items very quickly at league start.
 
 **The price looks wrong (too low or too high).**
-The price is a median of valid listings; rare items with unusual mods may have a small sample (medium/low confidence). Always check the p25–p75 range and the Trade link. If the league is wrong, change it in Settings. If exchange rates look odd, click **↻ Atualizar**.
+The suggested price is a sell-through price (`p25 + 25%` of the way to the median) computed from valid listings after anti-price-fixer cleanup — listings are asking prices, not completed sales. Rare items with unusual mods may have a small sample (medium/low confidence). Always check the p25–p75 range and the Trade link. If the league is wrong, change it in Settings. If exchange rates look odd, click **↻ Atualizar**.
 
 **I downloaded the `.md` report and the file did not appear.**
 In the native window, clicking opens the **Save As** dialog; confirm the destination folder (defaults to Downloads/Documents). In `--browser` mode the download goes to the browser's download folder. If the button does nothing, make sure you are on the current version (WebView2 download support was fixed in v0.6) and check `logs\app.log`.
@@ -550,7 +549,7 @@ In the native window, clicking opens the **Save As** dialog; confirm the destina
 Open **⚙ Configurações**; choose and click **Salvar configurações** (Save settings). The theme previews live; closing without saving reverts.
 
 **How do I start a new batch?**
-Click **New session** and confirm. To only clear the current stash and stay in the same session, use **Clear stash**.
+Click **New session** (in the stash bar or in Captured items) and confirm. To only clear the current stash and stay in the same session, use **Clear stash**.
 
 **Can the app stay open in the tray all day?**
 Yes. It only reacts to clipboard changes and refreshes exchange rates every 15 minutes.
@@ -627,7 +626,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.6.4 (public beta).
+- **This guide version:** v0.7.0 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

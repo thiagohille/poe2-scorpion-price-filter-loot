@@ -27,6 +27,7 @@ from poe2loot.models.valuation import Confidence, PriceQuote, Tier, Valuation
 from poe2loot.pricing.queue import BudgetExhausted, RequestBudget
 from poe2loot.pricing.scoring import ItemScore, score_item
 from poe2loot.pricing.statistics import (
+    PRICING_MODEL_VERSION,
     PriceSample,
     RobustSummary,
     choose_price,
@@ -45,9 +46,9 @@ CURRENCY_REFERENCE_NAMES: dict[str, str] = {
 }
 
 STRATEGY_LABELS: dict[str, str] = {
-    "balanced": "mediana",
-    "quick_sale": "percentil 25",
-    "patient": "percentil 75",
+    "balanced": "preço para vender (p25 + 25% até a mediana)",
+    "quick_sale": "percentil 25 (venda rápida)",
+    "patient": "percentil 75 (paciente)",
 }
 
 
@@ -283,6 +284,7 @@ class PricingEngine:
         details = {
             **base_details,
             "strategy": self._pricing.strategy,
+            "pricing_version": PRICING_MODEL_VERSION,
             "summary": asdict(summary),
         }
         return Valuation(
@@ -521,6 +523,7 @@ class PricingEngine:
                     "divine_rate": self._snapshot.divine_rate,
                     "chaos_rate": self._snapshot.rates.get("chaos"),
                     "currency_source": self._snapshot.source,
+                    "pricing_version": PRICING_MODEL_VERSION,
                 },
                 created_at=self._now(),
             )

@@ -9,6 +9,13 @@ from datetime import datetime
 
 from poe2loot.models.valuation import Confidence, Tier
 
+#: Versão do modelo de precificação; valuations antigos sem esta versão não são reutilizados do cache.
+PRICING_MODEL_VERSION = "2"
+
+#: Estratégia `balanced`: parte do p25 e sobe só 25% do caminho até a mediana.
+#: Anúncios são preços pedidos (não vendas); o terço inferior da faixa vende de fato.
+BALANCED_P25_WEIGHT = 0.25
+
 
 @dataclass(frozen=True)
 class PriceSample:
@@ -65,7 +72,7 @@ def summarize_prices(
     *,
     now: datetime,
     min_samples: int = 5,
-    max_listing_age_days: int = 7,
+    max_listing_age_days: int = 5,
     floor_ratio: float = 0.25,
     iqr_factor: float = 1.5,
 ) -> CleanResult:
@@ -169,11 +176,21 @@ def confidence_from_summary(summary: RobustSummary | None, *, min_samples: int =
 
 
 def choose_price(summary: RobustSummary, strategy: str) -> float:
+    """Preço sugerido por estratégia.
+
+    - `balanced` (padrão): preço para vender = `p25 + 25% * (mediana - p25)`.
+      A mediana é o preço pedido típico (anúncios parados incluem asks otimistas);
+      começar no piso da faixa e subir pouco coloca o anúncio à frente da concorrência
+      sem cair no menor anúncio isolado (que pode ser isca/baixa).
+    - `quick_sale`: p25 (venda mais rápida).
+    - `patient`: p75 (espera um comprador menos sensível a preço).
+    """
     if strategy == "quick_sale":
         return summary.p25_ex
     if strategy == "patient":
         return summary.p75_ex
-    return summary.median_ex
+    price = summary.p25_ex + BALANCED_P25_WEIGHT * (summary.median_ex - summary.p25_ex)
+    return round(price, 4)
 
 
 def classify_tier(price_ex: float, *, junk_below_exalted: float, high_threshold_exalted: float) -> Tier:

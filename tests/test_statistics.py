@@ -132,9 +132,22 @@ def test_choose_price_strategies() -> None:
         raw_median_ex=10.0,
         dispersion=0.5,
     )
-    assert choose_price(summary, "balanced") == 10.0
+    # balanced = preco para vender: p25 + 25% do caminho ate a mediana (nunca acima dela)
+    assert choose_price(summary, "balanced") == 8.5
     assert choose_price(summary, "quick_sale") == 8.0
     assert choose_price(summary, "patient") == 13.0
+    tight = RobustSummary(
+        median_ex=10.0,
+        p25_ex=9.8,
+        p75_ex=10.2,
+        min_ex=9.5,
+        max_ex=10.5,
+        n=10,
+        raw_n=10,
+        raw_median_ex=10.0,
+        dispersion=0.04,
+    )
+    assert choose_price(tight, "balanced") == pytest.approx(9.85)  # mercado apertado fica perto da mediana
 
 
 def test_classify_tier_thresholds() -> None:

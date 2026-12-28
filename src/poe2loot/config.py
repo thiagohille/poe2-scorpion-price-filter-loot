@@ -113,7 +113,7 @@ class QuerySection(_Model):
 class MarketSection(_Model):
     trade2_base_url: str = "https://www.pathofexile.com/api/trade2"
     scout_base_url: str = "https://api.poe2scout.com"
-    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.6 (local; passive price checker)"
+    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.7 (local; passive price checker)"
     cache_ttl: CacheTtlSection = Field(default_factory=CacheTtlSection)
     budget: BudgetSection = Field(default_factory=BudgetSection)
     query: QuerySection = Field(default_factory=QuerySection)
@@ -126,7 +126,7 @@ class PricingSection(_Model):
     similarity_ratio: float = Field(default=0.80, gt=0, le=1)
     top_k_mods: int = Field(default=4, ge=1, le=10)
     min_samples: int = Field(default=5, ge=1)
-    max_listing_age_days: int = Field(default=7, ge=1)
+    max_listing_age_days: int = Field(default=5, ge=1)
     price_fixer_floor_ratio: float = Field(default=0.25, gt=0, lt=1)
     outlier_iqr_factor: float = Field(default=1.5, gt=0)
     junk_below_exalted: float = Field(default=10.0, ge=0)

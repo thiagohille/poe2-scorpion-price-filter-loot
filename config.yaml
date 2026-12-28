@@ -35,7 +35,7 @@ market:
   trade2_base_url: "https://www.pathofexile.com/api/trade2"
   scout_base_url: "https://api.poe2scout.com"
   # Identifique o app/contato ao publicar (ex.: URL do repositório) - política de User-Agent da GGG.
-  user_agent: "PoE2-Scorpion-PriceFilterLoot/0.6 (local; passive price checker)"
+  user_agent: "PoE2-Scorpion-PriceFilterLoot/0.7 (local; passive price checker)"
   cache_ttl:
     static_data_hours: 4
     search_minutes: 60
@@ -54,11 +54,11 @@ market:
 pricing:
   base_currency: exalted
   display_currencies: [exalted, chaos, divine]   # as três moedas de referência do mercado
-  strategy: balanced                # balanced (mediana) | quick_sale (p25) | patient (p75)
+  strategy: balanced                # balanced (p25 + 25% até a mediana = preço p/ vender) | quick_sale (p25) | patient (p75)
   similarity_ratio: 0.80
   top_k_mods: 4
   min_samples: 5
-  max_listing_age_days: 7
+  max_listing_age_days: 5
   price_fixer_floor_ratio: 0.25
   outlier_iqr_factor: 1.5
   junk_below_exalted: 10            # Lixo: < 10 Ex
