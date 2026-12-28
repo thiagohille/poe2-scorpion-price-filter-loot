@@ -210,6 +210,7 @@ src/poe2loot/
   storage/                       # schema SQLite + repositórios
   web/static/                    # painel (index.html, app.js, i18n.js, styles.css, assets)
   data/item_catalog.json.gz      # catálogo embutido
+  data/whats_new.json            # destaques localizados do What's new (pt-BR/en/es)
 scripts/build_item_catalog.py    # regenera o catálogo a partir do ExileData
 scripts/build_exe.py             # build PyInstaller com metadados de versão
 tests/                           # suíte pytest

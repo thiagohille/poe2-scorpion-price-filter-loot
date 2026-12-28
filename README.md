@@ -26,7 +26,7 @@
 
 **Never automated:** no synthetic keyboard or mouse input, no clicks, no cursor movement, no auto-hover or timed scanning, no auto-listing or trading, no memory or game-file reading. This is **not a bot and not an AI assistant** — it is a passive price-reference tool controlled entirely by you.
 
-**Português (Brasil):** veja o [README.pt-BR.md](README.pt-BR.md) e o [Guia do Usuário](docs/GUIA_DO_USUARIO.md).
+**Portuguese (Brazil):** see [README.pt-BR.md](README.pt-BR.md) and the [Portuguese user guide](docs/GUIA_DO_USUARIO.md).
 
 ![Panel screenshot (English UI)](docs/images/panel-en.png)
 
@@ -91,8 +91,8 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 2. Hover an item and press **`Ctrl+Alt+C`** (manual copy). After ~1–3 s the item appears in the panel with its official art, suggested price and tier.
 3. Keep dumping loot and copying items; medium/high-value items play configurable sounds (and a short chime when the last pending item finishes).
 4. Need another stash in the same session? Click **+** (`Stash 2`, `Stash 3`…) — the `+` button stays in the same place while the stash tabs scroll. Use **Clear stash** to reuse the current one, or **New session** (also in the stash bar) to start a new batch.
-5. At the end of the run, check the panel and/or download the **`.md` report** (`Baixar relatório .md`). **New session** clears the session map/items and starts fresh; the league's all-time Top 3 ranking is kept.
-6. **Stay updated:** the app checks GitHub Releases in the background, shows a new-version alert with **Update now**, or you can click **Buscar atualização / Check for updates** in the header. On the first launch of each new version a **What's new** popup summarises the changes.
+5. At the end of the run, check the panel and/or download the **`.md` report**. **New session** clears the session map/items and starts fresh; the league's all-time Top 3 ranking is kept.
+6. **Stay updated:** the app checks GitHub Releases in the background, shows a new-version alert with **Update now**, or you can click **Check for updates** in the header. On the first launch of each new version a **What's new** popup summarises the changes.
 
 ## Features
 
@@ -111,7 +111,7 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 
 ## Settings
 
-Open **Configurações / Settings** in the top-right corner. Everything is stored locally in `data\poe2loot.db` (`settings_json`):
+Open **Settings** in the top-right corner. Everything is stored locally in `data\poe2loot.db` (`settings_json`):
 
 | Setting | What it does |
 |---|---|
@@ -227,7 +227,7 @@ If it saves you time in game, consider buying me a coffee:
 - **PayPal (buy the project a coffee — international cards / PayPal balance):** <https://www.paypal.com/donate/?hosted_button_id=N4QCXY2HMHM64>
 - **Bitcoin Lightning (off-chain, low fees):** `centralsense19@walletofsatoshi.com` (Lightning address — also shown in the app with a one-click copy button; LNURL is accepted too)
 
-Inside the app, the **☕ Support / Apoie** button (top right) and the tray menu open the support modal with these options (Pix, Lightning and PayPal). Thank you! ❤
+Inside the app, the **☕ Support** button (top right) and the tray menu open the support modal with these options (Pix, Lightning and PayPal). Thank you! ❤
 
 ## Contributing
 
