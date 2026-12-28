@@ -73,6 +73,10 @@ Open an issue using the bug template and include:
 
 For security problems (e.g. local HTTP server), please report privately via GitHub Security Advisories instead of opening a public issue.
 
+## GitHub-facing content is English-only
+
+All public GitHub-facing text must be **100% English**: release titles, release notes, commit messages, issues/PR replies and templates. Localized PT-BR/ES strings belong only **inside the app** (i18n, tray/report, `whats_new.json` translations) and in dedicated localized docs files (e.g. `README.pt-BR.md`, `docs/GUIA_DO_USUARIO.md`). Never paste Portuguese UI labels into release notes or other GitHub-facing messages.
+
 ## Versioning policy (0.x beta)
 
 The project uses SemVer with a **beta 0.x** cadence, so the minor number is not spent on small fixes:
