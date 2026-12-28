@@ -1,0 +1,18 @@
+Item Class: Amulets
+Rarity: Unique
+Fixation of Yix
+Stellar Amulet
+--------
+Requirements:
+Level: 24
+--------
+Item Level: 76
+--------
++5 to all Attributes (implicit)
+--------
++100 to maximum Life
+Allies in your Presence have 34% increased Critical Hit Chance
+Allies in your Presence have 39% increased Critical Damage Bonus
+Allies in your Presence have 16% increased Attack Speed
+Allies in your Presence have 19% increased Cast Speed
+50% reduced Presence Area of Effect

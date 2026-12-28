@@ -1,0 +1,38 @@
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Ambiente / segredos ---
+.env
+.env.*
+*.pem
+*.key
+config.local.yaml
+data/private/
+
+# --- Dados gerados em runtime ---
+data/cache/
+data/*.db
+data/*.db-*
+data/exports/
+reports/
+logs/
+screenshots/
+*.log
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# --- build do executável / PyInstaller ---
+dist/
+build/
+*.spec

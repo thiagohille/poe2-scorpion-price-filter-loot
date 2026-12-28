@@ -1,0 +1,14 @@
+Item Class: Boots
+Rarity: Rare
+Brisk Step
+Silk Slippers
+--------
+Quality: +12% (augmented)
+Evasion Rating: 220 (augmented)
+--------
+Item Level: 70
+--------
++65 to maximum Life
+25% increased Movement Speed
++30% to Cold Resistance
++20% to Lightning Resistance

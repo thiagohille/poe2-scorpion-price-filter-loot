@@ -1,0 +1,13 @@
+Item Class: Precursor Tablets
+Rarity: Rare
+Feral Broker's Tablet
+Precursor Tablet
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Feral" (Tier 1) — Life }
++70 to maximum Life
+{ Suffix Modifier "of the Glacier" (Tier 2) — Cold Resistance }
++35% to Cold Resistance
+{ Suffix Modifier "of the Bastion" (Tier 2) — Armour }
+100% increased Armour

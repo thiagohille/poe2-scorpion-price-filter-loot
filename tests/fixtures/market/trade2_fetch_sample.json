@@ -1,0 +1,693 @@
+{
+ "result": [
+  {
+   "id": "7dcf573243f0a417f19430d3c57e08e0a825043437a41f589825e056cbfc1dd8",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-24T06:34:13Z",
+    "stash": {
+     "name": "~price",
+     "x": 7,
+     "y": 5
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "exalted"
+    },
+    "account": {
+     "name": "rexnaoexe#7399",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "lastCharacterName": "exnaofk",
+     "language": "en_US",
+     "realm": "poe2"
+    },
+    "whisper": "@exnaofk Hi, I would like to buy your Fixation of Yix Stellar Amulet listed for 1 exalted in Conquerors of Wraeclast (stash tab \"~price\"; position: left 8, top 6)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 1,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL0ZpeGF0aW9uT2ZZaXgiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/a9ecf97e35/FixationOfYix.png",
+    "league": "Conquerors of Wraeclast",
+    "id": "7dcf573243f0a417f19430d3c57e08e0a825043437a41f589825e056cbfc1dd8",
+    "name": "Fixation of Yix",
+    "typeLine": "Stellar Amulet",
+    "baseType": "Stellar Amulet",
+    "rarity": "Unique",
+    "ilvl": 76,
+    "identified": true,
+    "note": "~price 1 exalted",
+    "properties": [
+     {
+      "name": "Amulet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "24",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "+5 to all [Attributes|Attributes]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1379411836",
+      "mods": [
+       {
+        "level": 31,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "7"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+100 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "100",
+          "max": "100"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 34% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1250712710",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies] in your [Presence] have 39% increased [CriticalDamageBonus|Critical Damage Bonus]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3057012405",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 16% increased [Attack|Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1998951374",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 19% increased Cast Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_289128254",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "50% reduced [Presence|Presence] Area of Effect",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_101878827",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "-50",
+          "max": "-50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "He knew not why he was changing, only\r",
+     "that he wanted to hold his family close..."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1250712710",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3057012405",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1998951374",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_289128254",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_101878827",
+        [
+         5
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1379411836",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "bcc9287cffe67ccaebca95d55ebc685239098a326702744c29188faf04bd2a6c",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-23T08:37:20Z",
+    "stash": {
+     "name": "~price 1 exalted",
+     "x": 8,
+     "y": 3
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "exalted"
+    },
+    "account": {
+     "name": "시우앙#6241",
+     "online": {
+      "league": "Conquerors of Wraeclast"
+     },
+     "lastCharacterName": "시안짱",
+     "language": "ko_KR",
+     "realm": "poe2"
+    },
+    "whisper": "@시안짱 안녕하세요, 1 exalted(으)로 올려놓은 Conquerors of Wraeclast 리그의 익스의 집착 별의 목걸이(을)를 구매하고 싶습니다 (보관함 탭 \"~price 1 exalted\", 위치: 왼쪽 9, 상단 4)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 1,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL0ZpeGF0aW9uT2ZZaXgiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/a9ecf97e35/FixationOfYix.png",
+    "league": "Conquerors of Wraeclast",
+    "id": "bcc9287cffe67ccaebca95d55ebc685239098a326702744c29188faf04bd2a6c",
+    "name": "Fixation of Yix",
+    "typeLine": "Stellar Amulet",
+    "baseType": "Stellar Amulet",
+    "rarity": "Unique",
+    "ilvl": 43,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Amulet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "24",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "+6 to all [Attributes|Attributes]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1379411836",
+      "mods": [
+       {
+        "level": 31,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "7"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+100 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "100",
+          "max": "100"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 32% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1250712710",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies] in your [Presence] have 39% increased [CriticalDamageBonus|Critical Damage Bonus]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3057012405",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 14% increased [Attack|Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1998951374",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 18% increased Cast Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_289128254",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "50% reduced [Presence|Presence] Area of Effect",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_101878827",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "-50",
+          "max": "-50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "He knew not why he was changing, only\r",
+     "that he wanted to hold his family close..."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1250712710",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3057012405",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1998951374",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_289128254",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_101878827",
+        [
+         5
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1379411836",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "6fce9ae6097ea676a37047e86b6a62b9c7c25034972c20a04931b46c614d5489",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-12-24T16:55:23Z",
+    "stash": {
+     "name": "~price 1 exalted",
+     "x": 13,
+     "y": 9
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "exalted"
+    },
+    "account": {
+     "name": "DeadFishEyes#0494",
+     "online": {
+      "league": "Conquerors of Wraeclast",
+      "status": "afk"
+     },
+     "lastCharacterName": "xamekwitch",
+     "language": "en_US",
+     "realm": "poe2"
+    },
+    "whisper": "@xamekwitch Hi, I would like to buy your Fixation of Yix Stellar Amulet listed for 1 exalted in Conquerors of Wraeclast (stash tab \"~price 1 exalted\"; position: left 14, top 10)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 1,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9VbmlxdWVzL0ZpeGF0aW9uT2ZZaXgiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/a9ecf97e35/FixationOfYix.png",
+    "league": "Conquerors of Wraeclast",
+    "id": "6fce9ae6097ea676a37047e86b6a62b9c7c25034972c20a04931b46c614d5489",
+    "name": "Fixation of Yix",
+    "typeLine": "Stellar Amulet",
+    "baseType": "Stellar Amulet",
+    "rarity": "Unique",
+    "ilvl": 71,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Amulet",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "24",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "+7 to all [Attributes|Attributes]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1379411836",
+      "mods": [
+       {
+        "level": 31,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "7"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+100 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "100",
+          "max": "100"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 40% increased [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1250712710",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies] in your [Presence] have 38% increased [CriticalDamageBonus|Critical Damage Bonus]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3057012405",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "30",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 14% increased [Attack|Attack] Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1998951374",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "[Allies|Allies] in your [Presence|Presence] have 13% increased Cast Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_289128254",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "50% reduced [Presence|Presence] Area of Effect",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_101878827",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "-50",
+          "max": "-50"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "He knew not why he was changing, only\r",
+     "that he wanted to hold his family close..."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1250712710",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3057012405",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1998951374",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_289128254",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_101878827",
+        [
+         5
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1379411836",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

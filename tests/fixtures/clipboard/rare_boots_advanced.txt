@@ -1,0 +1,25 @@
+Item Class: Boots
+Rarity: Rare
+Doom Pace
+Stealth Slippers
+--------
+Quality: +20% (augmented)
+Evasion Rating: 412 (augmented)
+--------
+Requirements:
+Level: 65
+Dex: 130
+--------
+Sockets: S S
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Athletic" (Tier 2) — Life }
++84 to maximum Life
+{ Suffix Modifier "of the Cheetah" (Tier 1) — Movement Velocity }
+30% increased Movement Speed (25-30)
+{ Suffix Modifier "of the Prism" (Tier 2) — Elemental Resistances }
++42% to Fire Resistance (36-45)
++38% to Cold Resistance (36-45)
+{ Suffix Modifier "of the Fade" (Tier 3) — Chaos Resistance }
++15% to Chaos Resistance (11-15)

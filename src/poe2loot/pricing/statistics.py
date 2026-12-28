@@ -1,0 +1,184 @@
+"""Estatística robusta e anti-price-fixer para amostras de anúncios."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
+
+from poe2loot.models.valuation import Confidence, Tier
+
+
+@dataclass(frozen=True)
+class PriceSample:
+    """Amostra mínima para o cálculo (preço já convertido para Exalted)."""
+
+    price_ex: float
+    seller: str | None = None
+    indexed_at: datetime | None = None
+    listing_id: str | None = None
+
+
+@dataclass(frozen=True)
+class RobustSummary:
+    median_ex: float
+    p25_ex: float
+    p75_ex: float
+    min_ex: float
+    max_ex: float
+    n: int
+    raw_n: int
+    raw_median_ex: float
+    dispersion: float
+
+
+@dataclass(frozen=True)
+class CleanResult:
+    summary: RobustSummary | None
+    kept: list[PriceSample]
+    excluded: list[tuple[PriceSample, str]]
+    notes: list[str]
+
+
+def percentile(sorted_values: Sequence[float], p: float) -> float:
+    """Percentil com interpolação linear (p em 0..100); `sorted_values` deve estar ordenado."""
+    if not sorted_values:
+        raise ValueError("percentil de sequência vazia")
+    if len(sorted_values) == 1:
+        return float(sorted_values[0])
+    position = (len(sorted_values) - 1) * (p / 100.0)
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return float(sorted_values[lower])
+    fraction = position - lower
+    return float(sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * fraction)
+
+
+def median(values: Sequence[float]) -> float:
+    return percentile(sorted(values), 50.0)
+
+
+def summarize_prices(
+    samples: Sequence[PriceSample],
+    *,
+    now: datetime,
+    min_samples: int = 5,
+    max_listing_age_days: int = 7,
+    floor_ratio: float = 0.25,
+    iqr_factor: float = 1.5,
+) -> CleanResult:
+    """Limpa amostras (vendedor duplicado, idade, piso anti-fixer, IQR) e resume."""
+    excluded: list[tuple[PriceSample, str]] = []
+    notes: list[str] = []
+
+    valid: list[PriceSample] = []
+    for sample in samples:
+        if not math.isfinite(sample.price_ex) or sample.price_ex <= 0:
+            excluded.append((sample, "invalid_price"))
+        else:
+            valid.append(sample)
+    if not valid:
+        return CleanResult(None, [], excluded, notes)
+
+    # 1) Colapso por vendedor: mantém o anúncio mais barato de cada conta.
+    cheapest_by_seller: dict[str, PriceSample] = {}
+    collapsed: list[PriceSample] = []
+    for sample in sorted(valid, key=lambda item: item.price_ex):
+        seller = (sample.seller or "").strip()
+        if seller:
+            if seller in cheapest_by_seller:
+                excluded.append((sample, "duplicate_seller"))
+                continue
+            cheapest_by_seller[seller] = sample
+        collapsed.append(sample)
+
+    # 2) Filtro de idade: só descarta antigos se houver amostra recente suficiente.
+    def age_days(sample: PriceSample) -> float | None:
+        if sample.indexed_at is None:
+            return None
+        return (now - sample.indexed_at).total_seconds() / 86400.0
+
+    recent = [sample for sample in collapsed if (days := age_days(sample)) is None or days <= max_listing_age_days]
+    if len(recent) >= min_samples:
+        for sample in collapsed:
+            days = age_days(sample)
+            if days is not None and days > max_listing_age_days:
+                excluded.append((sample, "too_old"))
+        phase = recent
+    else:
+        notes.append("amostra recente insuficiente; anúncios antigos foram mantidos")
+        phase = collapsed
+
+    # 3) Piso anti-price-fixer: descarta anúncios abaixo de floor_ratio * mediana bruta.
+    raw_median = median([sample.price_ex for sample in phase])
+    floor = raw_median * floor_ratio
+    after_floor = [sample for sample in phase if sample.price_ex >= floor]
+    for sample in phase:
+        if sample.price_ex < floor:
+            excluded.append((sample, "below_floor"))
+    if not after_floor:
+        return CleanResult(None, [], excluded, [*notes, "todas as amostras abaixo do piso anti-price-fixer"])
+
+    # 4) Outliers por IQR (quando há dispersão; IQR == 0 mantém tudo).
+    sorted_values = sorted(sample.price_ex for sample in after_floor)
+    q1 = percentile(sorted_values, 25.0)
+    q3 = percentile(sorted_values, 75.0)
+    iqr = q3 - q1
+    if iqr > 0:
+        low_fence = q1 - iqr_factor * iqr
+        high_fence = q3 + iqr_factor * iqr
+        kept: list[PriceSample] = []
+        for sample in after_floor:
+            if sample.price_ex < low_fence:
+                excluded.append((sample, "outlier_low"))
+            elif sample.price_ex > high_fence:
+                excluded.append((sample, "outlier_high"))
+            else:
+                kept.append(sample)
+    else:
+        kept = list(after_floor)
+    if not kept:
+        return CleanResult(None, [], excluded, [*notes, "todas as amostras restantes eram outliers"])
+
+    kept_sorted = sorted(sample.price_ex for sample in kept)
+    final_median = percentile(kept_sorted, 50.0)
+    p25 = percentile(kept_sorted, 25.0)
+    p75 = percentile(kept_sorted, 75.0)
+    summary = RobustSummary(
+        median_ex=round(final_median, 4),
+        p25_ex=round(p25, 4),
+        p75_ex=round(p75, 4),
+        min_ex=round(kept_sorted[0], 4),
+        max_ex=round(kept_sorted[-1], 4),
+        n=len(kept),
+        raw_n=len(valid),
+        raw_median_ex=round(raw_median, 4),
+        dispersion=round((p75 - p25) / final_median, 4) if final_median > 0 else 0.0,
+    )
+    return CleanResult(summary, kept, excluded, notes)
+
+
+def confidence_from_summary(summary: RobustSummary | None, *, min_samples: int = 5) -> Confidence:
+    if summary is None or summary.n < min_samples:
+        return Confidence.LOW
+    if summary.n >= 2 * min_samples and summary.dispersion <= 0.5:
+        return Confidence.HIGH
+    return Confidence.MEDIUM
+
+
+def choose_price(summary: RobustSummary, strategy: str) -> float:
+    if strategy == "quick_sale":
+        return summary.p25_ex
+    if strategy == "patient":
+        return summary.p75_ex
+    return summary.median_ex
+
+
+def classify_tier(price_ex: float, *, junk_below_exalted: float, high_threshold_exalted: float) -> Tier:
+    if price_ex < junk_below_exalted:
+        return Tier.JUNK
+    if price_ex >= high_threshold_exalted:
+        return Tier.HIGH
+    return Tier.MEDIUM

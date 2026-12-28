@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Test (pytest)
+        run: pytest -o addopts="" -q
+
+      - name: Build executable
+        run: python scripts/build_exe.py
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            "dist/ScorpioNPriceFilterLoot.exe" `
+            "dist/ScorpioNPriceFilterLoot.exe.sha256" `
+            --title "ScorpioN Price Filter Loot ${{ github.ref_name }}" `
+            --generate-notes

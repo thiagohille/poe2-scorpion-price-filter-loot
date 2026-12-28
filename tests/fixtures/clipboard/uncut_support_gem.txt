@@ -1,0 +1,7 @@
+Item Class: Uncut Gems
+Rarity: Currency
+Uncut Support Gem (Level 5)
+--------
+Stack Size: 1/10
+--------
+Right click this item then left click on a Support Gem Socket to socket it.

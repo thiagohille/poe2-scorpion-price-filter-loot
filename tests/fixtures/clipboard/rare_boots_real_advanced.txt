@@ -1,0 +1,19 @@
+Item Class: Boots
+Rarity: Rare
+Hypnotic March
+Embroidered Boots
+--------
+Evasion Rating: 332 (augmented)
+--------
+Requires: Level 61, 81 (unmet) Dex
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Teal" (Tier: 6) — Mana }
++42(35-54) to maximum Mana
+{ Prefix Modifier "Phased" (Tier: 2) — Evasion }
++123(117-146) to Evasion Rating
+{ Prefix Modifier "Sanguine" (Tier: 7) — Life }
++34(30-39) to maximum Life
+{ Suffix Modifier "of Raiding" (Tier: 2) }
+14(11-14)% increased Rarity of Items found

@@ -1,0 +1,22 @@
+Item Class: Quivers
+Rarity: Rare
+Horror Dart
+Toxic Quiver
+--------
+Requires: Level 48
+--------
+Item Level: 69
+--------
+{ Implicit Modifier — Damage, Ailment }
+17(15-25)% increased Magnitude of Poison you inflict
+--------
+{ Prefix Modifier "Steady" (Tier: 4) — Attack }
++174(168-236) to Accuracy Rating
+{ Suffix Modifier "of Consumption" (Tier: 2) — Mana }
+Gain 18(15-20) Mana per enemy killed
+{ Suffix Modifier "of Renown" (Tier: 1) — Attack, Speed }
+15(14-16)% increased Attack Speed
+{ Suffix Modifier "of Fury" (Tier: 3) — Damage, Attack, Critical }
+28(25-29)% increased Critical Damage Bonus for Attack Damage
+--------
+Can only be equipped if you are wielding a Bow.

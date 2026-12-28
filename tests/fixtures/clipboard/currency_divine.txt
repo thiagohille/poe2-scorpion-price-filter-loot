@@ -1,0 +1,7 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Divine Orb
+--------
+Stack Size: 2/10
+--------
+Right click this item then left click an item to apply it.

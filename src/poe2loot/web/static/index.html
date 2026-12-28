@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="twitch">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScorpioN PoE 2 Price Filter Loot</title>
+  <link rel="icon" type="image/png" href="/assets/icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg"></div>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-left">
+        <div class="status-pill" id="statusPill"><span class="dot"></span> <span data-i18n="listening">Ouvindo o clipboard</span></div>
+      </div>
+      <div class="hero-center">
+        <div class="hero-brand">
+          <img class="poe-logo" src="/assets/logo_scorpion.png" alt="ScorpioN — Path of Exile 2 Price Filter Loot">
+          <div class="hero-titles">
+            <div class="eyebrow">PATH OF EXILE 2 · DUMP &amp; SLEEP</div>
+            <h1>Price Filter <span>Loot</span></h1>
+            <div class="brand-name">ScorpioN · 100% manual</div>
+            <p class="sub" data-i18n="subtitle">100% read-only · sem cliques, sem mouse sintético · apenas o seu <kbd>Ctrl+Alt+C</kbd></p>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-actions">
+          <button id="btnSupport" class="btn ghost small support-btn" type="button" data-i18n="supportButton" hidden>☕ Apoie</button>
+          <button id="btnHelp" class="btn ghost small" type="button" data-i18n="helpButton">Como usar</button>
+          <button id="btnSettings" class="btn small" type="button" data-i18n="settingsButton">⚙ Configurações</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel rates-panel">
+      <div class="rates-row">
+        <div class="rates-main">
+          <div class="rates-league" id="ratesLeague"><span data-i18n="ratesTitle">Câmbio</span></div>
+          <div class="rates-chips" id="rates"><span class="rates-waiting" data-i18n="ratesWaitingShort">aguardando…</span></div>
+        </div>
+        <span class="save-note" id="ratesNote"></span>
+        <div class="rates-action">
+          <button id="btnRates" class="btn ghost small" type="button" data-i18n-title="refreshRatesTitle" data-i18n="refreshRates" title="Atualizar câmbio no PoE2Scout">↻ Atualizar</button>
+          <div class="rates-auto" id="ratesAuto">Auto: 15 min</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel stashes-panel">
+      <div class="stashes-row">
+        <div class="stashes-label">
+          <span class="stashes-title" data-i18n="stashesTitle">Stashes da sessão</span>
+          <small class="stashes-hint" data-i18n="stashesHint">(use + para adicionar outra stash na mesma sessão)</small>
+        </div>
+        <div class="tabs stash-tabs" id="tabs"></div>
+        <div class="stashes-actions">
+          <button id="btnClearStash" class="btn ghost small" type="button" data-i18n="clearStash">Limpar stash</button>
+          <button id="btnAddStash" class="btn small stash-add" type="button" data-i18n-title="addStash" title="Adicionar stash">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="panel map-panel">
+        <div class="panel-title"><span data-i18n="mapOfTab">Mapa ·</span> <b id="mapTitle">Stash 1</b> <small data-i18n="mapHint">(células onde você copiou itens)</small></div>
+        <div id="calibNote" class="calib-note" hidden></div>
+        <div class="map-wrap"><div id="stashMap" class="stash-map"></div><div id="stashOverlay" class="stash-overlay"></div></div>
+        <div class="legend">
+          <span><i class="k junk"></i><span data-i18n="legendJunk">Lixo</span></span>
+          <span><i class="k medium"></i><span data-i18n="legendMedium">Médio</span></span>
+          <span><i class="k high"></i><span data-i18n="legendHigh">Alto</span></span>
+          <span><i class="k unknown"></i><span data-i18n="legendNoPrice">Sem preço</span></span>
+          <span><i class="k pending"></i><span data-i18n="legendAnalyzing">Analisando</span></span>
+        </div>
+      </div>
+      <div class="side-col">
+        <div class="panel history-panel">
+          <div class="panel-title"><span data-i18n="historyTitle">🏆 Ranking Top 3 da Liga</span> <b id="historyLeague">—</b> <small data-i18n="historyHint">· top 3 mais valiosos, não reseta entre sessões</small></div>
+          <div class="podium podium-history" id="podiumHistory"></div>
+        </div>
+        <div class="panel session-podium-panel">
+          <div class="panel-title"><span data-i18n="sessionPodiumTitle">🏆 Ranking Top 3 da Sessão de Análises</span> <small data-i18n="sessionPodiumHint">· top 3 mais valiosos (preço sugerido)</small></div>
+          <div class="podium" id="podium"></div>
+        </div>
+        <div class="panel items-panel">
+          <div class="panel-head items-head">
+            <div class="items-heading">
+              <div class="panel-title" data-i18n="capturedItems">Itens capturados</div>
+              <div class="session-sub" id="sessionLabel">Sessão atual · —</div>
+            </div>
+            <div class="actions">
+              <button id="btnReport" class="btn ghost small" data-i18n="downloadReport">Baixar relatório .md</button>
+              <button id="btnNew" class="btn small" data-i18n="newSession">Nova sessão</button>
+            </div>
+          </div>
+          <div class="table-wrap items-wrap">
+            <table id="itemsTable" class="items-compact">
+              <thead><tr><th data-i18n="colTier">Faixa</th><th data-i18n="colItem">Item</th><th data-i18n="colSuggested">Preço sugerido</th><th data-i18n="colConfidence">Confiança</th><th data-i18n="colTrade">Trade</th></tr></thead>
+              <tbody id="itemsBody"><tr><td colspan="5" class="empty" data-i18n="emptyItems">Nenhum item ainda. Passe o mouse no jogo e pressione Ctrl+Alt+C.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="card gold"><div class="label" data-i18n="totalEstimated">Total estimado</div><div class="big" id="totalEx">0 Ex</div><div class="sub2" id="totalEq">≈ 0 Chaos · ≈ 0 Divine</div></div>
+      <div class="card junk"><div class="label"><span class="tier-ico-wrap" data-tier-icon="junk"></span> <span data-i18n="junk">Lixo</span> <small>&lt; <span id="thJunk">10</span> Ex</small></div><div class="big" id="cJunk">0</div></div>
+      <div class="card mid"><div class="label"><span class="tier-ico-wrap" data-tier-icon="medium"></span> <span data-i18n="mediumValue">Valor médio</span></div><div class="big" id="cMid">0</div></div>
+      <div class="card high"><div class="label"><span class="tier-ico-wrap" data-tier-icon="high"></span> <span data-i18n="highValue">Alto valor</span> <small>≥ <span id="thHigh">1</span> Div</small></div><div class="big" id="cHigh">0</div></div>
+      <div class="card dim"><div class="label"><span class="tier-ico-wrap" data-tier-icon="unknown"></span> <span data-i18n="noPrice">Sem preço</span></div><div class="big" id="cUnknown">0</div><div class="sub2" id="pendingNote">⏳ 0 em análise</div></div>
+    </section>
+
+    <footer>
+      <span data-i18n="footerText">ScorpioN PoE 2 Price Filter Loot - 2027 · v0.6</span><span id="footerSupportWrap" hidden> · <a href="#" id="footerSupport" class="footer-support-link" data-i18n="supportLink">☕ Apoie este projeto</a></span>
+    </footer>
+  </main>
+
+  <!-- Modal de boas-vindas / Como usar -->
+  <div class="modal-overlay" id="welcomeModal" hidden>
+    <div class="modal welcome-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="panel-title" data-i18n="welcomeTitle">👋 Bem-vindo ao ScorpioN Filter Loot</div>
+        <button class="modal-close" id="btnCloseWelcome" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="welcome-intro" data-i18n="welcomeIntro">Um jeito rápido e seguro de precificar o loot da sua stash: você aperta Ctrl+Alt+C no jogo e o app lê o clipboard uma vez, sugere o preço em Exalted, Chaos e Divine e classifica o item.</p>
+      <ol class="welcome-steps">
+        <li data-i18n="howto1">Deixe este assistente aberto / minimizado na bandeja do Windows.</li>
+        <li data-i18n="howto2">No jogo, use somente uma <b>aba de stash padrão (12×12)</b> — abas Quad/Premium Plus 4× e especiais não são mapeadas. Não precisa selecionar aba no app.</li>
+        <li data-i18n="howto3">Passe o mouse sobre o item e pressione <kbd>Ctrl+Alt+C</kbd>. O item aparece aqui em ~1–3 s com o preço sugerido em <b>Exalted, Chaos e Divine</b>.</li>
+        <li data-i18n="howto4">Itens de <b>valor médio</b> e <b>alto valor</b> tocam um alerta sonoro (liga/desliga em Configurações).</li>
+        <li data-i18n="howto5">Para analisar outra stash na mesma sessão, clique em <b>+</b> para adicionar a Stash 2, 3… (ou use <b>Limpar stash</b> para reaproveitar a mesma). Ao terminar, use <b>Nova sessão</b> ou <b>Baixar relatório .md</b>.</li>
+      </ol>
+      <div class="welcome-footer">
+        <label class="check"><input type="checkbox" id="welcomeDontShow"> <span data-i18n="welcomeDontShow">Não mostrar novamente ao abrir o app</span></label>
+        <button class="btn" id="btnWelcomeStart" type="button" data-i18n="welcomeStart">Entendi, vamos jogar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal settings-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="panel-title"><span data-i18n="settingsTitle">⚙ Configurações</span> <small data-i18n="settingsHint">(salvas neste PC — idioma, tema, liga e sons)</small></div>
+        <button class="modal-close" id="btnCloseSettings" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label for="setLang" data-i18n="languageLabel">Idioma da interface</label>
+          <select id="setLang">
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setTheme" data-i18n="themeLabel">Tema do painel</label>
+          <select id="setTheme">
+            <option value="scorpion" data-i18n="themeScorpion">Scorpion — roxo e azul neon (oficial)</option>
+            <option value="ember" data-i18n="themeEmber">Ember — marrom e dourado (clássico)</option>
+            <option value="ivory" data-i18n="themeIvory">Marfim — tema claro</option>
+            <option value="obsidian" data-i18n="themeObsidian">Obsidiana — tema escuro</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setLeague"><span data-i18n="leagueLabel">Liga para avaliação de preços</span> <small data-i18n="leagueHint">(Trade oficial, câmbio e pódio histórico)</small></label>
+          <select id="setLeague"></select>
+        </div>
+        <div class="form-row">
+          <label data-i18n="soundAlertsLabel">Áudio &amp; Alertas</label>
+          <div class="sound-panel">
+            <div class="sound-section-title" data-i18n="soundItemsGroup">Alertas de itens</div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-high" data-tier-icon="high"></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundHigh"> <span data-i18n="soundHighLabel">Alto valor (🟢)</span></label>
+                <small data-i18n="soundHighHint">Itens a partir de 1 Divine</small>
+              </div>
+              <select id="setSoundHighKind" class="sound-select" aria-label="Som do alerta de alto valor"></select>
+              <button class="btn ghost small" id="btnTestHigh" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-medium" data-tier-icon="medium"></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundMid"> <span data-i18n="soundMediumLabel">Valor médio (🟡)</span></label>
+                <small data-i18n="soundMediumHint">Itens entre 10 Ex e 1 Divine</small>
+              </div>
+              <select id="setSoundMidKind" class="sound-select" aria-label="Som do alerta de valor médio"></select>
+              <button class="btn ghost small" id="btnTestMid" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-complete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.4 2.4 0 0 0 2.3-3H9.7A2.4 2.4 0 0 0 12 22Zm7-6-1.5-1.5V10a5.5 5.5 0 0 0-4.2-5.3V4a1.3 1.3 0 0 0-2.6 0v.7A5.5 5.5 0 0 0 6.5 10v4.5L5 16a1 1 0 0 0 .7 1.7h12.6A1 1 0 0 0 19 16Z" fill="currentColor"/></svg></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundComplete"> <span data-i18n="soundCompleteLabel">Análises concluídas</span></label>
+                <small data-i18n="soundCompleteHint">Toque único quando todos os itens pendentes terminarem</small>
+              </div>
+              <select id="setSoundCompleteKind" class="sound-select" aria-label="Som de análises concluídas"></select>
+              <button class="btn ghost small" id="btnTestComplete" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-section-title" data-i18n="soundRankingLabel">Ranking histórico da liga</div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3c0 2.3-1.9 4.2-4.2 4.2h-.2A5.6 5.6 0 0 1 13 14.7V18h3v2H8v-2h3v-3.3a5.6 5.6 0 0 1-2.6-2.5h-.2C5.9 12.2 4 10.3 4 8V5h3V3Zm0 4H6v1c0 1.2 1 2.1 2.1 2.2A5.5 5.5 0 0 1 7 7Zm10 0a5.5 5.5 0 0 1-1.1 4.2C17 11.1 18 10.2 18 9V7h-1Z" fill="currentColor"/></svg></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundRank"> <span data-i18n="soundRankLabel">Novo 2º/3º lugar (🥈🥉)</span></label>
+                <small data-i18n="soundRankHint">Entrou ou subiu para o Top 3 do ranking da liga</small>
+              </div>
+              <select id="setSoundRankKind" class="sound-select" aria-label="Som do ranking 2º/3º"></select>
+              <button class="btn ghost small" id="btnTestRank" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-card">
+              <span class="sound-ico sound-ico-champion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3c0 2.3-1.9 4.2-4.2 4.2h-.2A5.6 5.6 0 0 1 13 14.7V18h3v2H8v-2h3v-3.3a5.6 5.6 0 0 1-2.6-2.5h-.2C5.9 12.2 4 10.3 4 8V5h3V3Zm0 4H6v1c0 1.2 1 2.1 2.1 2.2A5.5 5.5 0 0 1 7 7Zm10 0a5.5 5.5 0 0 1-1.1 4.2C17 11.1 18 10.2 18 9V7h-1Z" fill="currentColor"/></svg></span>
+              <div class="sound-label">
+                <label class="check"><input type="checkbox" id="setSoundChampion"> <span data-i18n="soundChampionLabel">Novo Top 1 da liga (🥇)</span></label>
+                <small data-i18n="soundChampionHint">Novo primeiro lugar absoluto do ranking da liga</small>
+              </div>
+              <select id="setSoundChampionKind" class="sound-select" aria-label="Som do Top 1 da liga"></select>
+              <button class="btn ghost small" id="btnTestChampion" type="button" data-i18n="test">Testar</button>
+            </div>
+            <div class="sound-volume-row">
+              <label for="setVolume" class="vol-label" data-i18n="volumeLabel">Volume</label>
+              <input type="range" id="setVolume" min="0" max="100" step="1">
+              <span id="volLabel">80%</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" id="btnSaveSettings" type="button" data-i18n="saveSettings">Salvar configurações</button>
+          <button class="btn ghost small" id="btnHelpFromSettings" type="button" data-i18n="helpButton">Como usar</button>
+          <span class="save-note" id="settingsNote"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmação (Nova sessão) -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="panel-title" data-i18n="confirmNewSessionTitle">Nova sessão</div>
+        <button class="modal-close" id="btnCloseConfirm" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="welcome-intro confirm-text" data-i18n="confirmNewSession">Encerrar a sessão atual e iniciar uma nova?</p>
+      <div class="confirm-actions">
+        <button class="btn ghost" id="btnCancelNew" type="button" data-i18n="cancel">Cancelar</button>
+        <button class="btn" id="btnConfirmNew" type="button" data-i18n="confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmação: limpar stash -->
+  <div class="modal-overlay" id="clearModal" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="panel-title" data-i18n="clearStashTitle">Limpar stash</div>
+        <button class="modal-close" id="btnCloseClear" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="welcome-intro confirm-text" data-i18n="clearStashConfirm">Remover todos os itens da stash atual desta sessão? O ranking histórico não é afetado.</p>
+      <div class="confirm-actions">
+        <button class="btn ghost" id="btnCancelClear" type="button" data-i18n="cancel">Cancelar</button>
+        <button class="btn" id="btnConfirmClear" type="button" data-i18n="clearStashAction">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Apoie este projeto -->
+  <div class="modal-overlay" id="supportModal" hidden>
+    <div class="modal support-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="panel-title">☕ <span data-i18n="supportTitle">Apoie este projeto</span></div>
+        <button class="modal-close" id="btnCloseSupport" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="welcome-intro" data-i18n="supportIntro">O app é gratuito, sem anúncios, sem conta e sem telemetria — mas manter, testar e evoluir o projeto custa tempo e tokens de IA (além dos cafés, claro).</p>
+      <p class="support-text" data-i18n="supportThanks">Se ele te poupou tempo (e alguns Exalted), considere pagar um cafezinho ao projeto:</p>
+      <div class="support-links" id="supportLinks"></div>
+      <div class="support-btc" id="supportBtc" hidden>
+        <span class="support-btc-label" id="supportBtcLabel" data-i18n="supportBitcoinLabel">Bitcoin / Lightning</span>
+        <code id="supportBtcAddress" class="support-btc-address"></code>
+        <button class="btn ghost small" id="btnCopyBtc" type="button" data-i18n="supportCopy">Copiar</button>
+      </div>
+      <div class="support-btc support-pix" id="supportPix" hidden>
+        <span class="support-btc-label" data-i18n="supportPixLabel">Pix (Brasil)</span>
+        <code id="supportPixKey" class="support-btc-address"></code>
+        <button class="btn ghost small" id="btnCopyPix" type="button" data-i18n="supportCopy">Copiar</button>
+      </div>
+      <div class="welcome-footer support-footer">
+        <small class="support-note" data-i18n="supportNote">Obrigado pelo apoio! ❤</small>
+        <button class="btn ghost" id="btnSupportClose" type="button" data-i18n="supportClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip do mapa (tema do app) -->
+  <div id="mapTooltip" class="map-tooltip" hidden></div>
+  <!-- Aviso transitório (ex.: item copiado com cliente fora do inglês) -->
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

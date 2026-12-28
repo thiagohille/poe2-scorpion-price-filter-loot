@@ -1,0 +1,398 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from poe2loot.config import AppConfig, PricingSection, load_config
+from poe2loot.models.item import ItemFamily, ParsedItem
+from poe2loot.models.market import CurrencySnapshot, Listing, SearchResult
+from poe2loot.models.valuation import Confidence, Tier
+from poe2loot.parser import StatsIndex, parse_clipboard
+from poe2loot.pricing.engine import PricingEngine
+from poe2loot.pricing.queue import BudgetExhausted, RequestBudget
+
+NOW = datetime(2026, 12, 26, 15, 0, tzinfo=UTC)
+SNAPSHOT = CurrencySnapshot(
+    league="Conquerors of Wraeclast",
+    rates={"exalted": 1.0, "chaos": 10.0, "divine": 100.0},
+    divine_rate=100.0,
+    fetched_at=NOW,
+    source="test",
+)
+
+
+class FakeTrade2:
+    """Substitui o Trade2Client: cada busca consome o próximo script de anúncios."""
+
+    def __init__(self, scripts: list[list[Listing]]) -> None:
+        self.scripts = scripts
+        self.search_calls: list[dict] = []
+        self.fetch_calls: list[tuple[str, list[str]]] = []
+        self._by_search: dict[str, dict[str, Listing]] = {}
+
+    async def search(self, league: str, query: dict, *, use_cache: bool = True) -> SearchResult:
+        index = len(self.search_calls)
+        self.search_calls.append(query)
+        script = self.scripts[index] if index < len(self.scripts) else []
+        search_id = f"s{index}"
+        mapping: dict[str, Listing] = {}
+        for position, entry in enumerate(script):
+            listing_id = f"l{index}_{position}"
+            mapping[listing_id] = entry.model_copy(update={"listing_id": listing_id})
+        self._by_search[search_id] = mapping
+        return SearchResult(search_id=search_id, ids=list(mapping), total=len(mapping), complexity=1)
+
+    async def fetch(self, ids: list[str], search_id: str, *, use_cache: bool = True) -> list[Listing]:
+        self.fetch_calls.append((search_id, list(ids)))
+        mapping = self._by_search.get(search_id, {})
+        return [mapping[listing_id] for listing_id in ids if listing_id in mapping]
+
+    def trade_url(self, league: str, search_id: str) -> str:
+        return f"https://trade.test/{search_id}"
+
+
+def _listing(price: float, currency: str = "exalted", seller: str | None = None, age_days: float = 0.0) -> Listing:
+    return Listing(
+        price_amount=price,
+        currency=currency,
+        seller=seller or f"seller-{price}-{currency}-{age_days}",
+        indexed_at=NOW - timedelta(days=age_days),
+    )
+
+
+def _prices(values: list[float], currency: str = "exalted") -> list[Listing]:
+    return [_listing(value, currency=currency) for value in values]
+
+
+def _read(clipboard_dir: Path, name: str) -> str:
+    return (clipboard_dir / name).read_text(encoding="utf-8")
+
+
+def _engine(
+    scripts: list[list[Listing]],
+    config: AppConfig,
+    *,
+    budget: RequestBudget | None = None,
+    scout_prices: dict[str, float] | None = None,
+) -> tuple[PricingEngine, FakeTrade2]:
+    fake = FakeTrade2(scripts)
+    engine = PricingEngine(
+        trade2=fake,  # type: ignore[arg-type]
+        snapshot=SNAPSHOT,
+        config=config,
+        budget=budget,
+        scout_prices=scout_prices,
+        now_fn=lambda: NOW,
+    )
+    return engine, fake
+
+
+async def test_unique_valuation_cleans_samples_and_suggests_price(
+    clipboard_dir: Path, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    assert item.family == ItemFamily.UNIQUE
+    prices = [8, 9, 10, 11, 12, 200, 1]
+    engine, fake = _engine([_prices([float(p) for p in prices])], config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy == "unique:unique exato (nome + base)"
+    assert valuation.tier == Tier.MEDIUM
+    assert valuation.confidence == Confidence.MEDIUM
+    assert valuation.estimated_ex == 10.0
+    assert valuation.estimated_div == 0.1
+    assert valuation.suggested_amount == 10.0
+    assert valuation.suggested_currency == "exalted"
+    assert valuation.suggested_text == "10 Exalted Orbs"
+    assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
+    assert valuation.samples_used == 5
+    assert valuation.samples_total == 7
+    assert valuation.outliers_removed == 2
+    assert valuation.trade_url == "https://trade.test/s0"
+    assert len(fake.search_calls) == 1
+    query = fake.search_calls[0]
+    assert query["query"]["name"] == "Fixation of Yix"
+    assert query["query"]["type"] == "Stellar Amulet"
+    assert query["query"]["filters"]["type_filters"]["filters"]["rarity"] == {"option": "unique"}
+    assert query == valuation.query
+    reasons = {quote.price_ex: quote.reason for quote in valuation.quotes if not quote.included}
+    assert reasons == {1.0: "below_floor", 200.0: "outlier_high"}
+    assert engine.budget.searches_used == 1
+    assert engine.budget.fetch_batches_used == 1
+
+
+async def test_unique_falls_back_when_first_query_returns_nothing(
+    clipboard_dir: Path, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    engine, fake = _engine([[], _prices([120.0, 121.0, 122.0, 123.0, 124.0])], config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy == "unique:base + raridade unique"
+    assert valuation.relaxation_level == 1
+    assert valuation.estimated_ex == 122.0
+    assert valuation.tier == Tier.HIGH  # >= 1 Divine (100 Ex no snapshot de teste)
+    assert valuation.suggested_currency == "divine"
+    assert valuation.suggested_amount == 1.2
+    assert valuation.suggested_text == "1.2 Divine Orbs"
+    assert len(fake.search_calls) == 2
+    assert fake.search_calls[1]["query"]["type"] == "Stellar Amulet"
+    assert fake.search_calls[1]["query"]["filters"]["type_filters"]["filters"]["rarity"] == {"option": "unique"}
+    assert engine.budget.searches_used == 2
+
+
+async def test_junk_below_ten_exalted(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    engine, _ = _engine([_prices([1.0, 2.0, 3.0, 4.0, 5.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.estimated_ex == 3.0
+    assert valuation.tier == Tier.JUNK
+    assert valuation.suggested_text == "3 Exalted Orbs"
+
+
+async def test_quick_sale_strategy_uses_p25(clipboard_dir: Path, project_config_path: Path) -> None:
+    base_config = load_config(project_config_path)
+    config = base_config.model_copy(
+        update={"pricing": base_config.pricing.model_copy(update={"strategy": "quick_sale"})}
+    )
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    engine, _ = _engine([_prices([100.0, 110.0, 120.0, 130.0, 140.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.estimated_ex == 110.0
+    assert valuation.suggested_text == "1.1 Divine Orbs"
+    assert "percentil 25" in valuation.reason
+    assert valuation.tier == Tier.HIGH
+
+
+async def test_commodity_reference_rate_multiplies_stack(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    divine = parse_clipboard(_read(clipboard_dir, "currency_divine.txt"))
+    assert divine.family == ItemFamily.COMMODITY
+    engine, fake = _engine([], config)
+    valuation = await engine.price(divine)
+    assert valuation.strategy == "commodity_reference"
+    assert valuation.tier == Tier.HIGH
+    assert valuation.confidence == Confidence.HIGH
+    assert valuation.estimated_ex == 200.0
+    assert valuation.estimated_div == 2.0
+    assert valuation.suggested_text == "2 Divine Orbs"
+    assert valuation.samples_used == 0
+    assert valuation.quotes == []
+    assert valuation.details["unit_ex"] == 100.0
+    assert valuation.details["stack_quantity"] == 2
+    assert engine.budget.searches_used == 0
+    assert fake.search_calls == []
+
+    exalted = parse_clipboard(
+        "Item Class: Stackable Currency\nRarity: Currency\nExalted Orb\n--------\nStack Size: 4/20\n"
+    )
+    valuation_ex = await engine.price(exalted)
+    assert valuation_ex.estimated_ex == 4.0
+    assert valuation_ex.tier == Tier.JUNK
+    assert valuation_ex.suggested_text == "4 Exalted Orbs"
+
+
+async def test_commodity_falls_back_to_market_query(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    uncut = parse_clipboard(_read(clipboard_dir, "uncut_support_gem.txt"))
+    engine, fake = _engine([_prices([20.0, 21.0, 22.0, 23.0, 24.0])], config)
+    valuation = await engine.price(uncut)
+    assert valuation.strategy == "commodity_market"
+    assert valuation.estimated_ex == 22.0
+    assert valuation.tier == Tier.MEDIUM
+    assert fake.search_calls[0]["query"]["type"] == "Uncut Support Gem (Level 5)"
+    assert engine.budget.searches_used == 1
+
+
+async def test_commodity_scout_price_map_is_used(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    uncut = parse_clipboard(_read(clipboard_dir, "uncut_support_gem.txt"))
+    engine, fake = _engine([], config, scout_prices={"Uncut Support Gem (Level 5)": 350.0})
+    valuation = await engine.price(uncut)
+    assert valuation.strategy == "commodity_reference"
+    assert valuation.estimated_ex == 350.0
+    assert valuation.suggested_text == "3.5 Divine Orbs"
+    assert valuation.tier == Tier.HIGH
+    assert fake.search_calls == []
+
+
+async def test_rare_ladder_relaxes_until_min_samples(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_boots_advanced.txt"), stats_index)
+    scripts = [_prices([50.0, 55.0]), _prices([60.0, 62.0, 64.0, 66.0, 68.0])]
+    engine, fake = _engine(scripts, config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy == "rare:3 mods @ 70%"
+    assert valuation.relaxation_level == 1
+    assert valuation.estimated_ex == 64.0
+    assert valuation.tier == Tier.MEDIUM
+    assert valuation.confidence == Confidence.MEDIUM
+    assert valuation.details["slot"] == "boots"
+    assert valuation.details["score"] == 35.7
+    assert valuation.details["mods_matched"] == 3
+    assert len(valuation.details["top_mods"]) == 4
+    assert len(fake.search_calls) == 2
+    first_stats = fake.search_calls[0]["query"]["stats"][0]["filters"]
+    second_stats = fake.search_calls[1]["query"]["stats"][0]["filters"]
+    assert len(first_stats) == 4
+    assert [entry["value"]["min"] for entry in first_stats] == [24, 67, 30, 33]
+    assert len(second_stats) == 3
+    assert [entry["value"]["min"] for entry in second_stats] == [21, 58, 26]
+    assert "type" not in fake.search_calls[1]["query"]
+    assert fake.search_calls[1]["query"]["filters"]["type_filters"]["filters"] == {
+        "category": {"option": "armour.boots"},
+        "rarity": {"option": "rare"},
+    }
+    assert engine.budget.searches_used == 2
+    assert engine.budget.fetch_batches_used == 2
+
+
+async def test_rare_without_canonical_mods_uses_base_query_only(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_boots_basic.txt"))
+    engine, fake = _engine([_prices([25.0, 27.0, 29.0, 31.0, 33.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.strategy == "rare:base + raridade (sem mods)"
+    assert valuation.relaxation_level == 0
+    assert valuation.estimated_ex == 29.0
+    assert len(fake.search_calls) == 1
+    query = fake.search_calls[0]
+    assert "type" not in query["query"]
+    assert query["query"]["filters"]["type_filters"]["filters"] == {
+        "category": {"option": "armour.boots"},
+        "rarity": {"option": "rare"},
+    }
+    assert "stats" not in query["query"]
+
+
+async def test_waystone_uses_tier_query(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "waystone_tier15.txt"))
+    engine, fake = _engine([_prices([200.0, 201.0, 202.0, 203.0, 204.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.strategy == "waystone:waystone por tier"
+    assert valuation.estimated_ex == 202.0
+    assert valuation.tier == Tier.HIGH
+    assert valuation.suggested_text == "2 Divine Orbs"
+    assert fake.search_calls[0]["query"]["type"] == "Waystone (Tier 15)"
+
+
+async def test_tablet_uses_rare_like_strategy(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "tablet_rare.txt"), stats_index)
+    engine, fake = _engine([_prices([30.0, 31.0, 32.0, 33.0, 34.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.strategy == "tablet:3 mods @ 80%"
+    assert valuation.estimated_ex == 32.0
+    assert valuation.tier == Tier.MEDIUM
+    query = fake.search_calls[0]
+    assert "type" not in query["query"]
+    assert query["query"]["filters"]["type_filters"]["filters"] == {
+        "category": {"option": "map.tablet"},
+        "rarity": {"option": "rare"},
+    }
+    assert len(query["query"]["stats"][0]["filters"]) == 3
+    assert valuation.details["slot"] == "generic"
+
+
+async def test_gem_uses_level_filter(project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    gem_text = """Item Class: Skill Gems
+Rarity: Gem
+Fireball
+--------
+Level: 20
+Quality: +20% (augmented)
+--------
+Requires:
+Level: 90
+Int: 150
+"""
+    gem = parse_clipboard(gem_text)
+    assert gem.family == ItemFamily.GEM
+    engine, fake = _engine([_prices([20.0, 21.0, 22.0, 23.0, 24.0])], config)
+    valuation = await engine.price(gem)
+    assert valuation.strategy == "gem:gema (tipo + nível)"
+    query = fake.search_calls[0]
+    assert query["query"]["type"] == "Fireball"
+    assert query["query"]["filters"]["misc_filters"]["filters"]["gem_level"] == {"min": 20}
+
+
+async def test_budget_exhaustion_is_graceful_when_best_exists(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    engine, fake = _engine(
+        [[], _prices([120.0, 121.0, 122.0, 123.0, 124.0])],
+        config,
+        budget=RequestBudget(max_searches=1),
+    )
+    valuation = await engine.price(item)
+    assert valuation.tier == Tier.UNKNOWN
+    assert valuation.estimated_ex is None
+    assert valuation.strategy == "unique:unique exato (nome + base)"
+    assert len(fake.search_calls) == 1
+    assert engine.budget.searches_used == 1
+
+
+async def test_budget_zero_raises_before_any_search(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    engine, fake = _engine([], config, budget=RequestBudget(max_searches=0))
+    with pytest.raises(BudgetExhausted):
+        await engine.price(item)
+    assert fake.search_calls == []
+
+
+async def test_no_listings_returns_unknown(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "waystone_tier15.txt"))
+    engine, _ = _engine([[], []], config)
+    valuation = await engine.price(item)
+    assert valuation.tier == Tier.UNKNOWN
+    assert valuation.confidence == Confidence.LOW
+    assert valuation.estimated_ex is None
+    assert valuation.suggested_amount is None
+    assert "nenhum anúncio válido" in valuation.reason
+    assert valuation.samples_used == 0
+
+
+async def test_unconvertible_currency_is_excluded(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "unique_fixation_of_yix.txt"))
+    listings = [_listing(1.0, currency="mirror") for _ in range(5)]
+    engine, _ = _engine([listings], config)
+    valuation = await engine.price(item)
+    assert valuation.tier == Tier.UNKNOWN
+    assert len(valuation.quotes) == 5
+    assert all(not quote.included and quote.reason == "unconvertible_currency" for quote in valuation.quotes)
+    assert valuation.samples_total == 0
+
+
+async def test_unknown_family_uses_fallback(clipboard_dir: Path, project_config_path: Path) -> None:
+    config = load_config(project_config_path)
+    item = ParsedItem(item_class="Misc", name="Mystery Box", base_type="Mystery Box", family=ItemFamily.UNKNOWN)
+    engine, fake = _engine([_prices([12.0, 13.0, 14.0, 15.0, 16.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.strategy == "fallback"
+    assert valuation.estimated_ex == 14.0
+    assert valuation.tier == Tier.MEDIUM
+    assert fake.search_calls[0]["query"]["type"] == "Mystery Box"
+
+
+def test_pricing_section_defaults_match_rfc() -> None:
+    section = PricingSection()
+    assert section.junk_below_exalted == 10.0
+    assert section.high_from_divine == 1.0
+    assert section.strategy == "balanced"
+    assert section.similarity_ratio == 0.8
+    assert section.min_samples == 5

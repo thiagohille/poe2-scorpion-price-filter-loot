@@ -1,0 +1,11 @@
+Item Class: Waystones
+Rarity: Normal
+Waystone (Tier 15)
+--------
+Waystone Tier: 15
+--------
+Item Level: 82
+--------
+Item Quantity: +18% (augmented)
+Item Rarity: +12% (augmented)
+Monster Pack Size: +8% (augmented)

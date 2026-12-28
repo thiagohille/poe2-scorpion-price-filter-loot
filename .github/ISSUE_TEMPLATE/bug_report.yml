@@ -1,0 +1,76 @@
+name: Bug report
+description: Report something that is not working as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve ScorpioN Price Filter Loot!
+        **Never paste account names, e-mails, tokens or private data.** Redact the log and clipboard text before posting.
+        Please make sure the report is not about game automation (this project is strictly passive/read-only).
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the panel footer (e.g. v0.6) or in `/api/state` -> `version`
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How are you running it?
+      options:
+        - ScorpioNPriceFilterLoot.exe (native window)
+        - ScorpioNPriceFilterLoot.exe --browser
+        - python -m poe2loot.app (development)
+    validations:
+      required: true
+  - type: input
+    id: resolution
+    attributes:
+      label: Monitor resolution & display mode
+      placeholder: "2560x1440 borderless"
+    validations:
+      required: true
+  - type: dropdown
+    id: client_lang
+    attributes:
+      label: Game client language
+      options:
+        - English (EN)
+        - Português (PT-BR)
+        - Español (ES)
+        - Other (mention below)
+    validations:
+      required: true
+  - type: dropdown
+    id: stash_type
+    attributes:
+      label: Stash tab type
+      options:
+        - Standard 12x12
+        - Quad / Premium 4x (24x24)
+        - Special tab (Currency, Gems, ...)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what happened and what you expected. Screenshots/screen recordings help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpt (logs\app.log)
+      description: Redact anything personal.
+      render: text
+  - type: textarea
+    id: clipboard
+    attributes:
+      label: Copied item text (only if parsing/pricing failed)
+      description: The raw Ctrl+Alt+C text (English client preferred). Remove any personal info.
+      render: text

@@ -1,0 +1,2279 @@
+{
+ "CurrentPage": 1,
+ "Pages": 1,
+ "Total": 38,
+ "Items": [
+  {
+   "CurrencyItemId": 18,
+   "ItemId": 295,
+   "CurrencyCategoryId": 21,
+   "ApiId": "mirror",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyDuplicate",
+   "Text": "Mirror of Kalandra",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lEdXBsaWNhdGUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/26bc31680e/CurrencyDuplicate.png",
+   "ItemMetadata": {
+    "name": "Mirror of Kalandra",
+    "base_type": "Mirror of Kalandra",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lEdXBsaWNhdGUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b7f5cc7884/CurrencyDuplicate.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "Right click this item then left click an equipable non-unique item to apply it. Mirrored copies cannot be modified.",
+    "effect": [
+     "Creates a Mirrored copy of an item"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 745588.44,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 149
+    },
+    {
+     "Price": 681003.6,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 978
+    },
+    {
+     "Price": 610505.56,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 798
+    },
+    {
+     "Price": 652486,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 691
+    },
+    {
+     "Price": 641140.7,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 713
+    },
+    {
+     "Price": 600468.44,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 550
+    },
+    {
+     "Price": 476716.7,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 601
+    }
+   ],
+   "CurrentPrice": 755744,
+   "CurrentQuantity": 59
+  },
+  {
+   "CurrencyItemId": 271,
+   "ItemId": 4287,
+   "CurrencyCategoryId": 21,
+   "ApiId": "hinekoras-lock",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyHinekorasLock",
+   "Text": "Hinekora's Lock",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGluZWtvcmFzTG9jayIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/ab2163ae06/HinekorasLock.png",
+   "ItemMetadata": {
+    "name": "Hinekora's Lock",
+    "base_type": "Hinekora's Lock",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSGluZWtvcmFzTG9jayIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/40f6bbbb39/HinekorasLock.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "Right click this item then left click an item to apply it.",
+    "effect": [
+     "Allows an item to foresee the result of the next Currency item used on it\nModifying the item in any way removes the ability to foresee"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 152906.8,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 364
+    },
+    {
+     "Price": 144155.28,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 3068
+    },
+    {
+     "Price": 138330.56,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 2958
+    },
+    {
+     "Price": 155599.53,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 2530
+    },
+    {
+     "Price": 162139.83,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 2241
+    },
+    {
+     "Price": 161727.11,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 2067
+    },
+    {
+     "Price": 131346.34,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 2079
+    }
+   ],
+   "CurrentPrice": 150301.62,
+   "CurrentQuantity": 134
+  },
+  {
+   "CurrencyItemId": 17,
+   "ItemId": 294,
+   "CurrencyCategoryId": 21,
+   "ApiId": "fracturing-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyFractureRare",
+   "Text": "Fracturing Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8b85ed1dc2/FracturingOrb.png",
+   "ItemMetadata": {
+    "name": "Fracturing Orb",
+    "base_type": "Fracturing Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRnJhY3R1cmluZ09yYiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/c88bcda072/FracturingOrb.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it. Cannot be used on Fractured items.",
+    "effect": [
+     "Fracture a random modifier on a rare item with at least 4 modifiers, locking it in place."
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 964.37354,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 16350
+    },
+    {
+     "Price": 911.1337,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 142466
+    },
+    {
+     "Price": 828.06604,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 129719
+    },
+    {
+     "Price": 803.4149,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 121783
+    },
+    {
+     "Price": 785.08954,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 122229
+    },
+    {
+     "Price": 620.38403,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 112016
+    },
+    {
+     "Price": 569.127,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 112089
+    }
+   ],
+   "CurrentPrice": 938.34955,
+   "CurrentQuantity": 5527
+  },
+  {
+   "CurrencyItemId": 266,
+   "ItemId": 4277,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-chaos-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyRerollRare3",
+   "Text": "Perfect Chaos Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png",
+   "ItemMetadata": {
+    "name": "Perfect Chaos Orb",
+    "base_type": "Perfect Chaos Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/20cd0159b7/CurrencyRerollRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it.",
+    "effect": [
+     "Removes a random modifier and augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 723.21747,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 27395
+    },
+    {
+     "Price": 735.0387,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 250382
+    },
+    {
+     "Price": 778.3422,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 224248
+    },
+    {
+     "Price": 850.82544,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 206442
+    },
+    {
+     "Price": 859.3611,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 209652
+    },
+    {
+     "Price": 818.03265,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 191581
+    },
+    {
+     "Price": 597.7274,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 183528
+    }
+   ],
+   "CurrentPrice": 718.21173,
+   "CurrentQuantity": 10019
+  },
+  {
+   "CurrencyItemId": 270,
+   "ItemId": 4285,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-exalted-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToRare3",
+   "Text": "Perfect Exalted Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
+   "ItemMetadata": {
+    "name": "Perfect Exalted Orb",
+    "base_type": "Perfect Exalted Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4ef5836606/CurrencyAddModToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers.",
+    "effect": [
+     "Augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 702.6495,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 36607
+    },
+    {
+     "Price": 690.967,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 341008
+    },
+    {
+     "Price": 733.3352,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 296835
+    },
+    {
+     "Price": 806.30444,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 287365
+    },
+    {
+     "Price": 810.36334,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 268605
+    },
+    {
+     "Price": 704.7117,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 261136
+    },
+    {
+     "Price": 648.74225,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 258726
+    }
+   ],
+   "CurrentPrice": 696.73944,
+   "CurrentQuantity": 12062
+  },
+  {
+   "CurrencyItemId": 14,
+   "ItemId": 291,
+   "CurrencyCategoryId": 21,
+   "ApiId": "divine",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyModValues",
+   "Text": "Divine Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/2986e220b3/CurrencyModValues.png",
+   "ItemMetadata": {
+    "name": "Divine Orb",
+    "base_type": "Divine Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/af4036c345/CurrencyModValues.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "Right click this item then left click an item to apply it.",
+    "effect": [
+     "Randomises the numeric values of modifiers on an item"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 373.10446,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 2827561
+    },
+    {
+     "Price": 345.9389,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 24336261
+    },
+    {
+     "Price": 309.58102,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 22945373
+    },
+    {
+     "Price": 320.64447,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 20544843
+    },
+    {
+     "Price": 318.42343,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 19655091
+    },
+    {
+     "Price": 321.94113,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 17694627
+    },
+    {
+     "Price": 337.28186,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 15747746
+    }
+   ],
+   "CurrentPrice": 364.93536,
+   "CurrentQuantity": 991488
+  },
+  {
+   "CurrencyItemId": 207,
+   "ItemId": 4015,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-jewellers-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddSkillGemSocket5",
+   "Text": "Perfect Jeweller's Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ac6398e6a0/CurrencyRerollSocketNumbers03.png",
+   "ItemMetadata": {
+    "name": "Perfect Jeweller's Orb",
+    "base_type": "Perfect Jeweller's Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/5fed40edcf/CurrencyRerollSocketNumbers03.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 5 Support Gem Sockets.",
+    "effect": [
+     "Sets a Skill Gem to have 5 Support Gem Sockets"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 156.31435,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 66411
+    },
+    {
+     "Price": 142.95552,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 566638
+    },
+    {
+     "Price": 155.29723,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 506591
+    },
+    {
+     "Price": 148.09953,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 501829
+    },
+    {
+     "Price": 150.69057,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 522425
+    },
+    {
+     "Price": 165.8924,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 501932
+    },
+    {
+     "Price": 214.02745,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 514915
+    }
+   ],
+   "CurrentPrice": 152.27322,
+   "CurrentQuantity": 22724
+  },
+  {
+   "CurrencyItemId": 15,
+   "ItemId": 292,
+   "CurrencyCategoryId": 21,
+   "ApiId": "annul",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "Text": "Orb of Annulment",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5udWxsT3JiIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2daba8ccca/AnnullOrb.png",
+   "ItemMetadata": {
+    "name": "Orb of Annulment",
+    "base_type": "Orb of Annulment",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5udWxsT3JiIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9b33007500/AnnullOrb.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click on a magic or rare item to apply it.",
+    "effect": [
+     "Removes a random modifier from an item"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 131.41895,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 227459
+    },
+    {
+     "Price": 125.22071,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2067947
+    },
+    {
+     "Price": 122.85439,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1843747
+    },
+    {
+     "Price": 124.87623,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1742241
+    },
+    {
+     "Price": 111.34938,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1708543
+    },
+    {
+     "Price": 112.02373,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1546286
+    },
+    {
+     "Price": 98.00217,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1490171
+    }
+   ],
+   "CurrentPrice": 126.670555,
+   "CurrentQuantity": 73008
+  },
+  {
+   "CurrencyItemId": 1931,
+   "ItemId": 13451,
+   "CurrencyCategoryId": 21,
+   "ApiId": "cryptic-key",
+   "BaseItemTypeId": "Metadata/Items/Currency/StrongboxKey",
+   "Text": "Cryptic Key",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU3Ryb25nYm94U2tlbGV0b25LZXkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ae08d02326/StrongboxSkeletonKey.png",
+   "ItemMetadata": {
+    "name": "Cryptic Key",
+    "base_type": "Cryptic Key",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvU3Ryb25nYm94U2tlbGV0b25LZXkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8a1e40dee/StrongboxSkeletonKey.png",
+    "stack_size": 1,
+    "max_stack_size": null,
+    "description": "Right click this item then left click a Strongbox to open it. May only be used once per Strongbox.",
+    "effect": [
+     "Opens an unopened Strongbox allowing it to be opened an additional time"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 115.10644,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 10835
+    },
+    {
+     "Price": 103.91624,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 90118
+    },
+    {
+     "Price": 89.176216,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 70815
+    },
+    {
+     "Price": 62.22341,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 58956
+    },
+    {
+     "Price": 61.392044,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 49205
+    },
+    {
+     "Price": 60.240078,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 42199
+    },
+    {
+     "Price": 52.835922,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 43309
+    }
+   ],
+   "CurrentPrice": 111.9012,
+   "CurrentQuantity": 3408
+  },
+  {
+   "CurrencyItemId": 264,
+   "ItemId": 4273,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-orb-of-augmentation",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToMagic3",
+   "Text": "Perfect Orb of Augmentation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c8ad0ddc84/CurrencyAddModToMagic.png",
+   "ItemMetadata": {
+    "name": "Perfect Orb of Augmentation",
+    "base_type": "Perfect Orb of Augmentation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6f089a6497/CurrencyAddModToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 30,
+    "description": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers.",
+    "effect": [
+     "Augments a Magic item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 76.91282,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 193574
+    },
+    {
+     "Price": 64.27756,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 1743607
+    },
+    {
+     "Price": 61.170475,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1549168
+    },
+    {
+     "Price": 69.30016,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1467053
+    },
+    {
+     "Price": 64.77624,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1406832
+    },
+    {
+     "Price": 67.59425,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1305606
+    },
+    {
+     "Price": 68.08284,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1254683
+    }
+   ],
+   "CurrentPrice": 74.477615,
+   "CurrentQuantity": 58680
+  },
+  {
+   "CurrencyItemId": 265,
+   "ItemId": 4275,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-chaos-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyRerollRare2",
+   "Text": "Greater Chaos Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png",
+   "ItemMetadata": {
+    "name": "Greater Chaos Orb",
+    "base_type": "Greater Chaos Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/20cd0159b7/CurrencyRerollRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it.",
+    "effect": [
+     "Removes a random modifier and augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 43.714428,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 185424
+    },
+    {
+     "Price": 40.74996,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 1534071
+    },
+    {
+     "Price": 37.71441,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1497002
+    },
+    {
+     "Price": 35.987797,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1363279
+    },
+    {
+     "Price": 33.528416,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1343636
+    },
+    {
+     "Price": 36.181446,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1271010
+    },
+    {
+     "Price": 40.83441,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1293725
+    }
+   ],
+   "CurrentPrice": 43.030678,
+   "CurrentQuantity": 61388
+  },
+  {
+   "CurrencyItemId": 262,
+   "ItemId": 4269,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-orb-of-transmutation",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeToMagic3",
+   "Text": "Perfect Orb of Transmutation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2f8e1ff9f8/CurrencyUpgradeToMagic.png",
+   "ItemMetadata": {
+    "name": "Perfect Orb of Transmutation",
+    "base_type": "Perfect Orb of Transmutation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f6f8d6cedc/CurrencyUpgradeToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 40,
+    "description": "Right click this item then left click a normal item to apply it.",
+    "effect": [
+     "Upgrades a Normal item to a Magic item with 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 22.255661,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 78527
+    },
+    {
+     "Price": 19.424183,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 696003
+    },
+    {
+     "Price": 20.351353,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 642668
+    },
+    {
+     "Price": 20.854303,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 606285
+    },
+    {
+     "Price": 21.42738,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 598106
+    },
+    {
+     "Price": 22.83634,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 555496
+    },
+    {
+     "Price": 26.373404,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 548377
+    }
+   ],
+   "CurrentPrice": 21.791958,
+   "CurrentQuantity": 23801
+  },
+  {
+   "CurrencyItemId": 268,
+   "ItemId": 4281,
+   "CurrencyCategoryId": 21,
+   "ApiId": "perfect-regal-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare3",
+   "Text": "Perfect Regal Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8fb148e80/CurrencyUpgradeMagicToRare.png",
+   "ItemMetadata": {
+    "name": "Perfect Regal Orb",
+    "base_type": "Perfect Regal Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c27779a8b7/CurrencyUpgradeMagicToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added.",
+    "effect": [
+     "Upgrades a Magic item to a Rare item, adding 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 21.284645,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 34325
+    },
+    {
+     "Price": 21.006943,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 287414
+    },
+    {
+     "Price": 25.304962,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 252290
+    },
+    {
+     "Price": 23.962969,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 233330
+    },
+    {
+     "Price": 26.511557,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 240531
+    },
+    {
+     "Price": 26.510416,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 204082
+    },
+    {
+     "Price": 29.510405,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 201781
+    }
+   ],
+   "CurrentPrice": 20.865107,
+   "CurrentQuantity": 10596
+  },
+  {
+   "CurrencyItemId": 8,
+   "ItemId": 285,
+   "CurrencyCategoryId": 21,
+   "ApiId": "chance",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "Text": "Orb of Chance",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9VbmlxdWUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/93c6cc8d5b/CurrencyUpgradeToUnique.png",
+   "ItemMetadata": {
+    "name": "Orb of Chance",
+    "base_type": "Orb of Chance",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9VbmlxdWUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/a5813cbccd/CurrencyUpgradeToUnique.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "Right click this item then left click a normal item to apply it.",
+    "effect": [
+     "Unpredictably either upgrades a Normal item to Unique rarity or destroys it"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 16.98694,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 141864
+    },
+    {
+     "Price": 14.8169,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 1151910
+    },
+    {
+     "Price": 16.38238,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1038172
+    },
+    {
+     "Price": 16.358208,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 987143
+    },
+    {
+     "Price": 17.431473,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 973452
+    },
+    {
+     "Price": 18.92991,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 967349
+    },
+    {
+     "Price": 14.069371,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 871175
+    }
+   ],
+   "CurrentPrice": 15.275237,
+   "CurrentQuantity": 41743
+  },
+  {
+   "CurrencyItemId": 10,
+   "ItemId": 287,
+   "CurrencyCategoryId": 21,
+   "ApiId": "chaos",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyRerollRare",
+   "Text": "Chaos Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png",
+   "ItemMetadata": {
+    "name": "Chaos Orb",
+    "base_type": "Chaos Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/20cd0159b7/CurrencyRerollRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it.",
+    "effect": [
+     "Removes a random modifier and augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 14.931315,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 39054128
+    },
+    {
+     "Price": 13.950976,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 350127306
+    },
+    {
+     "Price": 12.845792,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 326652919
+    },
+    {
+     "Price": 12.278992,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 316862082
+    },
+    {
+     "Price": 11.500707,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 329837664
+    },
+    {
+     "Price": 12.530111,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 293096276
+    },
+    {
+     "Price": 14.328583,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 260307961
+    }
+   ],
+   "CurrentPrice": 14.546432,
+   "CurrentQuantity": 12774776
+  },
+  {
+   "CurrencyItemId": 269,
+   "ItemId": 4283,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-exalted-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToRare2",
+   "Text": "Greater Exalted Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
+   "ItemMetadata": {
+    "name": "Greater Exalted Orb",
+    "base_type": "Greater Exalted Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4ef5836606/CurrencyAddModToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers.",
+    "effect": [
+     "Augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 6.3623066,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 229483
+    },
+    {
+     "Price": 5.889736,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2059170
+    },
+    {
+     "Price": 7.727374,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1788533
+    },
+    {
+     "Price": 7.888745,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1720242
+    },
+    {
+     "Price": 7.906837,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1663097
+    },
+    {
+     "Price": 8.919541,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1538192
+    },
+    {
+     "Price": 11.325258,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1453169
+    }
+   ],
+   "CurrentPrice": 6.24687,
+   "CurrentQuantity": 70576
+  },
+  {
+   "CurrencyItemId": 11,
+   "ItemId": 288,
+   "CurrencyCategoryId": 21,
+   "ApiId": "vaal",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyCorrupt",
+   "Text": "Vaal Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/72bc84396c/CurrencyVaal.png",
+   "ItemMetadata": {
+    "name": "Vaal Orb",
+    "base_type": "Vaal Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lWYWFsIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/2a4a95ff38/CurrencyVaal.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click an item to corrupt it. Corrupted items cannot be modified again.",
+    "effect": [
+     "Modifies an item unpredictably and Corrupts it"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 4.654636,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 747667
+    },
+    {
+     "Price": 4.858773,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 6302938
+    },
+    {
+     "Price": 5.1660285,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 5357517
+    },
+    {
+     "Price": 4.5187087,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 4978909
+    },
+    {
+     "Price": 4.205372,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 4720188
+    },
+    {
+     "Price": 4.751464,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 4594989
+    },
+    {
+     "Price": 5.4148736,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 4493786
+    }
+   ],
+   "CurrentPrice": 4.6472,
+   "CurrentQuantity": 234809
+  },
+  {
+   "CurrencyItemId": 23,
+   "ItemId": 300,
+   "CurrencyCategoryId": 21,
+   "ApiId": "gcp",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyGemQuality",
+   "Text": "Gemcutter's Prism",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lHZW1RdWFsaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/f4bace18d7/CurrencyGemQuality.png",
+   "ItemMetadata": {
+    "name": "Gemcutter's Prism",
+    "base_type": "Gemcutter's Prism",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lHZW1RdWFsaXR5IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b813ef94bd/CurrencyGemQuality.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a skill gem to apply it.",
+    "effect": [
+     "Improves the quality of a Skill Gem"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 3.2663038,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 210089
+    },
+    {
+     "Price": 3.111053,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 1768969
+    },
+    {
+     "Price": 3.5328298,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1679185
+    },
+    {
+     "Price": 3.185906,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1626992
+    },
+    {
+     "Price": 3.066414,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1671841
+    },
+    {
+     "Price": 3.1330729,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1550999
+    },
+    {
+     "Price": 3.88632,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1667420
+    }
+   ],
+   "CurrentPrice": 3.1349478,
+   "CurrentQuantity": 70797
+  },
+  {
+   "CurrencyItemId": 22,
+   "ItemId": 299,
+   "CurrencyCategoryId": 21,
+   "ApiId": "bauble",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyFlaskQuality",
+   "Text": "Glassblower's Bauble",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lGbGFza1F1YWxpdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/1cec279e01/CurrencyFlaskQuality.png",
+   "ItemMetadata": {
+    "name": "Glassblower's Bauble",
+    "base_type": "Glassblower's Bauble",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lGbGFza1F1YWxpdHkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/0bc9edd6ed/CurrencyFlaskQuality.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a flask to apply it.",
+    "effect": [
+     "Improves the quality of a flask"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 2.7431695,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 65629
+    },
+    {
+     "Price": 2.6118393,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 544748
+    },
+    {
+     "Price": 2.9118812,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 502415
+    },
+    {
+     "Price": 2.4707544,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 462007
+    },
+    {
+     "Price": 2.519106,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 498014
+    },
+    {
+     "Price": 2.8390064,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 464044
+    },
+    {
+     "Price": 2.9920058,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 488744
+    }
+   ],
+   "CurrentPrice": 2.7386708,
+   "CurrentQuantity": 22624
+  },
+  {
+   "CurrencyItemId": 267,
+   "ItemId": 4279,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-regal-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare2",
+   "Text": "Greater Regal Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8fb148e80/CurrencyUpgradeMagicToRare.png",
+   "ItemMetadata": {
+    "name": "Greater Regal Orb",
+    "base_type": "Greater Regal Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c27779a8b7/CurrencyUpgradeMagicToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added.",
+    "effect": [
+     "Upgrades a Magic item to a Rare item, adding 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 2.7910686,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 50358
+    },
+    {
+     "Price": 2.5350637,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 471609
+    },
+    {
+     "Price": 2.6365736,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 410594
+    },
+    {
+     "Price": 2.394373,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 424701
+    },
+    {
+     "Price": 2.4081182,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 413771
+    },
+    {
+     "Price": 2.6206324,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 390983
+    },
+    {
+     "Price": 2.9258797,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 373297
+    }
+   ],
+   "CurrentPrice": 2.6808226,
+   "CurrentQuantity": 17041
+  },
+  {
+   "CurrencyItemId": 19,
+   "ItemId": 296,
+   "CurrencyCategoryId": 21,
+   "ApiId": "scrap",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyArmourQuality",
+   "Text": "Armourer's Scrap",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBcm1vdXJRdWFsaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/d5868f596d/CurrencyArmourQuality.png",
+   "ItemMetadata": {
+    "name": "Armourer's Scrap",
+    "base_type": "Armourer's Scrap",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBcm1vdXJRdWFsaXR5IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/8518f80f8d/CurrencyArmourQuality.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click an armour to apply it.",
+    "effect": [
+     "Improves the quality of an armour"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 2.5605237,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 677027
+    },
+    {
+     "Price": 2.2731097,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 5955478
+    },
+    {
+     "Price": 2.3457594,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 5621340
+    },
+    {
+     "Price": 2.3176982,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 5458072
+    },
+    {
+     "Price": 2.361411,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 5654336
+    },
+    {
+     "Price": 2.4414387,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 5236900
+    },
+    {
+     "Price": 2.7220175,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 5467268
+    }
+   ],
+   "CurrentPrice": 2.4290168,
+   "CurrentQuantity": 215636
+  },
+  {
+   "CurrencyItemId": 21,
+   "ItemId": 298,
+   "CurrencyCategoryId": 21,
+   "ApiId": "etcher",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyMagicQuality",
+   "Text": "Arcanist's Etcher",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25NYWdpY1F1YWxpdHkiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/516e8f1131/CurrencyWeaponMagicQuality.png",
+   "ItemMetadata": {
+    "name": "Arcanist's Etcher",
+    "base_type": "Arcanist's Etcher",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25NYWdpY1F1YWxpdHkiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ef9f8f0aa2/CurrencyWeaponMagicQuality.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a wand, staff or sceptre to apply it.",
+    "effect": [
+     "Improves the quality of a wand, staff or sceptre"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.8201156,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 80990
+    },
+    {
+     "Price": 1.796584,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 672387
+    },
+    {
+     "Price": 1.6207908,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 588697
+    },
+    {
+     "Price": 1.7517414,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 553348
+    },
+    {
+     "Price": 1.6223942,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 565254
+    },
+    {
+     "Price": 1.5964806,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 533021
+    },
+    {
+     "Price": 1.657604,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 541638
+    }
+   ],
+   "CurrentPrice": 1.9796867,
+   "CurrentQuantity": 30965
+  },
+  {
+   "CurrencyItemId": 206,
+   "ItemId": 4013,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-jewellers-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddSkillGemSocket4",
+   "Text": "Greater Jeweller's Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/7dd6ee75be/CurrencyRerollSocketNumbers02.png",
+   "ItemMetadata": {
+    "name": "Greater Jeweller's Orb",
+    "base_type": "Greater Jeweller's Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c290c9d673/CurrencyRerollSocketNumbers02.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 4 Support Gem Sockets.",
+    "effect": [
+     "Sets a Skill Gem to have 4 Support Gem Sockets"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.9799426,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 37078
+    },
+    {
+     "Price": 1.8780568,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 331218
+    },
+    {
+     "Price": 1.9717097,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 340851
+    },
+    {
+     "Price": 2.01075,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 327285
+    },
+    {
+     "Price": 1.979609,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 361329
+    },
+    {
+     "Price": 2.4492283,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 373677
+    },
+    {
+     "Price": 3.815416,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 445662
+    }
+   ],
+   "CurrentPrice": 1.959875,
+   "CurrentQuantity": 11161
+  },
+  {
+   "CurrencyItemId": 20,
+   "ItemId": 297,
+   "CurrencyCategoryId": 21,
+   "ApiId": "whetstone",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyWeaponQuality",
+   "Text": "Blacksmith's Whetstone",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25RdWFsaXR5Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/18715ea7be/CurrencyWeaponQuality.png",
+   "ItemMetadata": {
+    "name": "Blacksmith's Whetstone",
+    "base_type": "Blacksmith's Whetstone",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lXZWFwb25RdWFsaXR5IiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ad76ec392e/CurrencyWeaponQuality.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a martial weapon to apply it.",
+    "effect": [
+     "Improves the quality of a martial weapon"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.9464301,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 304711
+    },
+    {
+     "Price": 1.9457159,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2661534
+    },
+    {
+     "Price": 2.0396655,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 2535047
+    },
+    {
+     "Price": 2.0992684,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 2274811
+    },
+    {
+     "Price": 1.9446069,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 2340792
+    },
+    {
+     "Price": 1.7982022,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 2280893
+    },
+    {
+     "Price": 1.9312853,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 2455566
+    }
+   ],
+   "CurrentPrice": 1.8016515,
+   "CurrentQuantity": 91802
+  },
+  {
+   "CurrencyItemId": 2,
+   "ItemId": 279,
+   "CurrencyCategoryId": 21,
+   "ApiId": "chance-shard",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeRandomlyShard",
+   "Text": "Chance Shard",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9VbmlxdWVTaGFyZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/9828a70270/CurrencyUpgradeToUniqueShard.png",
+   "ItemMetadata": {
+    "name": "Chance Shard",
+    "base_type": "Chance Shard",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9VbmlxdWVTaGFyZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f096031fb4/CurrencyUpgradeToUniqueShard.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "A stack of 10 shards becomes an Orb of Chance.",
+    "effect": []
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.9362285,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 1089
+    },
+    {
+     "Price": 1.5328304,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 8491
+    },
+    {
+     "Price": 1.5869248,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 9246
+    },
+    {
+     "Price": 1.8001808,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 8189
+    },
+    {
+     "Price": 1.7124839,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 8575
+    },
+    {
+     "Price": 1.6337942,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 9042
+    },
+    {
+     "Price": 1.3135276,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 7716
+    }
+   ],
+   "CurrentPrice": 1.611203,
+   "CurrentQuantity": 319
+  },
+  {
+   "CurrencyItemId": 16,
+   "ItemId": 293,
+   "CurrencyCategoryId": 21,
+   "ApiId": "artificers",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddEquipmentSocket",
+   "Text": "Artificer's Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRFcXVpcG1lbnRTb2NrZXQiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/5131fd4774/CurrencyAddEquipmentSocket.png",
+   "ItemMetadata": {
+    "name": "Artificer's Orb",
+    "base_type": "Artificer's Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRFcXVpcG1lbnRTb2NrZXQiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c6654e69aa/CurrencyAddEquipmentSocket.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a Martial Weapon, wand, staff or Armour to apply it.",
+    "effect": [
+     "Adds an Augment Socket to a Martial Weapon, wand, staff or Armour"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.3875262,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 78925
+    },
+    {
+     "Price": 1.2835901,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 642074
+    },
+    {
+     "Price": 1.2194602,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 604813
+    },
+    {
+     "Price": 1.271572,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 581144
+    },
+    {
+     "Price": 1.1241182,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 622199
+    },
+    {
+     "Price": 1.2415597,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 597647
+    },
+    {
+     "Price": 1.3939548,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 603983
+    }
+   ],
+   "CurrentPrice": 1.345045,
+   "CurrentQuantity": 25038
+  },
+  {
+   "CurrencyItemId": 9,
+   "ItemId": 286,
+   "CurrencyCategoryId": 21,
+   "ApiId": "alch",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "Text": "Orb of Alchemy",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9SYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/9b80b44821/CurrencyUpgradeToRare.png",
+   "ItemMetadata": {
+    "name": "Orb of Alchemy",
+    "base_type": "Orb of Alchemy",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9SYXJlIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/141f000e97/CurrencyUpgradeToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a normal or magic item to apply it. Current modifiers are not retained.",
+    "effect": [
+     "Upgrades a Normal or Magic item to a Rare item with 4 random modifiers"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.2588118,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 657647
+    },
+    {
+     "Price": 1.3061373,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 5880801
+    },
+    {
+     "Price": 1.2406598,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 5425798
+    },
+    {
+     "Price": 1.3558311,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 5093132
+    },
+    {
+     "Price": 1.3819262,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 5183099
+    },
+    {
+     "Price": 1.3084453,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 4894145
+    },
+    {
+     "Price": 1.5222093,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 4697428
+    }
+   ],
+   "CurrentPrice": 1.216052,
+   "CurrentQuantity": 222516
+  },
+  {
+   "CurrencyItemId": 12,
+   "ItemId": 289,
+   "CurrencyCategoryId": 21,
+   "ApiId": "regal",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "Text": "Regal Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/e8fb148e80/CurrencyUpgradeMagicToRare.png",
+   "ItemMetadata": {
+    "name": "Regal Orb",
+    "base_type": "Regal Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/c27779a8b7/CurrencyUpgradeMagicToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added.",
+    "effect": [
+     "Upgrades a Magic item to a Rare item, adding 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1.1291624,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 273110
+    },
+    {
+     "Price": 1.0589974,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2275868
+    },
+    {
+     "Price": 1.0350178,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 2174630
+    },
+    {
+     "Price": 0.99523,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1957522
+    },
+    {
+     "Price": 0.8781832,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 2035309
+    },
+    {
+     "Price": 0.96212095,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1956910
+    },
+    {
+     "Price": 1.1242948,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1973990
+    }
+   ],
+   "CurrentPrice": 1.1048741,
+   "CurrentQuantity": 85031
+  },
+  {
+   "CurrencyItemId": 4,
+   "ItemId": 281,
+   "CurrencyCategoryId": 21,
+   "ApiId": "artificers-shard",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddEquipmentSocketShard",
+   "Text": "Artificer's Shard",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRFcXVpcG1lbnRTb2NrZXRTaGFyZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/cdcdd8bf3f/CurrencyAddEquipmentSocketShard.png",
+   "ItemMetadata": {
+    "name": "Artificer's Shard",
+    "base_type": "Artificer's Shard",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRFcXVpcG1lbnRTb2NrZXRTaGFyZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/addca9d654/CurrencyAddEquipmentSocketShard.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "A stack of 10 shards becomes an Artificer's Orb.",
+    "effect": []
+   },
+   "PriceLogs": [
+    {
+     "Price": 5.7349963,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 216
+    },
+    {
+     "Price": 1.5176575,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2020
+    },
+    {
+     "Price": 1.1964866,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1864
+    },
+    {
+     "Price": 2.3970811,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1862
+    },
+    {
+     "Price": 1.7898841,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1791
+    },
+    {
+     "Price": 1.9124135,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1571
+    },
+    {
+     "Price": 1.4134449,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1755
+    }
+   ],
+   "CurrentPrice": 1.032143,
+   "CurrentQuantity": 60
+  },
+  {
+   "CurrencyItemId": 3,
+   "ItemId": 280,
+   "CurrencyCategoryId": 21,
+   "ApiId": "regal-shard",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard",
+   "Text": "Regal Shard",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmVTaGFyZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/e4128abe92/CurrencyUpgradeMagicToRareShard.png",
+   "ItemMetadata": {
+    "name": "Regal Shard",
+    "base_type": "Regal Shard",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlTWFnaWNUb1JhcmVTaGFyZCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/795e43e374/CurrencyUpgradeMagicToRareShard.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "A stack of 10 shards becomes a Regal Orb.",
+    "effect": []
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.6,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 28
+    },
+    {
+     "Price": 0.46666324,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 192
+    },
+    {
+     "Price": 0.4245631,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 256
+    },
+    {
+     "Price": 0.5559034,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 106
+    },
+    {
+     "Price": 0.45681673,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 342
+    },
+    {
+     "Price": 0.3653211,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 133
+    },
+    {
+     "Price": 0.23585859,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 115
+    }
+   ],
+   "CurrentPrice": 1,
+   "CurrentQuantity": 8
+  },
+  {
+   "CurrencyItemId": 13,
+   "ItemId": 290,
+   "CurrencyCategoryId": 21,
+   "ApiId": "exalted",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "Text": "Exalted Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ad7c366789/CurrencyAddModToRare.png",
+   "ItemMetadata": {
+    "name": "Exalted Orb",
+    "base_type": "Exalted Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4ef5836606/CurrencyAddModToRare.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers.",
+    "effect": [
+     "Augments a Rare item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 1,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 35773784
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 306575077
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 295828488
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 284310704
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 305645224
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 301337219
+    },
+    {
+     "Price": 1,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 325431429
+    }
+   ],
+   "CurrentPrice": 1,
+   "CurrentQuantity": 11637951
+  },
+  {
+   "CurrencyItemId": 1,
+   "ItemId": 278,
+   "CurrencyCategoryId": 21,
+   "ApiId": "transmutation-shard",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeToMagicShard",
+   "Text": "Transmutation Shard",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpY1NoYXJkIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/e67bca229b/CurrencyUpgradeToMagicShard.png",
+   "ItemMetadata": {
+    "name": "Transmutation Shard",
+    "base_type": "Transmutation Shard",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpY1NoYXJkIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/ba4cb5a0fa/CurrencyUpgradeToMagicShard.png",
+    "stack_size": 1,
+    "max_stack_size": 10,
+    "description": "A stack of 10 shards becomes an Orb of Transmutation",
+    "effect": []
+   },
+   "PriceLogs": [
+    {
+     "Price": 10.046818,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 44
+    },
+    {
+     "Price": 1.302321,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 93
+    },
+    {
+     "Price": 1.7933921,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 205
+    },
+    {
+     "Price": 7.472254,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 96
+    },
+    {
+     "Price": 3.159518,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 69
+    },
+    {
+     "Price": 1.339235,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 71
+    },
+    {
+     "Price": 1.1230159,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 62
+    }
+   ],
+   "CurrentPrice": 0.6666667,
+   "CurrentQuantity": 5
+  },
+  {
+   "CurrencyItemId": 263,
+   "ItemId": 4271,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-orb-of-augmentation",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToMagic2",
+   "Text": "Greater Orb of Augmentation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c8ad0ddc84/CurrencyAddModToMagic.png",
+   "ItemMetadata": {
+    "name": "Greater Orb of Augmentation",
+    "base_type": "Greater Orb of Augmentation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6f089a6497/CurrencyAddModToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 30,
+    "description": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers.",
+    "effect": [
+     "Augments a Magic item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.49133942,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 194700
+    },
+    {
+     "Price": 0.45326036,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 1759847
+    },
+    {
+     "Price": 0.4836687,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1585418
+    },
+    {
+     "Price": 0.48475793,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1523344
+    },
+    {
+     "Price": 0.53884155,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1539072
+    },
+    {
+     "Price": 0.5979868,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1515568
+    },
+    {
+     "Price": 0.6632357,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1450383
+    }
+   ],
+   "CurrentPrice": 0.47846377,
+   "CurrentQuantity": 65467
+  },
+  {
+   "CurrencyItemId": 261,
+   "ItemId": 4267,
+   "CurrencyCategoryId": 21,
+   "ApiId": "greater-orb-of-transmutation",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeToMagic2",
+   "Text": "Greater Orb of Transmutation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2f8e1ff9f8/CurrencyUpgradeToMagic.png",
+   "ItemMetadata": {
+    "name": "Greater Orb of Transmutation",
+    "base_type": "Greater Orb of Transmutation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f6f8d6cedc/CurrencyUpgradeToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 40,
+    "description": "Right click this item then left click a normal item to apply it.",
+    "effect": [
+     "Upgrades a Normal item to a Magic item with 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.5249572,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 105304
+    },
+    {
+     "Price": 0.46892723,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 944919
+    },
+    {
+     "Price": 0.5278264,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 938774
+    },
+    {
+     "Price": 0.5610584,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 934780
+    },
+    {
+     "Price": 0.6097091,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1011206
+    },
+    {
+     "Price": 0.70536554,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 990030
+    },
+    {
+     "Price": 0.9052841,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 966667
+    }
+   ],
+   "CurrentPrice": 0.45271403,
+   "CurrentQuantity": 30272
+  },
+  {
+   "CurrencyItemId": 7,
+   "ItemId": 284,
+   "CurrencyCategoryId": 21,
+   "ApiId": "aug",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddModToMagic",
+   "Text": "Orb of Augmentation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c8ad0ddc84/CurrencyAddModToMagic.png",
+   "ItemMetadata": {
+    "name": "Orb of Augmentation",
+    "base_type": "Orb of Augmentation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb01hZ2ljIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/6f089a6497/CurrencyAddModToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 30,
+    "description": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers.",
+    "effect": [
+     "Augments a Magic item with a new random modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.2729455,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 426357
+    },
+    {
+     "Price": 0.26932544,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 3966069
+    },
+    {
+     "Price": 0.26024196,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 3551046
+    },
+    {
+     "Price": 0.24874216,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 3378258
+    },
+    {
+     "Price": 0.23580998,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 3463709
+    },
+    {
+     "Price": 0.25793806,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 3254446
+    },
+    {
+     "Price": 0.2806503,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 3298212
+    }
+   ],
+   "CurrentPrice": 0.2620051,
+   "CurrentQuantity": 139715
+  },
+  {
+   "CurrencyItemId": 6,
+   "ItemId": 283,
+   "CurrencyCategoryId": 21,
+   "ApiId": "transmute",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyUpgradeToMagic",
+   "Text": "Orb of Transmutation",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/2f8e1ff9f8/CurrencyUpgradeToMagic.png",
+   "ItemMetadata": {
+    "name": "Orb of Transmutation",
+    "base_type": "Orb of Transmutation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9NYWdpYyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/f6f8d6cedc/CurrencyUpgradeToMagic.png",
+    "stack_size": 1,
+    "max_stack_size": 40,
+    "description": "Right click this item then left click a normal item to apply it.",
+    "effect": [
+     "Upgrades a Normal item to a Magic item with 1 modifier"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.25782686,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 265592
+    },
+    {
+     "Price": 0.28126714,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 2191787
+    },
+    {
+     "Price": 0.25370052,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 1985707
+    },
+    {
+     "Price": 0.23804812,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 1859702
+    },
+    {
+     "Price": 0.24841961,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 1845532
+    },
+    {
+     "Price": 0.27439705,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 1829320
+    },
+    {
+     "Price": 0.2905137,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 1868463
+    }
+   ],
+   "CurrentPrice": 0.25173947,
+   "CurrentQuantity": 90989
+  },
+  {
+   "CurrencyItemId": 205,
+   "ItemId": 4011,
+   "CurrencyCategoryId": 21,
+   "ApiId": "lesser-jewellers-orb",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyAddSkillGemSocket3",
+   "Text": "Lesser Jeweller's Orb",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDEiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b0b9a43ed8/CurrencyRerollSocketNumbers01.png",
+   "ItemMetadata": {
+    "name": "Lesser Jeweller's Orb",
+    "base_type": "Lesser Jeweller's Orb",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDEiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/4cea3cd1b7/CurrencyRerollSocketNumbers01.png",
+    "stack_size": 1,
+    "max_stack_size": 20,
+    "description": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 3 Support Gem Sockets.",
+    "effect": [
+     "Sets a Skill Gem to have 3 Support Gem Sockets"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.14024046,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 16597
+    },
+    {
+     "Price": 0.18680555,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 119459
+    },
+    {
+     "Price": 0.15755323,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 116099
+    },
+    {
+     "Price": 0.1161871,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 105194
+    },
+    {
+     "Price": 0.0977967,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 143731
+    },
+    {
+     "Price": 0.22149561,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 138678
+    },
+    {
+     "Price": 0.19473505,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 179267
+    }
+   ],
+   "CurrentPrice": 0.16854572,
+   "CurrentQuantity": 4808
+  },
+  {
+   "CurrencyItemId": 5,
+   "ItemId": 282,
+   "CurrencyCategoryId": 21,
+   "ApiId": "wisdom",
+   "BaseItemTypeId": "Metadata/Items/Currency/CurrencyIdentification",
+   "Text": "Scroll of Wisdom",
+   "CategoryApiId": "currency",
+   "IconUrl": "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJZGVudGlmaWNhdGlvbiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/884f7bc58b/CurrencyIdentification.png",
+   "ItemMetadata": {
+    "name": "Scroll of Wisdom",
+    "base_type": "Scroll of Wisdom",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lJZGVudGlmaWNhdGlvbiIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/8a3bcb5e8a/CurrencyIdentification.png",
+    "stack_size": 1,
+    "max_stack_size": 40,
+    "description": "Right click this item then left click an unidentified item to apply it.",
+    "effect": [
+     "Identifies an item"
+    ]
+   },
+   "PriceLogs": [
+    {
+     "Price": 0.01719995,
+     "Time": "2026-12-26T00:00:00.0000000Z",
+     "Quantity": 691712
+    },
+    {
+     "Price": 0.015175272,
+     "Time": "2026-12-25T00:00:00.0000000Z",
+     "Quantity": 5324683
+    },
+    {
+     "Price": 0.012740015,
+     "Time": "2026-12-24T00:00:00.0000000Z",
+     "Quantity": 5438427
+    },
+    {
+     "Price": 0.012555185,
+     "Time": "2026-12-23T00:00:00.0000000Z",
+     "Quantity": 5076740
+    },
+    {
+     "Price": 0.012181366,
+     "Time": "2026-12-22T00:00:00.0000000Z",
+     "Quantity": 5357022
+    },
+    {
+     "Price": 0.013079035,
+     "Time": "2026-12-21T00:00:00.0000000Z",
+     "Quantity": 5038941
+    },
+    {
+     "Price": 0.016321667,
+     "Time": "2026-12-20T00:00:00.0000000Z",
+     "Quantity": 5697795
+    }
+   ],
+   "CurrentPrice": 0.014372595,
+   "CurrentQuantity": 261126
+  }
+ ]
+}

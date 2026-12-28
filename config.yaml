@@ -1,0 +1,97 @@
+# ScorpioN Price Filter Loot — configuração principal (PoE 2)
+# Cópia versionada e sem segredos. Sobrescreva chaves em config.local.yaml se precisar.
+
+app:
+  language: en                # idioma do cliente do jogo (o parser lê o clipboard em inglês)
+  timezone: America/Sao_Paulo
+
+league: "Conquerors of Wraeclast"   # liga padrão; pode ser trocada no painel (Configurações)
+
+game:
+  process_name: PathOfExileSteam.exe
+  window_title: "Path of Exile 2"
+  client_width: 2560          # referência (grade 12x12 medida em 2560x1440; outras 16:9 usam escala proporcional)
+  client_height: 1440
+
+# A stash padrão do jogo tem grade 12x12; o app cria Stash 1, 2... automaticamente por sessão.
+stashes:
+  - { name: "1", tab_type: normal, columns: 12, rows: 12 }
+
+ingest:
+  strategy: manual_clipboard   # passivo: o usuário aperta Ctrl+Alt+C e o app lê o clipboard uma vez
+  hotkey: ctrl+alt+c
+  clipboard_timeout_ms: 1500
+  vision:                      # calibrado na captura real (2560x1440)
+    std_gray: 4.2              # vazias: std = 2,7 | ocupadas: std = 5,8
+    mean_saturation: 255.0     # desligado: fundo vazio alterna azul/vermelho escuro (saturação alta)
+    bright_fraction: 0.10
+    bright_value: 110
+    inner_margin_pct: 0.15
+    highlight_green_dominance: 6.0   # destaque verde da pegada ao pairar: gdom = +13 (real) vs = -5 (fora)
+    highlight_green_fraction: 0.30   # fração de pixels verdes na célula destacada = 0,44 (real)
+    highlight_margin: 15
+
+market:
+  trade2_base_url: "https://www.pathofexile.com/api/trade2"
+  scout_base_url: "https://api.poe2scout.com"
+  # Identifique o app/contato ao publicar (ex.: URL do repositório) - política de User-Agent da GGG.
+  user_agent: "PoE2-Scorpion-PriceFilterLoot/0.6 (local; passive price checker)"
+  cache_ttl:
+    static_data_hours: 4
+    search_minutes: 60
+    listing_fetch_minutes: 30
+    scout_minutes: 20
+  budget:
+    search_per_session: 500
+    fetch_batches_per_item: 2       # 2 x 10 anúncios
+    max_relaxations_per_item: 3
+    safety_margin_pct: 80
+  query:
+    status: online                  # online | any
+    collapse_by_account: true
+    sort: price_asc
+
+pricing:
+  base_currency: exalted
+  display_currencies: [exalted, chaos, divine]   # as três moedas de referência do mercado
+  strategy: balanced                # balanced (mediana) | quick_sale (p25) | patient (p75)
+  similarity_ratio: 0.80
+  top_k_mods: 4
+  min_samples: 5
+  max_listing_age_days: 7
+  price_fixer_floor_ratio: 0.25
+  outlier_iqr_factor: 1.5
+  junk_below_exalted: 10            # Lixo: < 10 Ex
+  high_from_divine: 1.0             # Alto valor/Jackpot: >= 1 Div
+  divine_display_threshold: 1.0
+  weights: {}                       # sobrescreve pesos por slot definidos em pricing/scoring.py
+
+report:
+  output_dir: reports
+  top_n: 10
+
+web:
+  host: 127.0.0.1
+  port: 8765
+
+logging:
+  level: INFO
+  dir: logs
+
+database:
+  path: data/poe2loot.db
+
+# Apoio ao projeto (opcional): links/chaves exibidos no botão "☕ Apoie" do painel.
+# Deixe vazio para esconder cada opção; qualquer opção preenchida já mostra o botão.
+support:
+  # Buy Me a Coffee removido (exigia telefone público no cadastro); campo mantido apenas por compatibilidade.
+  buy_me_a_coffee: ""
+  patreon: ""           # opcional (nao usado atualmente)
+  # PayPal (para quem e de fora / prefere cartao ou saldo PayPal):
+  paypal: "https://www.paypal.com/donate/?hosted_button_id=N4QCXY2HMHM64"
+  # Lightning (off-chain, taxas baixas): Lightning address da carteira Wallet of Satoshi
+  # (o app tambem aceita endereco BTC on-chain e LNURL lnurl1...)
+  bitcoin: "centralsense19@walletofsatoshi.com"
+  # Pix (Brasil): chave aleatoria (EVP) - nao expoe CPF/telefone/email.
+  # (o app tambem aceita e-mail, CPF/CNPJ ou telefone como chave Pix)
+  pix_key: "434d8a88-9bf0-4222-8ccd-a48f7c627d3d"
