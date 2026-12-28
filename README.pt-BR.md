@@ -1,7 +1,18 @@
-# ScorpioN Price Filter Loot — PoE 2
+<p align="center">
+  <img src="docs/images/readme-hero.png" alt="ScorpioN Price Filter Loot — precificador de loot 100% manual para Path of Exile 2" width="100%">
+</p>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.1-blue)
-![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
+<p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.1-blue" alt="Versão 0.8.1">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="Licença MIT">
+  <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passivo-9146ff" alt="100% manual e passivo">
+  <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6" alt="Windows 10/11">
+  <img src="https://img.shields.io/badge/interface-PT%20%7C%20EN%20%7C%20ES-00a6d6" alt="Interface PT EN ES">
+</p>
+
+<p align="center">
+  <a href="../../releases"><b>Download</b></a> · <a href="docs/GUIA_DO_USUARIO.md"><b>Guia do usuário</b></a> · <a href="docs/USER_GUIDE.md"><b>User guide (EN)</b></a> · <a href="CHANGELOG.md"><b>Changelog</b></a> · <a href="CONTRIBUTING.md"><b>Contribuindo</b></a>
+</p>
 
 > **100% manual e conduzido por você — nada é automatizado.** Você organiza a stash, passa o mouse e aperta `Ctrl+Alt+C` você mesmo, lê os modificadores/filtros do item e o preço sugerido no app, decide o que vender, anuncia manualmente no site oficial do Trade e vende por gold o que considerar **Junk** — tudo à mão no jogo. O app nunca joga por você.
 
@@ -192,6 +203,7 @@ src/poe2loot/
   item_catalog.py                # catálogo local de arte/tamanho (ExileData)
   item_sizes.py                  # prior de tamanho (catálogo exato + fallback por classe/base)
   sounds.py                      # alertas sonoros sintetizados (12 sons)
+  updater.py                     # atualizacao automatica via GitHub Releases + loader do What's new
   i18n.py                        # textos de bandeja/relatório (PT/EN/ES)
   parser/ market/ pricing/       # parser EN, clientes Trade2/PoE2Scout, motor de preço
   ingest/                        # leitura de clipboard, sonda de janela, visão (tudo passivo)

@@ -1,7 +1,18 @@
-# ScorpioN Price Filter Loot — PoE 2
+<p align="center">
+  <img src="docs/images/readme-hero.png" alt="ScorpioN Price Filter Loot — 100% manual Path of Exile 2 stash loot pricer" width="100%">
+</p>
 
-![Version](https://img.shields.io/badge/version-0.8.1-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.8.1-blue" alt="Version 0.8.1">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passive-9146ff" alt="100% manual and passive">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6" alt="Windows 10/11">
+  <img src="https://img.shields.io/badge/UI-PT%20%7C%20EN%20%7C%20ES-00a6d6" alt="UI languages PT EN ES">
+</p>
+
+<p align="center">
+  <a href="../../releases"><b>Download</b></a> · <a href="docs/USER_GUIDE.md"><b>User guide</b></a> · <a href="docs/GUIA_DO_USUARIO.md"><b>Portuguese guide (PT-BR)</b></a> · <a href="CHANGELOG.md"><b>Changelog</b></a> · <a href="CONTRIBUTING.md"><b>Contributing</b></a>
+</p>
 
 > **100% manual and player-driven — nothing is automated.** You organize your stash, hover the item and press `Ctrl+Alt+C` yourself, read the item's mods/filters and suggested price in the app, decide what to sell, list it manually on the official Trade site and vendor for gold whatever you classify as **Junk** — all by hand in game. The app never plays the game for you.
 
@@ -192,12 +203,14 @@ src/poe2loot/
   item_catalog.py                # local art/size catalog lookup (ExileData)
   item_sizes.py                  # size prior (exact catalog size + class/base fallback)
   sounds.py                      # synthesized WAV alerts (12 sounds)
+  updater.py                     # GitHub Releases auto-updater + What's new loader
   i18n.py                        # tray/report strings (PT/EN/ES)
   parser/ market/ pricing/       # EN parser, Trade2/PoE2Scout clients, pricing engine
   ingest/                        # clipboard reader, window probe, vision helpers (all passive)
   storage/                       # SQLite schema + repositories
   web/static/                    # panel (index.html, app.js, i18n.js, styles.css, assets)
   data/item_catalog.json.gz      # bundled catalog
+  data/whats_new.json            # localized What's new highlights (pt-BR/en/es)
 scripts/build_item_catalog.py    # regenerate the catalog from ExileData
 scripts/build_exe.py             # PyInstaller build with version metadata
 tests/                           # pytest suite
