@@ -188,6 +188,7 @@ Não há instalador: o app é **portátil**.
 
 - O app cria o **ícone na bandeja do Windows** (perto do relógio) e abre a **janela nativa** com o painel.
 - Na primeira vez aparece o popup **Bem-vindo / Como usar** com os 5 passos; marque “Não mostrar novamente” se quiser.
+- Na **primeira abertura de cada nova versão** aparece antes um popup **Novidades (What's new)** com o resumo da versão; ele só é exibido uma vez por versão (veja a seção 10.1).
 - O status no topo deve mostrar **“Ouvindo o clipboard”**.
 - O câmbio é buscado no PoE2Scout **na abertura** e atualizado automaticamente a cada 15 minutos.
 - Para reabrir o painel depois de minimizar: clique no ícone da bandeja (ou dê dois cliques). O menu da bandeja tem **Abrir painel**, **Nova sessão** e **Sair**.
@@ -259,6 +260,7 @@ Ordem da página: **Cabeçalho → Câmbio → Stashes da sessão → Mapa 12×1
 - **Status pill** (canto superior esquerdo): “Ouvindo o clipboard” quando o app está conectado; muda para “Reconectando…” se o servidor local não responder.
 - **Logo e título:** **Price Filter Loot** (by ScorpioN · 100% manual) + botões **☕ Apoie**, **Como usar** e **⚙ Configurações**.
 - **Botões:** **Como usar** (reabre o popup de boas-vindas) e **⚙ Configurações** (abre o modal de configurações).
+- **Buscar atualização:** botão **⬆ Buscar atualização** no cabeçalho; verifica o GitHub, mostra o modal de atualizações e, quando há versão nova, exibe um banner com **Atualizar agora** e uma bolinha de destaque no botão (seção 10.1).
 
 ### 8.2 Barra de câmbio
 
@@ -325,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.7.1` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.0` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -369,6 +371,18 @@ Clique em **⚙ Configurações** no canto superior direito. As alterações sã
 - O clique/som que você ouve no instante do `Ctrl+Alt+C` é do **próprio jogo**; o app só toca os sons configurados depois de precificar/ranking.
 - A liga padrão vem do `config.yaml` (`Conquerors of Wraeclast` na versão atual); se o jogo receber uma liga nova, atualize a liga no painel.
 - **Ajustes avançados (`config.yaml`):** limiares de classificação (`pricing.junk_below_exalted`, `pricing.high_from_divine`), estratégia (`balanced`/`quick_sale`/`patient`), similaridade e top_k de mods, amostras mínimas, idade máxima de anúncio, orçamento de buscas, timezone e `user_agent` das APIs. Coloque um `config.yaml` ao lado do `.exe` para sobrescrever o embutido; use `config.local.yaml` na pasta do projeto em desenvolvimento para segredos/overrides locais (não versionar).
+
+### 10.1 Atualizações automáticas e "What's new"
+
+O app pode se atualizar sozinho usando apenas as **releases públicas do GitHub** (`thiagohille/poe2-scorpion-price-filter-loot`):
+
+- **Verificação automática:** ao abrir (em background, alguns segundos depois) e a cada 6 horas o app consulta a última release; o resultado fica em cache por 6 horas. Se houver versão nova, aparece um **banner no topo** ("Nova versão vX disponível") com **Atualizar agora**, **Detalhes** e um botão para dispensar o aviso (o botão do topo ganha um destaque), além de uma notificação na bandeja do Windows.
+- **Buscar atualização manual:** clique em **⬆ Buscar atualização** no cabeçalho (ou abra o modal de atualizações). Ele mostra a versão atual, a última versão e a data da última verificação. Também é possível reconsultar pelo botão **Buscar atualização** dentro do modal.
+- **Baixar e instalar:** ao clicar em **Atualizar agora**, o app baixa o asset `ScorpioNPriceFilterLoot.exe` da release, confere o **SHA-256** contra o arquivo `.sha256` publicado junto, mostra o progresso, gera um script auxiliar do PowerShell, fecha o app, substitui o `.exe` (com backup `.old` para rollback), inicia a nova versão e apaga o backup.
+- **Segurança:** só aceita URLs `https://github.com/<repo>/releases/download/...`; aborta se o SHA-256 não conferir, se o arquivo não começar com `MZ` (executável Windows) ou se exceder o limite de tamanho. Seus dados em `data\poe2loot.db`, `config.yaml` externo e ícones/sons não são afetados.
+- **Modo desenvolvimento / falhas:** a instalação automática só funciona no executável (`.exe`); no modo Python/browser o modal informa e oferece o link para baixar no GitHub. Sem internet, rate limit do GitHub ou erro de rede, o modal mostra a mensagem e permite tentar de novo.
+- **What's new:** na **primeira abertura de cada versão** (controle em `app_state.last_seen_version`), aparece o modal **Novidades** com os destaques daquela versão no idioma da interface (dados em `data/whats_new.json`, embutido no `.exe`), com link para a release e botão **Entendi**. Se o popup **Como usar** também estiver pendente, o **Novidades** aparece primeiro; ao fechar, o **Como usar** abre em seguida.
+- **Configuração (`config.yaml` -> `update:`):** `enabled` (liga/desliga), `auto_check` (verificação automática), `repo` (dono/repositório GitHub), `check_interval_hours` (padrão 6), `timeout_seconds` (padrão 15). Desligar `auto_check` mantém o botão manual.
 
 ---
 
@@ -493,7 +507,7 @@ O app sintetiza 12 sons em WAV (sem baixar assets) com síntese moderna (FM/adit
   - `api.poe2scout.com` (câmbio);
   - `data.exiledata.dev` (usado pelo script de catálogo, não pelo app em execução);
   - CDNs de arte (`art.pobredux.com`, `cdn.poe2db.tw`).
-- **Sem telemetria, sem login, sem envio de dados pessoais.** O `User-Agent` enviado é genérico (`PoE2-Scorpion-PriceFilterLoot/0.7 ...`), conforme boas práticas de identificação das APIs.
+- **Sem telemetria, sem login, sem envio de dados pessoais.** O `User-Agent` enviado é genérico (`PoE2-Scorpion-PriceFilterLoot/0.8 ...`), conforme boas práticas de identificação das APIs.
 - **Backup:** copie `data\poe2loot.db` com o app fechado.
 - **Resetar dados:** feche o app e apague/mova o arquivo `data\poe2loot.db` (perde sessões, rankings e configurações). Para começar só uma nova leva, use **Nova sessão** no painel.
 
@@ -626,7 +640,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.7.1 (beta público).
+- **Versão deste guia:** v0.8.0 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

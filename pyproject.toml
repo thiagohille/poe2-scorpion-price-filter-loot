@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "poe2-scorpion-price-filter-loot"
-version = "0.7.1"
+version = "0.8.0"
 description = "ScorpioN Price Filter Loot - 100% manual, passive Path of Exile 2 stash price checker (Ctrl+Alt+C clipboard read, 12x12 map, Exalted/Chaos/Divine)"
 readme = "README.md"
 requires-python = ">=3.13"

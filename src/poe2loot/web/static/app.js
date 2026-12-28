@@ -9,6 +9,9 @@ let appliedLang = "";
 let appliedTheme = "";
 let leagueOptionsSig = "";
 let welcomeInit = false;
+let whatsNewInit = false;
+let updateActionError = "";
+let lastUpdateStatus = "";
 let tabsSig = "";
 let mapTipId = null;
 let mapTipX = 0;
@@ -88,6 +91,164 @@ function renderFooter() {
   if (!el) return;
   const version = (state && state.version) ? String(state.version) : "";
   el.textContent = t("footerText", { version: version || "-" });
+}
+
+function formatUpdateChecked(iso) {
+  if (!iso) return t("updateCheckedNever");
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const locale = LANG === "en" ? "en-US" : LANG === "es" ? "es-ES" : "pt-BR";
+  return d.toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function renderUpdate() {
+  const u = (state && state.update) || {};
+  const status = u.status || "idle";
+  if (status !== lastUpdateStatus) {
+    lastUpdateStatus = status;
+    if (["checking", "downloading", "verifying", "installing", "available", "up_to_date"].includes(status)) updateActionError = "";
+  }
+  const busy = ["checking", "downloading", "verifying", "installing"].includes(status);
+  const available = !!u.available;
+  const current = String(u.current || state.version || "?");
+  const latest = u.latest ? String(u.latest) : "";
+  const btn = $("btnUpdate");
+  if (btn) btn.classList.toggle("has-update", available);
+  const banner = $("updateBanner");
+  if (banner) {
+    banner.hidden = !(available && !u.dismissed);
+    if (!banner.hidden) {
+      $("updateBannerText").textContent = t("updateBannerText", { version: latest || "?", current });
+      $("btnUpdateNow").disabled = busy || !u.install_supported;
+    }
+  }
+  if (!$("updateModal")) return;
+  $("updateCurrent").textContent = `v${current}`;
+  $("updateLatest").textContent = latest ? `v${latest}` : "—";
+  $("updateChecked").textContent = formatUpdateChecked(u.checked_at);
+  let statusText = "";
+  let statusErr = false;
+  if (updateActionError) { statusText = updateActionError; statusErr = true; }
+  else if (status === "checking") statusText = t("updateChecking");
+  else if (status === "downloading") statusText = t("updateDownloading", { pct: Math.round(Number(u.progress || 0)) });
+  else if (status === "verifying") statusText = t("updateVerifying");
+  else if (status === "installing") statusText = t("updateInstalling");
+  else if (status === "error") { statusText = t("updateError", { error: u.error || "?" }); statusErr = true; }
+  else if (available) statusText = t("updateAvailable", { version: latest, current });
+  else if (status === "up_to_date") statusText = t("updateUpToDate", { version: current });
+  else statusText = t("updateStatusIdle");
+  const st = $("updateStatus");
+  st.textContent = statusText;
+  st.className = "update-status" + (statusErr ? " err" : "");
+  const progWrap = $("updateProgressWrap");
+  const showProgress = !updateActionError && ["downloading", "verifying", "installing"].includes(status);
+  progWrap.hidden = !showProgress;
+  if (showProgress) {
+    const pct = status === "downloading" ? Math.max(0, Math.min(100, Number(u.progress || 0))) : 100;
+    $("updateProgressBar").style.width = `${pct}%`;
+  }
+  const note = $("updateNote");
+  if (available && u.install_supported) note.textContent = t("updateAutoNote");
+  else if (available && !u.install_supported) note.textContent = t("updateInstallUnsupported");
+  else note.textContent = "";
+  const link = $("linkUpdateRelease");
+  const repo = u.repo || "thiagohille/poe2-scorpion-price-filter-loot";
+  link.href = u.url || `https://github.com/${repo}/releases`;
+  link.hidden = false;
+  const check = $("btnUpdateCheck");
+  check.disabled = busy;
+  check.textContent = t("updateCheckBtn");
+  const install = $("btnUpdateInstall");
+  install.hidden = !(available && u.install_supported);
+  install.disabled = busy;
+  install.textContent = t("updateInstallBtn");
+}
+
+async function checkForUpdate() {
+  updateActionError = "";
+  openModal("updateModal");
+  renderUpdate();
+  try {
+    const r = await fetch("/api/update/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await r.json();
+    if (!r.ok) {
+      updateActionError = t("updateError", { error: data.error || `HTTP ${r.status}` });
+      try { const s = await fetch("/api/state", { cache: "no-store" }); state = await s.json(); } catch (e) { /* ignora */ }
+    } else {
+      state = data;
+    }
+    render();
+  } catch (e) {
+    updateActionError = t("updateError", { error: String((e && e.message) || e) });
+    renderUpdate();
+  }
+}
+
+async function installUpdate() {
+  if (!state || !state.update) return;
+  openModal("updateModal");
+  updateActionError = "";
+  if (!state.update.available || !state.update.install_supported) { renderUpdate(); return; }
+  renderUpdate();
+  try {
+    const r = await fetch("/api/update/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await r.json();
+    if (!r.ok) {
+      updateActionError = t("updateError", { error: data.error || `HTTP ${r.status}` });
+      try { const s = await fetch("/api/state", { cache: "no-store" }); state = await s.json(); } catch (e) { /* ignora */ }
+    } else {
+      state = data;
+    }
+    render();
+  } catch (e) {
+    updateActionError = t("updateError", { error: String((e && e.message) || e) });
+    renderUpdate();
+  }
+}
+
+async function dismissUpdate() {
+  try {
+    const r = await fetch("/api/update/dismiss", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    state = await r.json();
+    render();
+  } catch (e) { /* silencioso */ }
+}
+
+function maybeShowWelcome() {
+  if (!state || welcomeInit) return;
+  if (!$("whatsNewModal").hidden) return;
+  welcomeInit = true;
+  const hidden = !!(state.settings && state.settings.welcome_hidden);
+  $("welcomeDontShow").checked = hidden;
+  if (!hidden) $("welcomeModal").hidden = false;
+}
+
+function renderWhatsNew() {
+  if (!state || whatsNewInit) return;
+  const wn = state.whats_new;
+  if (wn && Array.isArray(wn.highlights) && wn.highlights.length) {
+    whatsNewInit = true;
+    $("whatsNewTitle").textContent = t("whatsNewTitle", { version: wn.version || state.version || "" });
+    $("whatsNewIntro").textContent = t("whatsNewIntro");
+    $("whatsNewList").innerHTML = wn.highlights.map((item) => `<li>${esc(item)}</li>`).join("");
+    const link = $("whatsNewLink");
+    if (wn.url) { link.href = wn.url; link.hidden = false; } else { link.hidden = true; }
+    $("btnWhatsNewOk").textContent = t("whatsNewOk");
+    $("whatsNewModal").hidden = false;
+    return;
+  }
+  whatsNewInit = true;
+  maybeShowWelcome();
+}
+
+async function closeWhatsNewAndAck() {
+  closeModal("whatsNewModal");
+  try {
+    const r = await fetch("/api/whats-new/ack", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    state = await r.json();
+    render();
+  } catch (e) { /* silencioso */ }
+  maybeShowWelcome();
 }
 
 function renderCards() {
@@ -384,11 +545,6 @@ function renderSettingsMeta() {
     $("setSoundAlertKind").value = SOUND_KINDS.includes(s.sound_alert_kind) ? s.sound_alert_kind : "alert";
     $("volLabel").textContent = `${Math.round((s.sound_volume ?? 0.8) * 100)}%`;
   }
-  if (!welcomeInit) {
-    welcomeInit = true;
-    $("welcomeDontShow").checked = !!s.welcome_hidden;
-    if (!s.welcome_hidden) $("welcomeModal").hidden = false;
-  }
 }
 
 function renderCalibration() {
@@ -477,7 +633,7 @@ function render() {
     updateStatusPill();
   }
   if (!settingsDirty) applyTheme(state.settings && state.settings.theme);
-  renderTabs(); renderCards(); renderMap(); renderPodium(); renderHistoryPodium(); renderItems(); renderSettingsMeta(); renderCalibration(); renderNotice(); renderSupport(); fitMap();
+  renderTabs(); renderCards(); renderMap(); renderPodium(); renderHistoryPodium(); renderItems(); renderSettingsMeta(); renderCalibration(); renderNotice(); renderSupport(); renderUpdate(); renderWhatsNew(); fitMap();
 }
 
 function fitMap() {
@@ -609,6 +765,20 @@ $("btnHelp").addEventListener("click", openWelcome);
 $("btnHelpFromSettings").addEventListener("click", openWelcome);
 $("btnCloseWelcome").addEventListener("click", closeWelcomeAndSave);
 $("btnWelcomeStart").addEventListener("click", closeWelcomeAndSave);
+$("btnUpdate").addEventListener("click", () => {
+  openModal("updateModal");
+  const st = state && state.update && state.update.status;
+  if (["checking", "downloading", "verifying", "installing"].includes(st)) { renderUpdate(); return; }
+  checkForUpdate();
+});
+$("btnUpdateCheck").addEventListener("click", () => checkForUpdate());
+$("btnUpdateInstall").addEventListener("click", () => installUpdate());
+$("btnUpdateNow").addEventListener("click", () => installUpdate());
+$("btnUpdateDetails").addEventListener("click", () => { openModal("updateModal"); renderUpdate(); });
+$("btnUpdateDismiss").addEventListener("click", () => dismissUpdate());
+$("btnCloseUpdate").addEventListener("click", () => closeModal("updateModal"));
+$("btnCloseWhatsNew").addEventListener("click", () => closeWhatsNewAndAck());
+$("btnWhatsNewOk").addEventListener("click", () => closeWhatsNewAndAck());
 $("btnSupport").addEventListener("click", () => openModal("supportModal"));
 $("footerSupport").addEventListener("click", (e) => { e.preventDefault(); openModal("supportModal"); });
 $("btnCloseSupport").addEventListener("click", () => closeModal("supportModal"));
@@ -623,6 +793,8 @@ document.querySelectorAll(".modal-overlay").forEach((overlay) => {
     else if (overlay.id === "confirmModal") closeModal("confirmModal");
     else if (overlay.id === "clearModal") closeModal("clearModal");
     else if (overlay.id === "supportModal") closeModal("supportModal");
+    else if (overlay.id === "updateModal") closeModal("updateModal");
+    else if (overlay.id === "whatsNewModal") closeWhatsNewAndAck();
     else if (overlay.id === "noticeModal") return;
     else { settingsDirty = false; closeModal(overlay.id); renderSettingsMeta(); }
   });
@@ -633,6 +805,8 @@ document.addEventListener("keydown", (e) => {
   if (!$("supportModal").hidden) closeModal("supportModal");
   else if (!$("clearModal").hidden) closeModal("clearModal");
   else if (!$("confirmModal").hidden) closeModal("confirmModal");
+  else if (!$("updateModal").hidden) closeModal("updateModal");
+  else if (!$("whatsNewModal").hidden) closeWhatsNewAndAck();
   else if (!$("welcomeModal").hidden) closeWelcomeAndSave();
   else if (!$("settingsModal").hidden) { settingsDirty = false; closeModal("settingsModal"); renderSettingsMeta(); }
 });

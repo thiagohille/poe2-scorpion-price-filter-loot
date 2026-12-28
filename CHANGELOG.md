@@ -3,6 +3,23 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.0] - 2026-12-28 (public beta)
+
+### Automatic updater (GitHub Releases)
+- **Check for updates:** new **⬆ Buscar atualização / Check for updates** button in the header opens the updates modal and queries the latest public GitHub release (`/repos/thiagohille/poe2-scorpion-price-filter-loot/releases/latest`).
+- **Background auto-check:** runs a few seconds after startup and every 6 hours (result cached for 6 hours); when a newer version exists, a themed **update banner** appears with **Atualizar agora**, **Detalhes** and dismiss, the header button gets a highlight dot and a Windows tray notification is shown.
+- **One-click install:** downloads `ScorpioNPriceFilterLoot.exe` + `.sha256`, verifies **SHA-256**, validates HTTPS GitHub release URLs and the `MZ` executable header, shows progress, then a small PowerShell helper waits for the app to exit, swaps the executable (with `.old` backup for rollback), restarts the new version and cleans up. Data/config/sounds are preserved.
+- **Safe fallback:** automatic install is only available in the `.exe` build; dev/browser mode and network/GitHub errors show a clear message plus the release link. New config section `update:` (`enabled`, `auto_check`, `repo`, `check_interval_hours`, `timeout_seconds`).
+- **New API endpoints:** `POST /api/update/check`, `POST /api/update/install`, `POST /api/update/dismiss`, `POST /api/whats-new/ack`; `/api/state` exposes `update` and `whats_new`.
+
+### "What's new" on first launch of each version
+- New localized **What's new** modal (PT/EN/ES) built from bundled `src/poe2loot/data/whats_new.json`, shown once per version (`app_state.last_seen_version`). When the welcome **How to use** popup is also pending, **What's new** appears first and the welcome follows after closing it.
+- Includes release link on GitHub and **Entendi / Got it** button; bars/dots and progress theming follow the active theme.
+
+- 154 tests passing (new `tests/test_updater.py` covering release parsing, SHA-256 verification, script generation, state/caching, routes, UI wiring and What's new data).
+
+[0.8.0]: ../../releases/tag/v0.8.0
+
 ## [0.7.1] - 2026-12-28 (public beta)
 
 - **Wider Settings modal:** `.settings-modal` now uses `min(800px, 96vw)` and the sound selector column has a fixed width, so labels/hints fit on one line and the selects and **Test** buttons are aligned across all sound rows.

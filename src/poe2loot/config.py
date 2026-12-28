@@ -113,7 +113,7 @@ class QuerySection(_Model):
 class MarketSection(_Model):
     trade2_base_url: str = "https://www.pathofexile.com/api/trade2"
     scout_base_url: str = "https://api.poe2scout.com"
-    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.7 (local; passive price checker)"
+    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.8 (local; passive price checker)"
     cache_ttl: CacheTtlSection = Field(default_factory=CacheTtlSection)
     budget: BudgetSection = Field(default_factory=BudgetSection)
     query: QuerySection = Field(default_factory=QuerySection)
@@ -133,6 +133,16 @@ class PricingSection(_Model):
     high_from_divine: float = Field(default=1.0, gt=0)
     divine_display_threshold: float = Field(default=1.0, gt=0)
     weights: dict[str, dict[str, float]] = Field(default_factory=dict)
+
+
+class UpdateSection(_Model):
+    """Atualização automática via GitHub Releases (apenas releases públicas)."""
+
+    enabled: bool = True
+    repo: str = "thiagohille/poe2-scorpion-price-filter-loot"
+    auto_check: bool = True
+    check_interval_hours: float = Field(default=6.0, gt=0, le=168)
+    timeout_seconds: float = Field(default=15.0, gt=0, le=60)
 
 
 class ReportSection(_Model):
@@ -175,6 +185,7 @@ class AppConfig(_Model):
     ingest: IngestSection = Field(default_factory=IngestSection)
     market: MarketSection = Field(default_factory=MarketSection)
     pricing: PricingSection = Field(default_factory=PricingSection)
+    update: UpdateSection = Field(default_factory=UpdateSection)
     report: ReportSection = Field(default_factory=ReportSection)
     web: WebSection = Field(default_factory=WebSection)
     logging: LoggingSection = Field(default_factory=LoggingSection)

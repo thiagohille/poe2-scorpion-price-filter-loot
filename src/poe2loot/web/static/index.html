@@ -29,10 +29,21 @@
         <div class="hero-actions">
           <button id="btnSupport" class="btn ghost small support-btn" type="button" data-i18n="supportButton" hidden>☕ Apoie</button>
           <button id="btnHelp" class="btn ghost small" type="button" data-i18n="helpButton">Como usar</button>
+          <button id="btnUpdate" class="btn ghost small update-btn" type="button" data-i18n="updateButton" data-i18n-title="updateButtonTitle" title="Verificar e instalar atualizações">⬆ Buscar atualização</button>
           <button id="btnSettings" class="btn small" type="button" data-i18n="settingsButton">⚙ Configurações</button>
         </div>
       </div>
     </header>
+
+    <section class="update-banner" id="updateBanner" hidden>
+      <span class="update-banner-ico" aria-hidden="true">⬆</span>
+      <span class="update-banner-text" id="updateBannerText"></span>
+      <div class="update-banner-actions">
+        <button id="btnUpdateNow" class="btn small" type="button" data-i18n="updateInstallBtn">Atualizar agora</button>
+        <button id="btnUpdateDetails" class="btn ghost small" type="button" data-i18n="updateDetails">Detalhes</button>
+        <button id="btnUpdateDismiss" class="btn ghost small update-dismiss" type="button" data-i18n-title="updateDismissTitle" title="Dispensar aviso" aria-label="Dispensar aviso">✕</button>
+      </div>
+    </section>
 
     <section class="panel rates-panel">
       <div class="rates-row">
@@ -314,6 +325,45 @@
       <p class="welcome-intro confirm-text" id="noticeText"></p>
       <div class="confirm-actions">
         <button class="btn" id="btnNoticeOk" type="button" data-i18n="noticeOk">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Atualizações -->
+  <div class="modal-overlay" id="updateModal" hidden>
+    <div class="modal update-modal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+      <div class="modal-head">
+        <div class="panel-title" id="updateModalTitle" data-i18n="updateTitle">Atualizações</div>
+        <button class="modal-close" id="btnCloseUpdate" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div class="update-box">
+        <div class="update-line"><span data-i18n="updateCurrentLabel">Versão atual</span><b id="updateCurrent">-</b></div>
+        <div class="update-line"><span data-i18n="updateLatestLabel">Última versão</span><b id="updateLatest">-</b></div>
+        <div class="update-line"><span data-i18n="updateCheckedLabel">Última verificação</span><span id="updateChecked">-</span></div>
+      </div>
+      <p class="update-status" id="updateStatus"></p>
+      <div class="update-progress" id="updateProgressWrap" hidden><div id="updateProgressBar"></div></div>
+      <p class="update-note" id="updateNote"></p>
+      <div class="update-actions">
+        <a id="linkUpdateRelease" class="footer-support-link update-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="updateOpenRelease">Abrir release no GitHub</a>
+        <button id="btnUpdateCheck" class="btn ghost small" type="button" data-i18n="updateCheckBtn">Buscar atualização</button>
+        <button id="btnUpdateInstall" class="btn small" type="button" data-i18n="updateInstallBtn" hidden>Atualizar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal "What's new" (primeira abertura de cada versão) -->
+  <div class="modal-overlay" id="whatsNewModal" hidden>
+    <div class="modal whats-new-modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+      <div class="modal-head">
+        <div class="panel-title" id="whatsNewTitle"></div>
+        <button class="modal-close" id="btnCloseWhatsNew" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <p class="welcome-intro" id="whatsNewIntro"></p>
+      <ul class="whats-new-list" id="whatsNewList"></ul>
+      <div class="welcome-footer whats-new-footer">
+        <a id="whatsNewLink" class="footer-support-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="whatsNewGitHub">Ver release no GitHub</a>
+        <button class="btn" id="btnWhatsNewOk" type="button" data-i18n="whatsNewOk">Entendi, vamos jogar!</button>
       </div>
     </div>
   </div>

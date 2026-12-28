@@ -29,6 +29,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from poe2loot import __version__
+from poe2loot import updater as updater_mod
 from poe2loot.config import AppConfig, load_config
 from poe2loot.i18n import normalize_language, ui_text
 from poe2loot.ingest.window import Win32WindowProbe
@@ -311,6 +312,11 @@ class AppState:
         self._webview_window: Any = None
         self._tray_rebuild: Any = None
         self._settings: dict[str, Any] | None = None
+        self._update_info: dict[str, Any] | None = self._load_update_cache()
+        self._update_runtime: dict[str, Any] = {"status": "idle", "progress": 0.0, "error": None}
+        self._update_lock = threading.RLock()
+        self._update_notified_version = ""
+        self._tray_notify: Any = None
         self.limiter: RateLimiter | None = None
         self._stats_cache: dict[str, Any] = {}
         self._started = False
@@ -627,6 +633,198 @@ class AppState:
         remaining = max(0, int((self._rates_auto_at - utcnow()).total_seconds()))
         return {"minutes": RATES_AUTO_MINUTES, "next_in": remaining}
 
+    # ------------------------------------------------------------------ atualização automática / What's new
+    def _load_update_cache(self) -> dict[str, Any] | None:
+        raw = self.get_state_value("update_check_json")
+        if not raw:
+            return None
+        try:
+            loaded = json.loads(raw)
+        except Exception:  # noqa: BLE001
+            return None
+        if not isinstance(loaded, dict):
+            return None
+        if not loaded.get("latest_version") or not loaded.get("exe_url") or not loaded.get("sha_url"):
+            return None
+        return loaded
+
+    def whats_new_state(self) -> dict[str, Any] | None:
+        if self.get_state_value("last_seen_version") == __version__:
+            return None
+        repo = self.cfg.update.repo if self.cfg.update.enabled else updater_mod.DEFAULT_REPO
+        return updater_mod.load_whats_new(__version__, self.language(), repo=repo)
+
+    def ack_whats_new(self) -> None:
+        self.set_state_value("last_seen_version", __version__)
+
+    def update_install_supported(self) -> bool:
+        if not FROZEN:
+            return False
+        exe = Path(sys.executable).resolve()
+        return exe.suffix.lower() == ".exe" and exe.exists()
+
+    def update_state(self) -> dict[str, Any]:
+        info = self._update_info or {}
+        latest = str(info.get("latest_version") or "") or None
+        available = bool(latest and updater_mod.is_newer_version(latest, __version__))
+        with self._update_lock:
+            runtime = dict(self._update_runtime)
+        status = str(runtime.get("status") or "idle")
+        if status == "idle":
+            if available:
+                status = "available"
+            elif info:
+                status = "up_to_date"
+        dismissed = bool(latest and self.get_state_value("update_dismissed_version") == latest)
+        return {
+            "enabled": bool(self.cfg.update.enabled),
+            "current": __version__,
+            "latest": latest,
+            "available": available,
+            "status": status,
+            "progress": float(runtime.get("progress") or 0.0),
+            "error": runtime.get("error"),
+            "tag": info.get("tag"),
+            "name": info.get("name"),
+            "url": info.get("html_url"),
+            "published_at": info.get("published_at"),
+            "size": info.get("asset_size"),
+            "checked_at": info.get("checked_at"),
+            "install_supported": self.update_install_supported(),
+            "dismissed": dismissed,
+            "repo": info.get("repo") or self.cfg.update.repo,
+        }
+
+    def dismiss_update(self) -> None:
+        latest = str((self._update_info or {}).get("latest_version") or "")
+        if latest:
+            self.set_state_value("update_dismissed_version", latest)
+
+    def refresh_update_info(self, *, force: bool = False) -> dict[str, Any]:
+        if not self.cfg.update.enabled:
+            raise updater_mod.UpdateError("atualizações desabilitadas na configuração")
+        if (
+            not force
+            and self._update_info is not None
+            and updater_mod.cache_is_fresh(self._update_info, self.cfg.update.check_interval_hours)
+        ):
+            return dict(self._update_info)
+        info = updater_mod.check_for_update(
+            __version__,
+            self.cfg.update.repo,
+            timeout=self.cfg.update.timeout_seconds,
+        )
+        info["available"] = updater_mod.is_newer_version(info.get("latest_version"), __version__)
+        self._update_info = info
+        self.set_state_value("update_check_json", json.dumps(info, ensure_ascii=False))
+        return dict(info)
+
+    def start_update_check(self, *, force: bool = True) -> bool:
+        if not self.cfg.update.enabled:
+            raise updater_mod.UpdateError("atualizações desabilitadas na configuração")
+        with self._update_lock:
+            status = str(self._update_runtime.get("status") or "idle")
+            if status in ("checking", "downloading", "verifying", "installing"):
+                return False
+            self._update_runtime = {"status": "checking", "progress": 0.0, "error": None}
+        threading.Thread(target=self._update_check_worker, args=(force,), daemon=True, name="update-check").start()
+        return True
+
+    def _notify_update_once(self, info: dict[str, Any]) -> None:
+        latest = str(info.get("latest_version") or "")
+        if not latest or latest == self._update_notified_version:
+            return
+        if self.get_state_value("update_dismissed_version") == latest:
+            return
+        self._update_notified_version = latest
+        notify = self._tray_notify
+        if callable(notify):
+            try:
+                notify(
+                    ui_text(self.language(), "update_notify_title"),
+                    ui_text(self.language(), "update_notify_body", version=latest, current=__version__),
+                )
+            except Exception:  # noqa: BLE001
+                LOGGER.debug("não foi possível notificar atualização na bandeja", exc_info=True)
+
+    def _update_check_worker(self, force: bool) -> None:
+        try:
+            info = self.refresh_update_info(force=force)
+            with self._update_lock:
+                self._update_runtime = {"status": "idle", "progress": 0.0, "error": None}
+            if info.get("available"):
+                self._notify_update_once(info)
+        except Exception as exc:  # noqa: BLE001
+            LOGGER.warning("falha ao verificar atualizações: %s", exc)
+            with self._update_lock:
+                self._update_runtime = {"status": "error", "progress": 0.0, "error": str(exc)}
+
+    def start_update_install(self) -> bool:
+        info = self._update_info
+        if not info:
+            raise updater_mod.UpdateError("nenhuma atualização verificada ainda; busque uma atualização primeiro")
+        latest = str(info.get("latest_version") or "")
+        if not updater_mod.is_newer_version(latest, __version__):
+            raise updater_mod.UpdateError("você já está na versão mais recente")
+        if not self.update_install_supported():
+            raise updater_mod.UpdateError(
+                "atualização automática disponível apenas no executável (.exe); baixe a release pelo GitHub"
+            )
+        with self._update_lock:
+            status = str(self._update_runtime.get("status") or "idle")
+            if status in ("downloading", "verifying", "installing"):
+                return False
+            self._update_runtime = {"status": "downloading", "progress": 0.0, "error": None}
+        threading.Thread(target=self._install_update_worker, args=(dict(info),), daemon=True, name="update-install").start()
+        return True
+
+    def _install_update_worker(self, info: dict[str, Any]) -> None:
+        try:
+            dest = updater_mod.ensure_update_dir(self.base_dir)
+
+            def report_progress(fraction: float) -> None:
+                with self._update_lock:
+                    self._update_runtime["status"] = "downloading"
+                    self._update_runtime["progress"] = round(max(0.0, min(1.0, fraction)) * 100.0, 1)
+
+            new_exe = updater_mod.download_update(
+                info,
+                dest,
+                progress=report_progress,
+                timeout=max(60.0, self.cfg.update.timeout_seconds),
+            )
+            with self._update_lock:
+                self._update_runtime = {"status": "verifying", "progress": 100.0, "error": None}
+            target = Path(sys.executable).resolve()
+            script = updater_mod.write_update_script(dest, target, new_exe, os.getpid(), args=sys.argv[1:])
+            with self._update_lock:
+                self._update_runtime = {"status": "installing", "progress": 100.0, "error": None}
+            updater_mod.launch_updater(script)
+            LOGGER.info("atualização %s pronta; reiniciando o app via %s", info.get("latest_version"), script.name)
+            try:
+                self.shutdown()
+            except Exception:  # noqa: BLE001
+                LOGGER.debug("falha no shutdown antes de atualizar", exc_info=True)
+            time.sleep(0.5)
+            os._exit(0)
+        except Exception as exc:  # noqa: BLE001
+            LOGGER.warning("falha ao instalar atualização: %s", exc)
+            with self._update_lock:
+                self._update_runtime = {"status": "error", "progress": 0.0, "error": str(exc)}
+
+    def _update_auto_loop(self) -> None:
+        if not (self.cfg.update.enabled and self.cfg.update.auto_check):
+            return
+        if self._stop.wait(4.0):
+            return
+        while not self._stop.is_set():
+            try:
+                self.start_update_check(force=False)
+            except Exception:  # noqa: BLE001
+                LOGGER.debug("verificação automática de atualização falhou", exc_info=True)
+            if self._stop.wait(1800.0):
+                break
+
     # ------------------------------------------------------------------ stashes da sessão (mapas 12x12)
     def _init_stash_pages(self, session_id: int) -> None:
         """Garante ao menos a Stash 1; migra sessões antigas com abas numéricas (coluna `tab`)."""
@@ -869,7 +1067,7 @@ class AppState:
         payload: bytes | None = None
         for url in catalog_icon_urls(dds):
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": "PoE2-Scorpion-PriceFilterLoot/0.7"})
+                request = urllib.request.Request(url, headers={"User-Agent": "PoE2-Scorpion-PriceFilterLoot/0.8"})
                 with urllib.request.urlopen(request, timeout=10) as response:
                     data = response.read()
                 if data and len(data) > 100:
@@ -1370,7 +1568,7 @@ class AppState:
 
                 req = urllib.request.Request(
                     f"https://poe2db.tw/us/{slug}",
-                    headers={"User-Agent": "Mozilla/5.0 (PoE2-Scorpion-PriceFilterLoot/0.7)"},
+                    headers={"User-Agent": "Mozilla/5.0 (PoE2-Scorpion-PriceFilterLoot/0.8)"},
                 )
                 html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
                 found = re.findall(r"https://cdn\.poe2db\.tw/image/Art/2DItems/[^\"'\s<>]+?\.(?:webp|png)", html)
@@ -2002,6 +2200,8 @@ class AppState:
             "support": self.support_links(),
             "support_bitcoin": self.bitcoin_address(),
             "support_pix": self.pix_key(),
+            "update": self.update_state(),
+            "whats_new": self.whats_new_state(),
             "calibration": self.calibration_state(),
             "notice": self.notice(),
             "history": self.podium_history_top(),
@@ -2051,6 +2251,7 @@ class AppState:
             self._pricer.enqueue(item_id, raw_text)
         threading.Thread(target=self._pending_watchdog, daemon=True, name="pending-watchdog").start()
         threading.Thread(target=self._rates_auto_loop, daemon=True, name="rates-auto").start()
+        threading.Thread(target=self._update_auto_loop, daemon=True, name="update-auto").start()
 
     def shutdown(self) -> None:
         self._stop.set()
@@ -2255,6 +2456,14 @@ class Handler(BaseHTTPRequestHandler):
                 state["calibration_saved"] = profile
                 self._json(state)
                 return
+            elif route == "/api/update/check":
+                self.app.start_update_check(force=True)
+            elif route == "/api/update/install":
+                self.app.start_update_install()
+            elif route == "/api/update/dismiss":
+                self.app.dismiss_update()
+            elif route == "/api/whats-new/ack":
+                self.app.ack_whats_new()
             else:
                 self._json({"error": "rota desconhecida"}, status=404)
                 return
@@ -2330,7 +2539,14 @@ def run_tray(app: AppState, url: str) -> None:
         icon.menu = build_menu()
         icon.update_menu()
 
+    def notify_update(title: str, message: str) -> None:
+        try:
+            icon.notify(message, title)
+        except Exception:  # noqa: BLE001
+            LOGGER.debug("notificação da bandeja indisponível", exc_info=True)
+
     app._tray_rebuild = rebuild_menu
+    app._tray_notify = notify_update
     icon.run()
 
 

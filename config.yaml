@@ -35,7 +35,7 @@ market:
   trade2_base_url: "https://www.pathofexile.com/api/trade2"
   scout_base_url: "https://api.poe2scout.com"
   # Identifique o app/contato ao publicar (ex.: URL do repositório) - política de User-Agent da GGG.
-  user_agent: "PoE2-Scorpion-PriceFilterLoot/0.7 (local; passive price checker)"
+  user_agent: "PoE2-Scorpion-PriceFilterLoot/0.8 (local; passive price checker)"
   cache_ttl:
     static_data_hours: 4
     search_minutes: 60
@@ -65,6 +65,16 @@ pricing:
   high_from_divine: 1.0             # Alto valor/Jackpot: >= 1 Div
   divine_display_threshold: 1.0
   weights: {}                       # sobrescreve pesos por slot definidos em pricing/scoring.py
+
+# Atualização automática: consulta a última release pública no GitHub, baixa o .exe,
+# confere o SHA-256 e reinicia o app na versão nova. O botão "Buscar atualização"
+# no painel força uma verificação manual.
+update:
+  enabled: true
+  repo: "thiagohille/poe2-scorpion-price-filter-loot"
+  auto_check: true              # verifica em background ao abrir e a cada check_interval_hours
+  check_interval_hours: 6
+  timeout_seconds: 15
 
 report:
   output_dir: reports

@@ -1,0 +1,68 @@
+{
+  "0.8.0": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Atualização automática: o app confere a última release no GitHub, baixa o .exe oficial, valida o SHA-256 e reinicia já na versão nova.",
+        "Novo botão “Buscar atualização” no topo e alerta de nova versão com “Atualizar agora”, barra de progresso e aviso na bandeja do Windows.",
+        "Tela “Novidades” (What's new) na primeira vez que você abre cada versão do app.",
+        "Configurações mais largas e alinhadas, barra de rolagem das stashes com o tema ativo e rodapé com ano 2026 e versão dinâmica (melhorias da v0.7.1)."
+      ],
+      "en": [
+        "Automatic updates: the app checks the latest GitHub release, downloads the official .exe, verifies its SHA-256 and restarts directly in the new version.",
+        "New “Check for updates” button in the header plus a new-version alert with “Update now”, progress bar and Windows tray notification.",
+        "“What's new” screen on the first time you open each app version.",
+        "Wider aligned Settings modal, themed stash scrollbar and footer with year 2026 and dynamic version (v0.7.1 improvements)."
+      ],
+      "es": [
+        "Actualización automática: la app consulta la última release en GitHub, descarga el .exe oficial, verifica el SHA-256 y se reinicia directamente en la nueva versión.",
+        "Nuevo botón “Buscar actualización” en la cabecera y aviso de nueva versión con “Actualizar ahora”, barra de progreso y notificación en la bandeja de Windows.",
+        "Pantalla “Novedades” (What's new) la primera vez que abres cada versión de la app.",
+        "Configuración más ancha y alineada, barra de desplazamiento de stashes con el tema activo y pie con año 2026 y versión dinámica (mejoras de la v0.7.1)."
+      ]
+    }
+  },
+  "0.7.1": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Modal de Configurações mais largo e com colunas de som alinhadas.",
+        "Barra de rolagem horizontal das stashes personalizada com o tema ativo.",
+        "Rodapé atualizado para 2026 e com a versão real do app."
+      ],
+      "en": [
+        "Wider Settings modal with aligned sound columns.",
+        "Horizontal stash scrollbar themed to match the active theme.",
+        "Footer updated to 2026 and showing the real app version."
+      ],
+      "es": [
+        "Ventana de Configuración más ancha y con columnas de sonido alineadas.",
+        "Barra de desplazamiento horizontal de alijos personalizada con el tema activo.",
+        "Pie actualizado a 2026 y con la versión real de la app."
+      ]
+    }
+  },
+  "0.7.0": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Preço sugerido mais realista: p25 + 25% até a mediana (preço para vender), com anúncios de até 5 dias.",
+        "Barra de stashes estável: o botão + não se desloca e a stash ativa rola automaticamente; Nova sessão na barra.",
+        "12 sons modernos com novos nomes e um alerta feito para chamar atenção.",
+        "Painel compacto com pódios, tabela, confiança, temas e três idiomas."
+      ],
+      "en": [
+        "More realistic suggested price: p25 + 25% toward the median (sell-through price), with listings up to 5 days old.",
+        "Stable stash toolbar: the + button no longer shifts and the active stash scrolls into view; New session in the bar.",
+        "12 modern sounds with new names and an alert designed to grab attention.",
+        "Compact panel with podiums, table, confidence, themes and three languages."
+      ],
+      "es": [
+        "Precio sugerido más realista: p25 + 25% hasta la mediana (precio para vender), con anuncios de hasta 5 días.",
+        "Barra de alijos estable: el botón + no se desplaza y el alijo activo se desplaza automáticamente; Nueva sesión en la barra.",
+        "12 sonidos modernos con nuevos nombres y una alerta diseñada para llamar la atención.",
+        "Panel compacto con podios, tabla, confianza, temas y tres idiomas."
+      ]
+    }
+  }
+}

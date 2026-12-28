@@ -17,6 +17,8 @@ _TEXTS: dict[str, dict[str, str]] = {
         "tray_tab": "Aba {tab}",
         "tray_quit": "Sair",
         "tray_title": "ScorpioN Price Filter Loot — Modo Manual",
+        "update_notify_title": "Atualização disponível",
+        "update_notify_body": "Nova versão v{version} disponível (você está na v{current}). Abra o painel para atualizar.",  # noqa: E501
         "report_title": "Relatório da Sessão",
         "report_meta": "Liga: **{league}** · Modo: **A Manual (read-only)** · Gerado em {when}",
         "report_summary": "Resumo financeiro",
@@ -38,7 +40,9 @@ _TEXTS: dict[str, dict[str, str]] = {
         "tray_active_tab": "Active tab (Ctrl+Alt+C captures into this tab)",
         "tray_tab": "Tab {tab}",
         "tray_quit": "Exit",
-        "tray_title": "ScorpioN Price Filter Loot — Manual Mode",
+        "tray_title": "ScorpioN Price Filter Loot - Manual Mode",
+        "update_notify_title": "Update available",
+        "update_notify_body": "New version v{version} available (you are on v{current}). Open the panel to update.",
         "report_title": "Session Report",
         "report_meta": "League: **{league}** · Mode: **A Manual (read-only)** · Generated at {when}",
         "report_summary": "Financial summary",
@@ -61,6 +65,8 @@ _TEXTS: dict[str, dict[str, str]] = {
         "tray_tab": "Pestaña {tab}",
         "tray_quit": "Salir",
         "tray_title": "ScorpioN Price Filter Loot — Modo Manual",
+        "update_notify_title": "Actualización disponible",
+        "update_notify_body": "Nueva versión v{version} disponible (estás en v{current}). Abre el panel para actualizar.",  # noqa: E501
         "report_title": "Informe de la Sesión",
         "report_meta": "Liga: **{league}** · Modo: **A Manual (read-only)** · Generado el {when}",
         "report_summary": "Resumen financiero",
