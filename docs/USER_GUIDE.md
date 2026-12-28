@@ -386,14 +386,14 @@ The item position on the 12×12 map depends on where the stash grid sits inside 
 |---|---|---|
 | **2560×1440** | Uses the exact measured grid (origin `(22, 214)`, cell `70×70`) | `exact` |
 | **1920×1080** | Uses the exact grid **measured live on a Full HD monitor** (origin `(16.5, 160.5)`, cell `52.5×52.5` — exactly ×0.75 of the reference) | `exact` |
-| **Other 16:9** (e.g. **3840×2160**, 1600×900) | **Proportional scaling** from the reference: `scale = width / 2560` (same as height ratio in 16:9). E.g. 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105` | `scaled` (banner on the map) |
-| **Other aspect ratios** (ultrawide 21:9, 16:10, etc.) | No grid by default: items are still priced but shown **without map position** | `missing` (banner) |
+| **Other resolutions** (other 16:9, **16:10** such as 1920×1200/2560×1600, **21:9 ultrawide** such as 3440×1440/2560×1080) | **Proportional scaling by client height**: `scale = height / 1440`, with the grid anchored top-left like the reference. E.g. 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105`; 3440×1440 → ×1.0 → `(22, 214)`, cell `70×70`; 2560×1600 → ×1.111 → cell `77.78×77.78` | `scaled` (banner on the map) |
 | **Manual profile saved** for that resolution | Uses the exact saved values | `exact` |
 
-**About proportions:** yes — for resolutions with the **same 16:9 aspect ratio** (1080p, 1440p, 2160p), the game UI scales linearly with resolution, so the proportional grid is the right calculation (and that is exactly what the app already does). Caveats:
+**About proportions:** the game UI scales with the window **height** and the stash panel is anchored top-left, so the app uses `scale = height / 1440` as an estimate for any resolution where the grid fits. In 16:9 this equals `width / 2560` and was validated at 1440p and 1080p; for **16:10 and 21:9 ultrawide** the same formula is used as an **estimate** (`scaled`, with a banner on the map) until validated for that aspect ratio. Caveats:
 
-- **In-game UI scale / visual mods:** if the game has a non-default UI scale option (or overlays that change the UI), the proportion may not match; save a manual profile in that case.
-- **Aspect ratios other than 16:9:** the width/height formula is not enough (the stash panel may be anchored differently); the app does not guess there — it shows a banner and leaves items without a position until you save a manual calibration.
+- **Popup size / UI scale / visual mods:** game options or overlays that change UI size can shift the grid; save a manual profile in that case.
+- **If the `scaled` banner shows on 16:10/ultrawide:** check whether positions line up; if they are offset, save a manual calibration profile (section 11.2) or send a screenshot of the open stash so we can measure and embed the exact grid for that resolution.
+- **Narrow/portrait windows** where the grid does not fit: items are still priced, but have no map position.
 - **Real-world validation:** 1920×1080 was measured live on a Full HD monitor and embedded as an exact grid (status `exact`); the measurement confirmed the ×0.75 proportion exactly. 3840×2160 (4K, also 16:9) follows the same proportion (×1.5 relative to 1440p) as an estimate (`scaled`) until validated. Always check the banner: if it shows the estimated/grid banner, the position is estimated; if it warns about no calibration, use manual calibration.
 
 ### 11.2 Saving a manual calibration (advanced)
@@ -566,7 +566,7 @@ See [20. How to report a problem](#20-how-to-report-a-problem).
 
 - **English game client required** for the parser; other languages only raise a warning.
 - **12×12 map only for the standard stash tab**; Quad/Premium 4× and special tabs have no mapped position.
-- **Calibration:** 2560×1440 and 1920×1080 are exact (measured live); other 16:9 resolutions use a proportional estimate; other aspect ratios need manual calibration and otherwise show no map position. Non-default UI scale may require manual calibration.
+- **Calibration:** 2560×1440 and 1920×1080 are exact (measured live); other resolutions (16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate, with manual profiles available. Non-default UI scale may require manual calibration.
 - **Barter currencies** (`waystone-N`) are not converted → item has no price.
 - **Brand-new items** may be missing from the catalog until `scripts/build_item_catalog.py` is run (or the poe2db/screenshot fallback is used).
 - **Duplicates:** copying the same item into different cells creates separate rows (price is reused from cache).
@@ -626,7 +626,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.6.2 (public beta).
+- **This guide version:** v0.6.3 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

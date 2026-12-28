@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Version](https://img.shields.io/badge/version-0.6.2-blue)
+![Version](https://img.shields.io/badge/version-0.6.3-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **100% manual and player-driven — nothing is automated.** You organize your stash, hover the item and press `Ctrl+Alt+C` yourself, read the item's mods/filters and suggested price in the app, decide what to sell, list it manually on the official Trade site and vendor for gold whatever you classify as **Junk** — all by hand in game. The app never plays the game for you.
@@ -119,8 +119,8 @@ The map position depends on the in-game stash grid layout:
 |---|---|
 | **2560×1440** | Built-in grid measured live (grid origin `(22, 214)`, 70×70 px cells). Exact. |
 | **1920×1080** | Built-in grid **measured live on a Full HD monitor** (origin `(16.5, 160.5)`, 52.5×52.5 px cells — exactly 0.75× the 1440p reference). Exact. |
-| **Other 16:9** (3840×2160, 1600×900…) | Grid is **estimated proportionally** from the 2560×1440 reference. A banner on the map tells you it is estimated; pricing and the items table work normally. |
-| **Non-16:9** (ultrawide, etc.) | No grid by default: items are still priced, but shown **without a map position** (warning banner on the map). |
+| **Other resolutions** (16:9 such as 3840×2160/1600×900, 16:10 such as 2560×1600/1920×1200, 21:9 ultrawide such as 3440×1440/2560×1080) | Grid is **estimated proportionally by client height** (`scale = height / 1440`, anchored top-left like the reference): e.g. 3840×2160 → ×1.5; 3440×1440 → ×1.0; 2560×1600 → ×1.111. A banner on the map tells you it is estimated; pricing and the items table work normally. |
+| **Narrow/portrait windows** where the grid does not fit | No grid: items are still priced, but shown **without a map position** (warning banner on the map). |
 
 You can save an exact grid for any resolution — the app uses it for that client size from then on (stored in `data\poe2loot.db`, key `calibration_json`):
 
@@ -145,10 +145,10 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.6.2 beta)
+## Known limitations (v0.6.3 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR the panel shows a warning toast asking you to switch the game to English (prices are not parsed for other locales yet).
-- **Grid calibration** is exact for 2560×1440; other 16:9 resolutions use a proportional estimate, and non-16:9 needs a manual calibration profile (see above).
+- **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
 - **Barter currency listings** (`waystone-N`) are not converted → item shows ⚪ with no price.
 - **New items after a game patch** may be missing from the bundled catalog until `scripts/build_item_catalog.py` is run; the app falls back to poe2db and then to the in-game crop.
 - Prices are statistical suggestions (median of valid listings) — always check the Trade link before selling.

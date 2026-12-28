@@ -386,14 +386,14 @@ A posição do item no mapa 12×12 depende de onde a grade da stash aparece na *
 |---|---|---|
 | **2560×1440** | Usa a grade exata medida ao vivo (origem `(22, 214)`, célula `70×70`) | `exact` |
 | **1920×1080** | Usa a grade exata **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, célula `52.5×52.5` — exatamente ×0,75 da referência) | `exact` |
-| **Outras 16:9** (ex.: **3840×2160**, 1600×900) | **Escala proporcional** a partir da referência: `escala = largura / 2560` (igual à razão de altura em 16:9). Ex.: 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105` | `scaled` (mostra aviso no mapa) |
-| **Outras proporções** (ultrawide 21:9, 16:10 etc.) | Sem grade por padrão: os itens continuam sendo precificados, mas ficam **sem posição no mapa** | `missing` (mostra aviso) |
+| **Outras resoluções** (outras 16:9, **16:10** como 1920×1200/2560×1600, **ultrawide 21:9** como 3440×1440/2560×1080) | **Escala proporcional pela altura do cliente**: `escala = altura / 1440`, com a grade ancorada no topo/esquerda como a referência. Ex.: 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105`; 3440×1440 → ×1,0 → `(22, 214)`, célula `70×70`; 2560×1600 → ×1,111 → célula `77,78×77,78` | `scaled` (mostra aviso no mapa) |
 | **Perfil manual salvo** para aquela resolução | Usa exatamente os valores salvos | `exact` |
 
-**Sobre a proporção:** sim — para resoluções com a **mesma proporção 16:9** (1080p, 1440p, 2160p), a interface do jogo escala linearmente com a resolução, então a grade proporcional é o cálculo correto (e é exatamente o que o app já faz). As ressalvas são:
+**Sobre a proporção:** a interface do jogo escala com a **altura** da janela e a stash é ancorada no topo/esquerda; por isso o app usa `escala = altura / 1440` como estimativa para qualquer resolução em que a grade caiba na tela. Em 16:9 isso equivale a `largura / 2560` e foi validado em 1440p e 1080p; para **16:10 e ultrawide 21:9** a mesma fórmula é usada como **estimativa** (`scaled`, com aviso no mapa) até ser validada em cada proporção. As ressalvas são:
 
-- **Escala de UI do jogo / mods visuais:** se o jogo tiver alguma opção de escala de interface diferente do padrão (ou overlays que mudem a UI), a proporção pode não bater; nesse caso use um perfil manual.
-- **Proporções diferentes de 16:9:** a fórmula de largura/altura não é suficiente (o painel da stash pode ser ancorado de forma diferente); por isso o app não chuta nesses casos — mostra aviso e deixa o item sem posição até você salvar uma calibração manual.
+- **Escala de UI / popup size / mods visuais:** opções do jogo ou overlays que mudem o tamanho da UI podem deslocar a grade; nesse caso use um perfil manual.
+- **Se o aviso `scaled` aparecer em 16:10/ultrawide:** confira se as posições batem; se houver deslocamento, salve uma calibração manual (seção 11.2) ou envie uma captura da stash aberta para medirmos e embutirmos a grade exata daquela resolução.
+- **Janelas estreitas/retrato** onde a grade não cabe: itens continuam sendo precificados, mas sem posição no mapa.
 - **Validação real:** 1920×1080 já foi medido ao vivo em um monitor Full HD e embutido como grade exata (status `exact`); a medição confirmou exatamente a proporção ×0,75. 3840×2160 (4K, também 16:9) segue a mesma proporção (×1,5 em relação a 1440p) como estimativa (`scaled`) até ser validado. Sempre confira o aviso no mapa: se aparecer `scaled`, a posição é estimada; se aparecer aviso de resolução sem calibração, use a calibração manual.
 
 ### 11.2 Como salvar uma calibração manual (avançado)
@@ -626,7 +626,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.6.2 (beta público).
+- **Versão deste guia:** v0.6.3 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

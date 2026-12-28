@@ -1,6 +1,6 @@
 # ScorpioN Price Filter Loot — PoE 2
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.2-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.6.3-blue)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 > **100% manual e conduzido por você — nada é automatizado.** Você organiza a stash, passa o mouse e aperta `Ctrl+Alt+C` você mesmo, lê os modificadores/filtros do item e o preço sugerido no app, decide o que vender, anuncia manualmente no site oficial do Trade e vende por gold o que considerar **Junk** — tudo à mão no jogo. O app nunca joga por você.
@@ -119,8 +119,8 @@ A posição no mapa depende do layout da grade da stash:
 |---|---|
 | **2560×1440** | Grade embutida medida ao vivo (origem `(22, 214)`, células 70×70 px). Exata. |
 | **1920×1080** | Grade embutida **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, células 52,5×52,5 px — exatamente 0,75× a referência 1440p). Exata. |
-| **Outras 16:9** (3840×2160, 1600×900…) | Grade **estimada proporcionalmente** a partir da referência 2560×1440. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
-| **Outras proporções** (ultrawide etc.) | Sem grade por padrão: os itens continuam sendo precificados, mas ficam **sem posição no mapa** (aviso no mapa). |
+| **Outras resoluções** (16:9 como 3840×2160/1600×900, 16:10 como 2560×1600/1920×1200, ultrawide 21:9 como 3440×1440/2560×1080) | Grade **estimada proporcionalmente pela altura do cliente** (`escala = altura / 1440`, ancorada no topo/esquerda como a referência): ex.: 3840×2160 → ×1,5; 3440×1440 → ×1,0; 2560×1600 → ×1,111. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
+| **Janelas estreitas/retrato** onde a grade não cabe | Sem grade: os itens continuam sendo precificados, mas ficam **sem posição no mapa** (aviso no mapa). |
 
 Você pode salvar uma grade exata para qualquer resolução — o app passa a usá-la para aquele tamanho de cliente (guardada em `data\poe2loot.db`, chave `calibration_json`):
 
@@ -145,10 +145,10 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.6.2 beta)
+## Limitações conhecidas (v0.6.3 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o painel mostra um aviso pedindo para mudar o jogo para English (outros idiomas ainda não são interpretados).
-- **Calibração da grade** é exata em 2560×1440; outras resoluções 16:9 usam estimativa proporcional e proporções diferentes precisam de um perfil manual (veja acima).
+- **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).
 - **Moedas de barter** (`waystone-N`) não são convertidas → item fica ⚪ sem preço.
 - **Itens novos após um patch** podem faltar no catálogo embutido até rodar `scripts/build_item_catalog.py`; o app usa o poe2db e depois o recorte do jogo como fallback.
 - O preço é uma sugestão estatística (mediana de anúncios válidos) — confira sempre o link do Trade antes de vender.

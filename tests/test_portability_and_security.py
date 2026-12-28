@@ -48,11 +48,25 @@ def test_calibration_resolution_profiles_and_scaling(tmp_path: Path) -> None:
         assert app.calibration_state()["status"] == "scaled"
         assert (uhd.grid_x, uhd.grid_y, uhd.cell_w, uhd.cell_h) == pytest.approx((33.0, 321.0, 105.0, 105.0))
 
-        # ultrawide (não 16:9) sem perfil: sem grade -> item fica sem posição no mapa
-        assert app.calibration_for(None, (3440, 1440)) is None
+        # 3440x1440 (ultrawide 21:9, mesma altura do 1440p): estimativa por altura (escala 1,0 => grade de referência)
+        ultrawide = app.calibration_for(None, (3440, 1440))
+        assert ultrawide is not None
+        assert app.calibration_state()["status"] == "scaled"
+        assert (ultrawide.grid_x, ultrawide.grid_y, ultrawide.cell_w, ultrawide.cell_h) == pytest.approx(
+            (22.0, 214.0, 70.0, 70.0)
+        )
+        # 2560x1600 (16:10): escala = altura/1440 = 1,111...
+        tall = app.calibration_for(None, (2560, 1600))
+        assert tall is not None
+        assert app.calibration_state()["status"] == "scaled"
+        scale = 1600 / 1440
+        assert (tall.grid_x, tall.grid_y, tall.cell_w, tall.cell_h) == pytest.approx(
+            (22.0 * scale, 214.0 * scale, 70.0 * scale, 70.0 * scale)
+        )
+        # resolução retrato/estreita demais: grade não cabe -> sem posição no mapa
+        assert app.calibration_for(None, (1080, 1920)) is None
         state = app.calibration_state()
-        assert state["status"] == "missing" and state["detected"] == "3440x1440"
-        assert app.calibration_for(None, (2560, 1600)) is None  # 16:10 também fica sem grade
+        assert state["status"] == "missing" and state["detected"] == "1080x1920"
 
         # perfil manual para 1920x1080 tem prioridade sobre a escala proporcional
         saved = app.save_calibration_profile(
@@ -143,8 +157,16 @@ def test_cursor_cell_uses_scaled_grid_and_degrades_without_calibration(
         assert app.cursor_cell() == (3, 4)
         assert app.calibration_state()["status"] == "exact"
 
-        # resolução sem grade (ultrawide) -> sem posição, sem tentar ler a tela
+        # ultrawide 3440x1440: estimativa por altura (escala 1,0) -> mesma grade de referência
         rect["value"] = (0, 0, 3440, 1440)
+        cursor["x"] = int(round(22.0 + 3.5 * 70.0))
+        cursor["y"] = int(round(214.0 + 4.5 * 70.0))
+        assert app.cursor_cell() == (3, 4)
+        assert app.calibration_state()["status"] == "scaled"
+        assert app.calibration_state()["detected"] == "3440x1440"
+
+        # resolução retrato/estreita demais (grade não cabe) -> sem posição, sem tentar ler a tela
+        rect["value"] = (0, 0, 1080, 1920)
         assert app.cursor_cell() == (None, None)
         assert app.calibration_state()["status"] == "missing"
         assert app.screen_scan(3, 4, None) is None

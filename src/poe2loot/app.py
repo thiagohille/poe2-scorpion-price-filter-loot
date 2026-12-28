@@ -1108,10 +1108,17 @@ class AppState:
                 )
                 self._set_calibration_state("exact", (width, height))
             else:
+                # Estimativa proporcional pela ALTURA (UI do jogo escala com a altura; stash ancorada no topo/esquerda).
+                # Em 16:9 equivale a largura/2560 (validado em 1440p e 1080p); cobre também 16:10 e ultrawide 21:9
+                # como estimativa (`scaled`, com aviso no mapa) até validação/medição própria.
                 ref_w, ref_h = REFERENCE_CLIENT_SIZE
-                if width > 0 and height > 0 and abs((width / height) - (ref_w / ref_h)) < 0.01:
-                    scale = width / ref_w
-                    gx, gy, cw, ch = REFERENCE_GRID
+                gx, gy, cw, ch = REFERENCE_GRID
+                scale = height / ref_h if height > 0 else 0.0
+                if (
+                    scale > 0
+                    and gx * scale + 12 * cw * scale <= width + 1
+                    and gy * scale + 12 * ch * scale <= height + 1
+                ):
                     calibration = GridCalibration(
                         columns=12,
                         rows=12,

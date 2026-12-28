@@ -3,6 +3,13 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.6.3] — 2026-12-28 (public beta)
+
+- **Height-based proportional grid estimate for non-16:9 resolutions:** grid fallback now scales from the 2560×1440 reference by `client_height / 1440` and accepts any window where the 12×12 grid fits (not only 16:9). This covers 16:10 (e.g. 1920×1200, 2560×1600) and 21:9 ultrawide (e.g. 3440×1440, 2560×1080) as an estimate (`scaled` status + banner on the map) until validated per aspect ratio; 1920×1080 and 2560×1440 remain exact. Narrow/portrait windows where the grid does not fit stay `missing`.
+- Community testers with ultrawide/16:10 monitors can verify positions and report back (or use manual profiles via `POST /api/calibration`).
+
+[0.6.3]: ../../releases/tag/v0.6.3
+
 ## [0.6.2] — 2026-12-27 (public beta)
 
 - **1920×1080 exact built-in grid:** captured the game client area on a real Full HD monitor (Monitor2, borderless 1920×1080) and measured the 12×12 stash grid: origin `(16.5, 160.5)`, cells `52.5×52.5` px — exactly 0.75× the validated 2560×1440 reference, confirming proportional scaling. 1920×1080 now reports `exact` (no warning banner); 3840×2160 and other 16:9 resolutions remain `scaled` estimates.
