@@ -21,9 +21,20 @@ SHA_URL = f"https://github.com/{REPO}/releases/download/v9.9.9/ScorpioNPriceFilt
 
 
 class _Response:
-    def __init__(self, data: bytes) -> None:
+    def __init__(
+        self,
+        data: bytes,
+        *,
+        final_url: str = "",
+        headers: dict[str, str] | None = None,
+    ) -> None:
         self._data = data
         self._pos = 0
+        self._final_url = final_url
+        self.headers = headers or {}
+
+    def geturl(self) -> str:
+        return self._final_url
 
     def read(self, n: int = -1) -> bytes:
         if n is None or n < 0:
@@ -106,12 +117,25 @@ def test_version_parsing_and_comparison() -> None:
     assert updater.cache_is_fresh({"checked_at": "invalido"}, 6.0, now=now) is False
 
 
-def test_check_for_update_with_mock_release(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[tuple[str, dict[str, str] | None]] = []
+def test_check_for_update_uses_public_release_page_without_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    latest_url = f"https://github.com/{REPO}/releases/latest"
+    tag_url = f"https://github.com/{REPO}/releases/tag/v9.9.9"
+    calls: list[tuple[str, dict[str, str], str]] = []
 
-    def fake_open(url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None) -> _Response:
-        calls.append((url, headers))
-        return _Response(json.dumps(_payload()).encode())
+    def fake_open(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        calls.append((url, dict(headers or {}), method))
+        if url == latest_url:
+            return _Response(
+                b'<html><relative-time datetime="2026-12-28T00:00:00Z"></relative-time></html>',
+                final_url=tag_url,
+            )
+        if url == EXE_URL and method == "HEAD":
+            return _Response(b"", headers={"Content-Length": "2049"})
+        if url == SHA_URL and method == "HEAD":
+            return _Response(b"", headers={"Content-Length": "95"})
+        raise AssertionError(f"chamada inesperada: {method} {url}")
 
     monkeypatch.setattr(updater, "_open_url", fake_open)
     info = updater.check_for_update("0.8.0", REPO)
@@ -120,40 +144,125 @@ def test_check_for_update_with_mock_release(monkeypatch: pytest.MonkeyPatch) -> 
     assert info["tag"] == "v9.9.9"
     assert info["exe_url"] == EXE_URL and info["sha_url"] == SHA_URL
     assert info["asset_size"] == 2049
-    assert calls and calls[0][0].endswith(f"/repos/{REPO}/releases/latest")
-    assert calls[0][1] is not None and calls[0][1]["Accept"] == "application/vnd.github+json"
+    assert info["published_at"] == "2026-12-28T00:00:00Z"
+    assert info["html_url"] == tag_url
+    assert calls[0] == (latest_url, {"Accept": "text/html,application/xhtml+xml"}, "GET")
+    assert all("api.github.com" not in url for url, _, _ in calls)
+    assert any(url == EXE_URL and method == "HEAD" for url, _, method in calls)
     assert updater.check_for_update("9.9.9", REPO)["available"] is False
     assert updater.check_for_update("10.0.0", REPO)["available"] is False
 
 
+def test_fetch_release_web_falls_back_to_api_when_page_breaks(monkeypatch: pytest.MonkeyPatch) -> None:
+    latest_url = f"https://github.com/{REPO}/releases/latest"
+    api_url = f"https://api.github.com/repos/{REPO}/releases/latest"
+    calls: list[tuple[str, str]] = []
+
+    def fake_open(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        calls.append((url, method))
+        if url == latest_url:
+            # página redirecionou para /releases (sem /tag/...) -> falha na via pública
+            return _Response(b"<html>layout changed</html>", final_url=f"https://github.com/{REPO}/releases")
+        if url == api_url:
+            return _Response(json.dumps(_payload()).encode())
+        raise AssertionError((url, method))
+
+    monkeypatch.setattr(updater, "_open_url", fake_open)
+    info = updater.fetch_latest_release(REPO)
+    assert info["latest_version"] == "9.9.9" and info["exe_url"] == EXE_URL
+    assert [call[0] for call in calls] == [latest_url, api_url]  # API só como fallback
+
+
 def test_fetch_release_rejects_bad_assets_and_surfaces_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fake_open_with(payload: dict[str, object]):
-        def fake_open(url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None) -> _Response:
-            return _Response(json.dumps(payload).encode())
+    latest_url = f"https://github.com/{REPO}/releases/latest"
+    tag_url = f"https://github.com/{REPO}/releases/tag/v9.9.9"
 
-        return fake_open
+    def web_success(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        if url == latest_url:
+            return _Response(b"<html></html>", final_url=tag_url)
+        if url in (EXE_URL, SHA_URL) and method == "HEAD":
+            return _Response(b"", headers={"Content-Length": "10"})
+        raise AssertionError((url, method))
 
+    # API (fallback) com URL maliciosa -> rejeitada
     bad_assets = [
         {"name": updater.EXE_ASSET_NAME, "browser_download_url": "https://evil.example/x.exe", "size": 10},
         {"name": updater.SHA_ASSET_NAME, "browser_download_url": SHA_URL, "size": 10},
     ]
-    monkeypatch.setattr(updater, "_open_url", fake_open_with(_payload(assets=bad_assets)))
+
+    def web_broken(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        if url == latest_url:
+            raise urllib.error.URLError("offline")
+        if url.startswith("https://api.github.com/"):
+            return _Response(json.dumps(_payload(assets=bad_assets)).encode())
+        raise AssertionError((url, method))
+
+    monkeypatch.setattr(updater, "_open_url", web_broken)
     with pytest.raises(updater.UpdateError, match="fora do GitHub"):
         updater.fetch_latest_release(REPO)
 
-    missing_sha = [
-        {"name": updater.EXE_ASSET_NAME, "browser_download_url": EXE_URL, "size": 10},
-    ]
-    monkeypatch.setattr(updater, "_open_url", fake_open_with(_payload(assets=missing_sha)))
+    # fallback da API sem o .sha256 -> rejeitado
+    missing_sha = [{"name": updater.EXE_ASSET_NAME, "browser_download_url": EXE_URL, "size": 10}]
+
+    def web_broken_missing(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        if url == latest_url:
+            raise urllib.error.URLError("offline")
+        if url.startswith("https://api.github.com/"):
+            return _Response(json.dumps(_payload(assets=missing_sha)).encode())
+        raise AssertionError((url, method))
+
+    monkeypatch.setattr(updater, "_open_url", web_broken_missing)
     with pytest.raises(updater.UpdateError, match="não contém"):
         updater.fetch_latest_release(REPO)
 
-    def fake_403(url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None) -> _Response:
+    # web ok, mas o HEAD do asset dá 404 (ex.: asset ausente) -> cai na API; API ok recupera
+    def web_head_404(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        if url == latest_url:
+            return _Response(b"<html></html>", final_url=tag_url)
+        if url == EXE_URL and method == "HEAD":
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        if url.startswith("https://api.github.com/"):
+            return _Response(json.dumps(_payload()).encode())
+        raise AssertionError((url, method))
+
+    monkeypatch.setattr(updater, "_open_url", web_head_404)
+    assert updater.fetch_latest_release(REPO)["latest_version"] == "9.9.9"
+
+    # página pública e API com 403 -> mensagem de limite do GitHub
+    def fake_403(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
         raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
 
     monkeypatch.setattr(updater, "_open_url", fake_403)
     with pytest.raises(updater.UpdateError, match="limite de consultas"):
         updater.fetch_latest_release(REPO)
+
+    # tag inválida na página pública + API -> erro de tag
+    def web_bad_tag(
+        url: str, *, timeout: float = 15.0, headers: dict[str, str] | None = None, method: str = "GET"
+    ) -> _Response:
+        if url == latest_url:
+            return _Response(b"", final_url=f"https://github.com/{REPO}/releases/tag/nao-e-versao")
+        if url.startswith("https://api.github.com/"):
+            return _Response(json.dumps(_payload(tag_name="nao-e-versao")).encode())
+        raise AssertionError((url, method))
+
+    monkeypatch.setattr(updater, "_open_url", web_bad_tag)
+    with pytest.raises(updater.UpdateError, match="tag de release inválida"):
+        updater.fetch_latest_release(REPO)
+
+    monkeypatch.setattr(updater, "_open_url", web_success)
     with pytest.raises(updater.UpdateError, match="repositório inválido"):
         updater.fetch_latest_release("repo-sem-dono")
 

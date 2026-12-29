@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.2-blue" alt="Versão 0.8.2">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.3-blue" alt="Versão 0.8.3">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="Licença MIT">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passivo-9146ff" alt="100% manual e passivo">
   <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -106,7 +106,7 @@ Os Termos de Uso da GGG (cláusula de software de terceiros/automação, conheci
 - **Seletor de liga:** liga atual, Standard, Hardcore, HC liga (lista do Trade oficial); ao trocar, recarrega câmbio e ranking histórico daquela liga.
 - **Relatório `.md`:** resumo da sessão no idioma da interface, salvo como `relatorio-poe2-AAAAMMDD-HHMM.md` pelo diálogo nativo de salvar.
 - **Catálogo de arte embutido:** `item_catalog.json.gz` (dump do ExileData: base/unique → caminho DDS da arte, tamanho exato na stash, classe e variantes como Tournament Mail por implícito). Ícones vêm do espelho `art.pobredux.com` com fallback no `cdn.poe2db.tw` e são cacheados localmente.
-- **Atualização automática + What's new:** consulta a última release pública no GitHub (`/api/state` -> `update`), baixa o `.exe` oficial, confere o SHA-256, troca o executável após fechar e reinicia sozinho. Botão **Buscar atualização** e alerta de nova versão agrupados no canto superior esquerdo do cabeçalho, barra de progresso no modal e aviso na bandeja. Na primeira abertura de cada versão aparece um modal **Novidades** localizado (antes do popup de boas-vindas quando os dois se aplicam).
+- **Atualização automática + What's new:** consulta a última release pública no GitHub pela página pública de releases (`/api/state` -> `update`; sem o limite de consultas da API do GitHub), baixa o `.exe` oficial, confere o SHA-256, troca o executável após fechar e reinicia sozinho. Botão **Buscar atualização** e alerta de nova versão agrupados no canto superior esquerdo do cabeçalho, barra de progresso no modal e aviso na bandeja. Na primeira abertura de cada versão aparece um modal **Novidades** localizado (antes do popup de boas-vindas quando os dois se aplicam).
 - **Só local:** painel HTTP em `127.0.0.1` com validação de Host/Origin; sem conta, sem telemetria.
 
 ## Configurações
@@ -158,7 +158,7 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.8.2 beta)
+## Limitações conhecidas (v0.8.3 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
 - **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).

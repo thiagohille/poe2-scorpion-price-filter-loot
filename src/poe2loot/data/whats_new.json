@@ -1,4 +1,24 @@
 {
+  "0.8.3": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Correção do aviso \"limite de consultas do GitHub atingido\" ao buscar atualizações: o app agora consulta a página pública de releases (e confere os arquivos por HEAD) em vez da API do GitHub, que sem login é limitada a 60 consultas por hora.",
+        "Quem está na v0.8.1 ou v0.8.2 e ainda vir o limite: aguarde cerca de 1 hora e tente de novo ou baixe a v0.8.3 manualmente nesta página; a partir da v0.8.3 as próximas atualizações voltam a funcionar sozinhas.",
+        "Sons (15 opções), padrões NeverSink e demais recursos da v0.8.2 continuam iguais."
+      ],
+      "en": [
+        "Fixed the \"GitHub query limit reached\" message when checking for updates: the app now uses the public releases page (and HEAD checks on the assets) instead of the GitHub API, which is limited to 60 unauthenticated requests per hour.",
+        "If you are on v0.8.1 or v0.8.2 and still hit the limit: wait about 1 hour and try again, or download v0.8.3 manually from this page; from v0.8.3 on, future updates work automatically again.",
+        "Sounds (15 options), NeverSink defaults and all other v0.8.2 features remain unchanged."
+      ],
+      "es": [
+        "Corregido el aviso \"límite de consultas de GitHub alcanzado\" al buscar actualizaciones: la app ahora usa la página pública de releases (y comprobaciones HEAD de los archivos) en lugar de la API de GitHub, limitada a 60 consultas por hora sin inicio de sesión.",
+        "Si estás en v0.8.1 o v0.8.2 y aún ves el límite: espera cerca de 1 hora e inténtalo de nuevo o descarga la v0.8.3 manualmente desde esta página; desde la v0.8.3 las próximas actualizaciones vuelven a funcionar solas.",
+        "Los sonidos (15 opciones), los valores por defecto de NeverSink y el resto de novedades de la v0.8.2 siguen iguales."
+      ]
+    }
+  },
   "0.8.2": {
     "date": "2026-12-28",
     "highlights": {

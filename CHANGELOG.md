@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.3] - 2026-12-28 (public beta)
+
+- **Fixed "limit of GitHub queries reached" (`limite de consultas do GitHub atingido`) when checking for updates:** the updater no longer relies on the unauthenticated GitHub REST API (`api.github.com`, limited to 60 requests/hour per IP). `fetch_latest_release` now resolves the latest release through the public `https://github.com/<repo>/releases/latest` redirect (reading the tag from the final `/releases/tag/<tag>` URL), verifies both release assets and reads the exact `.exe` size with `HEAD` requests on the download URLs (`Content-Length`), and only calls the API as a fallback if the public page fails unexpectedly. `published_at` is read from the release page (best effort).
+- **Error handling preserved:** 404 -> no public release; 403/429 -> friendly rate-limit message (only if both public page and API fallback are limited); missing asset, invalid tag, invalid repository and out-of-GitHub download URLs keep their clear errors. The "the release is a draft/prerelease" message remains on the API fallback.
+- **Users on v0.8.1/v0.8.2:** their built-in updater still uses the API; if it is rate-limited, wait for the window to reset (about 1 hour) or download v0.8.3 manually from the Releases page. From v0.8.3 on, update checks no longer consume the API quota.
+- `whats_new.json` gained a **0.8.3** entry (PT/EN/ES); READMEs, user guides and version bumped to 0.8.3; **156 tests passing** (`tests/test_updater.py` covers the public-page flow without API calls, API fallback, asset validation, rate-limit errors and invalid tags).
+
+[0.8.3]: ../../releases/tag/v0.8.3
+
 ## [0.8.2] - 2026-12-28 (public beta)
 
 - **New sound pack — NeverSink's Filter for PoE 2 custom sounds (MIT):** notification sounds now come from NeverSink's PoE 2 filter sound pack (`(STYLE) CUSTOMSOUNDS` folder, pinned upstream commit `1fc5b3ab99644388263fc991f832d9fac24a1f5d`; audio tags album "Lootfilter Pingy", artist "Vestige Ouroboros"; MIT License, Copyright (c) 2026 NeverSink). The 9 original MP3s are bundled untouched in `src/poe2loot/data/sounds/upstream/` and decoded unchanged to 44.1 kHz 16-bit stereo WAV (`src/poe2loot/data/sounds/ns_*.wav`); license/source files live beside them and in `THIRD_PARTY_NOTICES.md`.

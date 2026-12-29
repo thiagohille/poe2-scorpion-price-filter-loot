@@ -1,9 +1,14 @@
 """Atualização automática via GitHub Releases e notas "What's new" por versão.
 
 Fluxo principal (executável PyInstaller onefile no Windows):
-1. consulta `GET /repos/{repo}/releases/latest` no GitHub e compara a versão;
-2. baixa o asset `ScorpioNPriceFilterLoot.exe` + `.exe.sha256`, confere o SHA-256;
-3. gera um script PowerShell que aguarda o processo atual encerrar, troca o `.exe`
+1. consulta a última release pela página pública
+   (`GET https://github.com/{repo}/releases/latest`, que redireciona para
+   `/releases/tag/<tag>`) e confirma os assets com `HEAD` nas URLs de download —
+   sem usar a API do GitHub, que sem token é limitada a 60 consultas/hora por IP
+   (a API fica apenas como fallback se a página pública falhar de forma inesperada);
+2. compara a versão;
+3. baixa o asset `ScorpioNPriceFilterLoot.exe` + `.exe.sha256`, confere o SHA-256;
+4. gera um script PowerShell que aguarda o processo atual encerrar, troca o `.exe`
    (com backup `.old` para rollback) e inicia a nova versão.
 
 As notas de versão ficam em `data/whats_new.json` (embutido no executável).
@@ -22,7 +27,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, unquote, urlparse
 
 DEFAULT_REPO = "thiagohille/poe2-scorpion-price-filter-loot"
 EXE_ASSET_NAME = "ScorpioNPriceFilterLoot.exe"
@@ -99,6 +104,7 @@ def _open_url(
     *,
     timeout: float = 15.0,
     headers: Mapping[str, str] | None = None,
+    method: str = "GET",
 ) -> Any:
     """Abertura HTTP isolada para permitir mock em testes."""
     request_headers = {
@@ -107,7 +113,7 @@ def _open_url(
     }
     if headers:
         request_headers.update(headers)
-    request = urllib.request.Request(url, headers=request_headers)
+    request = urllib.request.Request(url, headers=request_headers, method=method)
     return urllib.request.urlopen(request, timeout=timeout)  # noqa: S310 - URLs https validadas
 
 
@@ -128,9 +134,102 @@ def _validate_asset_url(url: str, repo: str) -> str:
     return parsed.geturl()
 
 
-def fetch_latest_release(repo: str = DEFAULT_REPO, *, timeout: float = 15.0) -> dict[str, Any]:
-    """Consulta a última release pública do GitHub e devolve metadados do .exe + .sha256."""
-    repo = _validate_repo(repo)
+def _http_error_to_update_error(exc: urllib.error.HTTPError, *, missing_message: str) -> UpdateError:
+    if exc.code == 404:
+        return UpdateError(missing_message)
+    if exc.code in (403, 429):
+        return UpdateError("limite de consultas do GitHub atingido; tente novamente mais tarde")
+    return UpdateError(f"GitHub respondeu HTTP {exc.code}")
+
+
+def _fetch_latest_release_web(repo: str, *, timeout: float = 15.0) -> dict[str, Any]:
+    """Consulta a última release pela página pública do GitHub (sem a API limitada).
+
+    1. `GET https://github.com/{repo}/releases/latest` redireciona para a tag mais recente;
+    2. confirma os assets com `HEAD` nas URLs de download e lê o tamanho exato do .exe
+       pelo `Content-Length` — nenhuma chamada a `api.github.com` é feita.
+    """
+    html_headers = {"Accept": "text/html,application/xhtml+xml"}
+    latest_url = f"https://github.com/{repo}/releases/latest"
+    try:
+        with _open_url(latest_url, timeout=timeout, headers=html_headers) as response:
+            final_url = str(getattr(response, "geturl", lambda: "")() or "")
+            page = response.read(2_000_000)
+    except urllib.error.HTTPError as exc:
+        raise _http_error_to_update_error(exc, missing_message="nenhuma release pública encontrada no GitHub") from exc
+    except UpdateError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise UpdateError(f"falha ao consultar o GitHub: {exc}") from exc
+
+    parsed = urlparse(final_url)
+    prefix = f"/{repo}/releases/tag/"
+    if parsed.scheme != "https" or parsed.netloc.lower() != "github.com":
+        raise UpdateError("resposta inesperada do GitHub ao consultar a última release")
+    if not parsed.path.lower().startswith(prefix.lower()):
+        raise UpdateError("nenhuma release pública encontrada no GitHub")
+    tag = unquote(parsed.path[len(prefix) :]).strip("/")
+    if not tag or "/" in tag:
+        raise UpdateError("não foi possível identificar a última release no GitHub")
+    latest = tag[1:] if tag.lower().startswith("v") else tag
+    try:
+        parse_version(latest)
+    except ValueError as exc:
+        raise UpdateError(f"tag de release inválida: {tag!r}") from exc
+
+    quoted_tag = quote(tag, safe="")
+    exe_url = _validate_asset_url(f"https://github.com/{repo}/releases/download/{quoted_tag}/{EXE_ASSET_NAME}", repo)
+    sha_url = _validate_asset_url(
+        f"https://github.com/{repo}/releases/download/{quoted_tag}/{SHA_ASSET_NAME}", repo
+    )
+    asset_size = 0
+    try:
+        with _open_url(
+            exe_url, timeout=timeout, headers={"Accept": "application/octet-stream"}, method="HEAD"
+        ) as response:
+            headers = getattr(response, "headers", None)
+            length = headers.get("Content-Length") if headers is not None else None
+            if length is not None:
+                try:
+                    asset_size = int(length)
+                except (TypeError, ValueError):
+                    asset_size = 0
+        with _open_url(
+            sha_url, timeout=timeout, headers={"Accept": "application/octet-stream"}, method="HEAD"
+        ):
+            pass
+    except urllib.error.HTTPError as exc:
+        raise _http_error_to_update_error(
+            exc, missing_message="a release não contém o executável e o arquivo .sha256"
+        ) from exc
+    except UpdateError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise UpdateError(f"falha ao consultar o GitHub: {exc}") from exc
+    if asset_size > MAX_EXE_BYTES:
+        raise UpdateError("executável da release maior que o limite permitido")
+
+    published_at = ""
+    text = page.decode("utf-8", "replace") if isinstance(page, (bytes, bytearray)) else str(page)
+    match = re.search(r'datetime="([^"]+)"', text)
+    if match:
+        published_at = match.group(1)
+    return {
+        "repo": repo,
+        "latest_version": latest,
+        "tag": tag,
+        "name": tag,
+        "html_url": f"https://github.com/{repo}/releases/tag/{quoted_tag}",
+        "published_at": published_at,
+        "exe_url": exe_url,
+        "sha_url": sha_url,
+        "asset_size": asset_size,
+        "checked_at": _now_iso(),
+    }
+
+
+def _fetch_latest_release_api(repo: str, *, timeout: float = 15.0) -> dict[str, Any]:
+    """Fallback via API do GitHub (`/releases/latest`); sujeito ao limite de 60 req/h sem token."""
     api_url = f"https://api.github.com/repos/{repo}/releases/latest"
     try:
         with _open_url(
@@ -140,11 +239,7 @@ def fetch_latest_release(repo: str = DEFAULT_REPO, *, timeout: float = 15.0) -> 
         ) as response:
             raw = response.read(2_000_000)
     except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            raise UpdateError("nenhuma release pública encontrada no GitHub") from exc
-        if exc.code == 403:
-            raise UpdateError("limite de consultas do GitHub atingido; tente novamente mais tarde") from exc
-        raise UpdateError(f"GitHub respondeu HTTP {exc.code}") from exc
+        raise _http_error_to_update_error(exc, missing_message="nenhuma release pública encontrada no GitHub") from exc
     except UpdateError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -191,6 +286,28 @@ def fetch_latest_release(repo: str = DEFAULT_REPO, *, timeout: float = 15.0) -> 
         "asset_size": asset_size,
         "checked_at": _now_iso(),
     }
+
+
+def fetch_latest_release(repo: str = DEFAULT_REPO, *, timeout: float = 15.0) -> dict[str, Any]:
+    """Consulta a última release pública do GitHub e devolve metadados do .exe + .sha256.
+
+    Usa primeiro a página pública (`github.com/{repo}/releases/latest` + HEAD nos assets),
+    que não consome o limite de 60 consultas/hora da API do GitHub. Só recorre à API
+    como fallback se a página pública falhar por motivo inesperado.
+    """
+    repo = _validate_repo(repo)
+    try:
+        return _fetch_latest_release_web(repo, timeout=timeout)
+    except UpdateError as exc:
+        web_error = exc
+    try:
+        return _fetch_latest_release_api(repo, timeout=timeout)
+    except UpdateError as exc:
+        # Se a API falhou pelo limite mas a página pública falhou por outro motivo,
+        # mostra o erro da página pública (mais informativo que "limite atingido").
+        if "limite de consultas" in str(exc) and "limite de consultas" not in str(web_error):
+            raise web_error from exc
+        raise
 
 
 def check_for_update(current_version: str, repo: str = DEFAULT_REPO, *, timeout: float = 15.0) -> dict[str, Any]:
