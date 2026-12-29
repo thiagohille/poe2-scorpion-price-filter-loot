@@ -357,7 +357,7 @@ class AppState:
             "sound_complete_kind": DEFAULT_COMPLETE_KIND,
             "sound_alert": True,
             "sound_alert_kind": DEFAULT_ALERT_KIND,
-            "sound_defaults_version": 3,
+            "sound_defaults_version": 4,
             "welcome_hidden": False,
         }
 
@@ -388,6 +388,10 @@ class AppState:
                 ):
                     if isinstance(loaded.get(key), bool):
                         merged[key] = loaded[key]
+                try:
+                    saved_sound_version = int(loaded.get("sound_defaults_version") or 0)
+                except (TypeError, ValueError):
+                    saved_sound_version = 0
                 for key in (
                     "sound_medium_kind",
                     "sound_high_kind",
@@ -396,9 +400,14 @@ class AppState:
                     "sound_complete_kind",
                     "sound_alert_kind",
                 ):
-                    # Sons antigos (síntese própria ou chaves removidas) não existem
-                    # mais no catálogo NeverSink e caem automaticamente no padrão do evento.
-                    merged[key] = normalize_sound_kind(loaded.get(key), str(merged[key]))
+                    value = normalize_sound_kind(loaded.get(key), str(merged[key]))
+                    # Antes da v4 os 6 sons classicos (sparkle/medium/tritone/bell/podium/
+                    # champion) eram a sintese propria. Quem os tinha salvos recebe o novo
+                    # padrao NeverSink na primeira carga; depois de salvar na v4, escolhas
+                    # explicitas dos classicos (agora opcionais) sao preservadas.
+                    if saved_sound_version < 4 and not value.startswith("ns_"):
+                        value = str(merged[key])
+                    merged[key] = value
                 volume = loaded.get("sound_volume")
                 if isinstance(volume, (int, float)):
                     merged["sound_volume"] = max(0.0, min(1.0, float(volume)))

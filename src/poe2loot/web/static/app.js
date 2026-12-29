@@ -1,7 +1,7 @@
 const TIER_KEYS = ["junk", "medium", "high", "unknown", "pending"];
 const $ = (id) => document.getElementById(id);
 const THEMES = ["scorpion", "ember", "ivory", "obsidian"];
-const SOUND_KINDS = ["ns_veryvaluable", "ns_maybevaluable", "ns_uniques", "ns_currency", "ns_highmaps", "ns_maps", "ns_chancing", "ns_leveling", "ns_placeholder"];
+const SOUND_KINDS = ["ns_veryvaluable", "ns_maybevaluable", "ns_uniques", "ns_currency", "ns_highmaps", "ns_maps", "ns_chancing", "ns_leveling", "ns_placeholder", "sparkle", "medium", "tritone", "bell", "podium", "champion"];
 const SOUND_SELECT_IDS = ["setSoundHighKind", "setSoundMidKind", "setSoundCompleteKind", "setSoundAlertKind", "setSoundRankKind", "setSoundChampionKind"];
 let state = null;
 let settingsDirty = false;
