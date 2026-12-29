@@ -1,4 +1,24 @@
 {
+  "0.8.8": {
+    "date": "2026-12-29",
+    "highlights": {
+      "pt-BR": [
+        "Corrigido o modo de teste/headless: agora ele não observa o clipboard, não toca nenhum som e não processa itens pendentes ao abrir. Instâncias de teste silenciosas não podem mais soar nem rodar em segundo plano.",
+        "Instância única global por usuário: uma segunda cópia do app (mesmo em outra pasta) não cria outro observador invisível; ela apenas abre o painel existente e encerra.",
+        "Encerramento mais robusto: se o processo pai do PyInstaller for encerrado no Gerenciador de Tarefas, o processo filho também encerra; falha do WebView2 não deixa mais loop invisível; logs registram início/encerramento. O ranking da liga não muda nesta versão (modelo de preço v5 continua)."
+      ],
+      "en": [
+        "Fixed test/headless mode: it no longer watches the clipboard, plays any sound or processes pending items on startup. Silent test instances can no longer make noise or run in the background.",
+        "Global single instance per user: a second app copy (even in another folder) no longer creates another invisible watcher; it just opens the existing panel and exits.",
+        "More robust shutdown: if the PyInstaller parent process is ended from Task Manager, the child process also exits; WebView2 failure no longer leaves an invisible loop; logs record startup/shutdown. The league podium is unchanged in this version (pricing model v5 continues)."
+      ],
+      "es": [
+        "Corregido el modo de prueba/headless: ya no observa el portapapeles, no reproduce ningún sonido ni procesa objetos pendientes al abrir. Las instancias de prueba silenciosas ya no pueden sonar ni ejecutarse en segundo plano.",
+        "Instancia única global por usuario: una segunda copia de la app (incluso en otra carpeta) ya no crea otro observador invisible; solo abre el panel existente y se cierra.",
+        "Cierre más robusto: si el proceso padre de PyInstaller se cierra desde el Administrador de tareas, el proceso hijo también se cierra; un fallo de WebView2 ya no deja un bucle invisible; los registros guardan inicio/cierre. El podio de la liga no cambia en esta versión (el modelo de precio v5 continúa)."
+      ]
+    }
+  },
   "0.8.7": {
     "date": "2026-12-29",
     "highlights": {

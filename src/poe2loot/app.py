@@ -258,9 +258,11 @@ class Pricer(threading.Thread):
 
 
 class AppState:
-    def __init__(self, cfg: AppConfig) -> None:
+    def __init__(self, cfg: AppConfig, *, muted: bool = False) -> None:
         self.cfg = cfg
         self.base_dir = APP_DIR
+        # Modo de teste/headless: silencioso (nenhum som disparado, nem por timers pendentes).
+        self.muted = bool(muted) or os.environ.get("POE2LOOT_MUTE") == "1"
         db_path = Path(cfg.database.path)
         if not db_path.is_absolute():
             db_path = APP_DIR / db_path
@@ -309,6 +311,8 @@ class AppState:
         self._calibration_detected: tuple[int, int] | None = None
         self._pricer = Pricer(self)
         self._stop = threading.Event()
+        self._shutdown_lock = threading.Lock()
+        self._shutdown_done = False
         self._rates_auto_at: datetime = utcnow() + timedelta(minutes=RATES_AUTO_MINUTES)
         self._server: ThreadingHTTPServer | None = None
         self._http: RateLimitedHttp | None = None
@@ -823,7 +827,7 @@ class AppState:
             except Exception:  # noqa: BLE001
                 LOGGER.debug("falha no shutdown antes de atualizar", exc_info=True)
             time.sleep(0.5)
-            os._exit(0)
+            _force_exit(0)
         except Exception as exc:  # noqa: BLE001
             LOGGER.warning("falha ao instalar atualização: %s", exc)
             with self._update_lock:
@@ -909,7 +913,13 @@ class AppState:
             cursor = self.db.execute("DELETE FROM session_items WHERE session_id = ? AND tab = ?", (sid, str(page)))
             return int(cursor.rowcount or 0)
 
+    def _audio_enabled(self) -> bool:
+        """False em modo headless/mudo ou apos shutdown (evita sons tardios de timers)."""
+        return not self.muted and not self._stop.is_set()
+
     def play_tier_sound(self, tier: str) -> bool:
+        if not self._audio_enabled():
+            return False
         cfg = self.settings()
         if tier == "high":
             if not cfg.get("sound_high", True):
@@ -925,6 +935,8 @@ class AppState:
 
     def play_ranking_sound(self, event: str) -> bool:
         """Som de ranking histórico: `rank` (novo 2º/3º lugar) ou `champion` (novo Top 1 da liga)."""
+        if not self._audio_enabled():
+            return False
         cfg = self.settings()
         if event == "champion":
             if not cfg.get("sound_champion", True):
@@ -946,6 +958,8 @@ class AppState:
 
     def play_complete_sound(self) -> bool:
         """Toque único quando todas as análises pendentes da sessão terminam."""
+        if not self._audio_enabled():
+            return False
         cfg = self.settings()
         if not cfg.get("sound_complete", True):
             return False
@@ -960,6 +974,8 @@ class AppState:
 
     def play_alert_sound(self) -> bool:
         """Som de alerta quando algo não pode ser feito (ex.: item copiado com cliente fora do inglês)."""
+        if not self._audio_enabled():
+            return False
         cfg = self.settings()
         if not cfg.get("sound_alert", True):
             return False
@@ -991,6 +1007,8 @@ class AppState:
         return bool(cfg.get("sound_rank", True))
 
     def test_sound(self, kind: str) -> bool:
+        if not self._audio_enabled():
+            return False
         sound = normalize_sound_kind(kind, DEFAULT_MEDIUM_KIND)
         return play_sound(sound, float(self.settings().get("sound_volume", 0.8)), self.base_dir / "data" / "sounds")
 
@@ -2264,16 +2282,24 @@ class AppState:
             except Exception:  # noqa: BLE001
                 LOGGER.debug("watchdog de pendentes", exc_info=True)
 
-    def start(self) -> None:
+    def start(self, *, background: bool = True, process_pending: bool = True) -> None:
+        """Inicia threads de fundo; `background=False` (headless/testes) nao inicia pricer/watchdogs."""
         self._started = True
+        if not background:
+            return
         self._pricer.start()
-        for item_id, raw_text in self._pending_on_start:
-            self._pricer.enqueue(item_id, raw_text)
-        threading.Thread(target=self._pending_watchdog, daemon=True, name="pending-watchdog").start()
+        if process_pending:
+            for item_id, raw_text in self._pending_on_start:
+                self._pricer.enqueue(item_id, raw_text)
+            threading.Thread(target=self._pending_watchdog, daemon=True, name="pending-watchdog").start()
         threading.Thread(target=self._rates_auto_loop, daemon=True, name="rates-auto").start()
         threading.Thread(target=self._update_auto_loop, daemon=True, name="update-auto").start()
 
     def shutdown(self) -> None:
+        with self._shutdown_lock:
+            if self._shutdown_done:
+                return
+            self._shutdown_done = True
         self._stop.set()
         self._pricer.stop()
         if self._server is not None:
@@ -2456,6 +2482,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(state)
                 return
             elif route == "/api/sound/test":
+                if self.app.muted:
+                    self._json({"ok": False})
+                    return
                 kind = normalize_sound_kind(str(body.get("kind") or DEFAULT_MEDIUM_KIND), DEFAULT_MEDIUM_KIND)
                 volume = body.get("volume")
                 if isinstance(volume, (int, float)):
@@ -2533,9 +2562,10 @@ def run_tray(app: AppState, url: str) -> None:
             open_panel()
 
     def quit_app(icon: Any, item: Any) -> None:
+        LOGGER.info("saida solicitada pela bandeja (pid=%s)", os.getpid())
         app.shutdown()
         icon.stop()
-        os._exit(0)
+        _force_exit(0)
 
     def build_menu() -> Any:
         lang = app.language()
@@ -2567,7 +2597,77 @@ def run_tray(app: AppState, url: str) -> None:
 
     app._tray_rebuild = rebuild_menu
     app._tray_notify = notify_update
+    LOGGER.info("bandeja iniciada (pid=%s)", os.getpid())
     icon.run()
+
+
+def _tray_worker(app: AppState, url: str) -> None:
+    try:
+        run_tray(app, url)
+    except Exception:  # noqa: BLE001
+        LOGGER.exception("bandeja indisponivel; encerrando sem interface")
+
+
+def _start_tray_background(app: AppState, url: str) -> threading.Thread:
+    thread = threading.Thread(target=_tray_worker, args=(app, url), daemon=True, name="tray")
+    thread.start()
+    return thread
+
+
+def _force_exit(code: int = 0) -> None:
+    """Encerra o processo imediatamente (nao deixa threads do pythonnet/WebView2 segurarem o processo)."""
+    try:
+        logging.shutdown()
+    except Exception:  # noqa: BLE001
+        pass
+    os._exit(code)
+
+
+def _start_parent_watchdog(app: AppState) -> threading.Thread | None:
+    """No executavel PyInstaller onefile, encerra o filho se o bootloader pai for morto (ex.: Gerenciador de Tarefas)."""
+    if not FROZEN or sys.platform != "win32":
+        return None
+    parent_pid = os.getppid()
+    if parent_pid <= 0 or parent_pid == os.getpid():
+        return None
+
+    def watch() -> None:
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.restype = wintypes.HANDLE
+            kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            kernel32.WaitForSingleObject.restype = wintypes.DWORD
+            kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+            process_synchronize = 0x00100000
+            handle = kernel32.OpenProcess(process_synchronize, False, parent_pid)
+            if not handle:
+                LOGGER.debug("watchdog do pai: OpenProcess(%s) falhou", parent_pid)
+                return
+            try:
+                while not app._stop.is_set():
+                    result = kernel32.WaitForSingleObject(handle, 1000)
+                    if result == 0:
+                        LOGGER.warning(
+                            "processo pai (pid=%s) encerrado; finalizando app filho (pid=%s)", parent_pid, os.getpid()
+                        )
+                        app.shutdown()
+                        _force_exit(0)
+                        return
+                    if result == 0xFFFFFFFF:
+                        LOGGER.debug("watchdog do pai: WaitForSingleObject falhou")
+                        return
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:  # noqa: BLE001
+            LOGGER.debug("watchdog do processo pai indisponivel", exc_info=True)
+
+    thread = threading.Thread(target=watch, daemon=True, name="parent-watchdog")
+    thread.start()
+    return thread
 
 
 def run_native(app: AppState, url: str) -> None:
@@ -2590,10 +2690,11 @@ def run_native(app: AppState, url: str) -> None:
     app._webview_window = window
 
     def on_closed() -> None:
+        LOGGER.info("janela nativa fechada; encerrando processo (pid=%s)", os.getpid())
         try:
             app.shutdown()
         finally:
-            os._exit(0)
+            _force_exit(0)
 
     try:
         window.events.closed += on_closed
@@ -2613,21 +2714,88 @@ def find_config_path(explicit: str | None) -> Path:
     return Path("config.yaml")
 
 
-def _acquire_single_instance_lock() -> Any | None:
-    """Trava de instância única (arquivo travado em data/app.lock) — evita dois observadores no mesmo banco."""
+_INSTANCE_MUTEX_NAME = "Local\\ScorpioNPriceFilterLoot"
+_MUTEX_UNAVAILABLE = object()
+
+
+class _InstanceLock:
+    """Guarda o arquivo travado (data/app.lock) e o mutex global por sessao do Windows."""
+
+    def __init__(self, file_handle: Any, mutex_handle: Any | None = None) -> None:
+        self._file_handle = file_handle
+        self._mutex_handle = mutex_handle
+
+    def close(self) -> None:
+        if self._mutex_handle is not None:
+            try:
+                import ctypes
+
+                ctypes.windll.kernel32.CloseHandle(self._mutex_handle)
+            except Exception:  # noqa: BLE001
+                pass
+            self._mutex_handle = None
+        if self._file_handle is not None:
+            try:
+                self._file_handle.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self._file_handle = None
+
+
+def _acquire_instance_mutex() -> Any:
+    """Mutex nomeado por usuario: impede uma segunda copia (outra pasta/exe de teste) rodando invisivel."""
+    if sys.platform != "win32":
+        return _MUTEX_UNAVAILABLE
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateMutexW.restype = wintypes.HANDLE
+        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel32.CreateMutexW(None, False, _INSTANCE_MUTEX_NAME)
+        if not handle:
+            return _MUTEX_UNAVAILABLE
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            return None
+        return handle
+    except Exception:  # noqa: BLE001
+        LOGGER.debug("mutex global de instancia indisponivel", exc_info=True)
+        return _MUTEX_UNAVAILABLE
+
+
+def _acquire_single_instance_lock() -> _InstanceLock | None:
+    """Trava de instancia unica: arquivo em data/app.lock + mutex nomeado do Windows (qualquer pasta)."""
+    handle = None
     try:
         import msvcrt
 
         lock_dir = APP_DIR / "data"
         lock_dir.mkdir(parents=True, exist_ok=True)
-        handle = open(lock_dir / "app.lock", "w", encoding="utf-8")
-        handle.write("lock")
-        handle.flush()
+        handle = open(lock_dir / "app.lock", "a+b")
+        handle.seek(0)
+        if handle.read(1) == b"":
+            handle.write(b"lock")
+            handle.flush()
         handle.seek(0)
         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        return handle
     except Exception:  # noqa: BLE001
+        if handle is not None:
+            try:
+                handle.close()
+            except Exception:  # noqa: BLE001
+                pass
         return None
+    mutex = _acquire_instance_mutex()
+    if mutex is None:
+        try:
+            handle.close()
+        except Exception:  # noqa: BLE001
+            pass
+        return None
+    return _InstanceLock(handle, None if mutex is _MUTEX_UNAVAILABLE else mutex)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2636,14 +2804,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--browser", action="store_true", help="abre no navegador em vez da janela nativa WebView2")
-    parser.add_argument("--headless", action="store_true", help="sem bandeja/janela (para testes/servidor)")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="servidor local de testes: sem janela/bandeja, clipboard, sons ou processamento automatico",
+    )
     args = parser.parse_args(argv)
 
     config_path = find_config_path(args.config)
     cfg = load_config(config_path)
     instance_lock = _acquire_single_instance_lock()
     if instance_lock is None:
-        webbrowser.open(f"http://127.0.0.1:{args.port or cfg.web.port}/")
+        if not args.headless and not args.no_browser:
+            webbrowser.open(f"http://127.0.0.1:{args.port or cfg.web.port}/")
+        elif args.headless:
+            print("ScorpioN Price Filter Loot ja esta em execucao.", file=sys.stderr)
         return 0
     log_dir = APP_DIR / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -2652,14 +2827,29 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
         handlers=[logging.FileHandler(log_dir / "app.log", encoding="utf-8"), logging.StreamHandler()],
     )
-    app = AppState(cfg)
+    app = AppState(cfg, muted=args.headless)
     if args.port:
         app.port = args.port
     serve_http(app, app.port)
-    app.start()
-    ClipboardWatcher(app).start()
     url = f"http://127.0.0.1:{app.port}/"
-    LOGGER.info("Painel em %s — modo Manual (passivo). Ctrl+Alt+C copia o item sob o cursor.", url)
+    LOGGER.info(
+        "iniciando v%s pid=%s ppid=%s headless=%s args=%s",
+        __version__,
+        os.getpid(),
+        os.getppid(),
+        args.headless,
+        sys.argv[1:],
+    )
+    _start_parent_watchdog(app)
+    if args.headless:
+        app.start(background=False)
+        LOGGER.info(
+            "Painel de testes em %s - modo headless: sem clipboard, sem sons, sem processamento automatico.", url
+        )
+    else:
+        app.start(background=True, process_pending=True)
+        ClipboardWatcher(app).start()
+        LOGGER.info("Painel em %s — modo Manual (passivo). Ctrl+Alt+C copia o item sob o cursor.", url)
     use_native = False
     if not args.headless and not args.browser:
         try:
@@ -2670,26 +2860,34 @@ def main(argv: list[str] | None = None) -> int:
             use_native = False
     try:
         if args.headless:
-            while True:
-                time.sleep(1.0)
+            while not app._stop.wait(1.0):
+                pass
         elif use_native:
-            threading.Thread(target=run_tray, args=(app, url), daemon=True, name="tray").start()
+            tray_thread = _start_tray_background(app, url)
             try:
                 run_native(app, url)
+                LOGGER.info("janela nativa encerrada")
             except Exception:  # noqa: BLE001
-                LOGGER.exception("WebView2 indisponivel; abrindo no navegador")
+                LOGGER.exception("WebView2 indisponivel; abrindo no navegador (com bandeja)")
                 if not args.no_browser:
                     webbrowser.open(url)
-                while True:
-                    time.sleep(1.0)
+                # sem loop invisivel: permanece apenas enquanto a bandeja existir; se ela falhar, encerra
+                tray_thread.join()
         else:
             if not args.no_browser:
                 threading.Timer(0.8, lambda: webbrowser.open(url)).start()
-            run_tray(app, url)
+            try:
+                run_tray(app, url)
+                LOGGER.info("bandeja encerrada")
+            except Exception:  # noqa: BLE001
+                LOGGER.exception("bandeja indisponivel; encerrando")
     except KeyboardInterrupt:
-        pass
+        LOGGER.info("interrompido por teclado")
     finally:
         app.shutdown()
+    if not args.headless:
+        LOGGER.info("finalizando processo pid=%s", os.getpid())
+        _force_exit(0)
     return 0
 
 

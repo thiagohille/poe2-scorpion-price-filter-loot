@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.7` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.8` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -612,7 +612,7 @@ Opções de linha de comando (para diagnóstico/desenvolvimento):
 .\ScorpioNPriceFilterLoot.exe --browser                 # abre o painel no navegador padrão em vez do WebView2
 .\ScorpioNPriceFilterLoot.exe --port 8799               # usa outra porta local (padrão 8765)
 .\ScorpioNPriceFilterLoot.exe --config C:\caminho\config.yaml
-.\ScorpioNPriceFilterLoot.exe --headless --no-browser   # sem janela/bandeja (servidor local, testes)
+.\ScorpioNPriceFilterLoot.exe --headless --no-browser   # teste isolado/silencioso: sem janela/bandeja, clipboard, sons ou pendentes automáticos
 ```
 
 CLI de desenvolvimento (com o ambiente Python instalado):
@@ -650,7 +650,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.7 (beta público).
+- **Versão deste guia:** v0.8.8 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

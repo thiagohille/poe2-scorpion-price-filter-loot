@@ -3,6 +3,17 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.8] - 2026-12-29 (public beta)
+
+- **Root-cause investigation of the "ghost background app" (sounds after closing):** the two background processes seen in the task list (no window/tray, still pricing items and playing sounds) were **test/smoke instances launched during validation from temporary folders**. The smoke command copied `poe2loot.db` without its WAL file, so the copy rolled back to an older snapshot with 24 pending session items; the exe was launched with `--headless --no-browser`, which still started `ClipboardWatcher`, the pricing worker, automatic pending processing and sounds (`data/sounds`), and was started twice (07:27 UTC and 07:31 UTC) while the user's real app was closed. A separate test confirmed that killing the PyInstaller bootloader parent in Task Manager leaves the Python child running (API still alive), and that a WebView2 failure fell into an invisible `while True` loop.
+- **Headless/test mode is now silent and isolated:** `--headless` does not start the clipboard watcher, does not start the pricing worker/pending watchdog/rates/update loops, does not auto-process pending items and mutes every sound path (including delayed timers and the test-sound route). New `scripts/smoke_test.py` runs the exe from a temp folder with a fresh DB (or a consistent SQLite backup via the backup API, including WAL), uses `--headless`, waits for `/api/state` and kills the process tree.
+- **Single instance hardened:** in addition to `data/app.lock`, a per-session Windows named mutex (`Local\ScorpioNPriceFilterLoot`) blocks a second copy even from another folder/exe (a headless second copy exits silently without opening a browser). The lock file is opened in append mode instead of truncating it.
+- **Shutdown/lifecycle hardened:** added a PyInstaller parent-process watchdog (if the bootloader parent is killed, the child shuts down and exits); `run_native` fallback no longer uses an invisible infinite loop (it opens the browser and stays only while the tray thread exists, or exits); tray failures are logged and exit; `AppState.shutdown()` is idempotent and stops audio; all exit paths use a hard `_force_exit`; startup/shutdown/window-close/headless events are logged with PID/PPID/version.
+- **Not a pricing change:** `PRICING_MODEL_VERSION` stays `5`; the league podium is not reset again by this patch (podium model v4 → v5 reset remains as in v0.8.7).
+- **Tests:** 175 passing — new `tests/test_lifecycle.py` (muted app, shutdown silences timers, idempotent shutdown, headless start without workers/pending pricing, global single-instance lock, second-instance headless behavior); ruff/mypy/JS clean.
+
+[0.8.8]: ../../releases/tag/v0.8.8
+
 ## [0.8.7] - 2026-12-29 (public beta)
 
 - **Pricing audit fixes (Dusk Ram / Torment Club and Gale Road / Veteran Sabatons):**
