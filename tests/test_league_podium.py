@@ -25,7 +25,7 @@ def _insert_item(
     tier: str = "medium",
     session_id: int | None = None,
     status: str = "done",
-    pricing_version: str | None = "4",
+    pricing_version: str | None = "5",
 ) -> int:
     sid = session_id or app.current_session_id()
     valuation_json = (
@@ -189,7 +189,7 @@ def test_seed_podium_history_ignores_old_pricing_models(tmp_path: Path) -> None:
             120.0,
             tier="high",
             session_id=session_id,
-            pricing_version="4",
+            pricing_version="5",
         )
         app._seed_podium_history()
         assert [entry["name"] for entry in app.podium_history_top()] == ["New Mid"]
@@ -209,7 +209,7 @@ def test_pricing_model_change_clears_podium_history_and_reseeds_current_only(tmp
             4170.0,
             tier="high",
             session_id=session_id,
-            pricing_version="2",
+            pricing_version="4",
         )
         app.db.execute(
             "INSERT OR REPLACE INTO podium_history(league, fingerprint, name, base_type, rarity, tier, estimated_ex, "
@@ -226,20 +226,20 @@ def test_pricing_model_change_clears_podium_history_and_reseeds_current_only(tmp
                 NOW,
             ),
         )
-        app.set_state_value("podium_model_version", "3")
+        app.set_state_value("podium_model_version", "4")
     finally:
         app.shutdown()
 
     reopened = _make_app(tmp_path)
     try:
-        # modelo mudou (3 -> 4): pódio antigo é apagado e não é re-semeado com itens de modelos antigos
+        # modelo mudou (4 -> 5): pódio antigo é apagado e não é re-semeado com itens do modelo anterior
         assert reopened.podium_history_top() == []
-        assert reopened.get_state_value("podium_model_version") == "4"
+        assert reopened.get_state_value("podium_model_version") == "5"
         reopened._seed_podium_history()
         assert reopened.podium_history_top() == []
         session_id = reopened.current_session_id()
         _insert_item(
-            reopened, "fresh", "Fresh Relic", "Emerald", 80.0, tier="medium", session_id=session_id, pricing_version="4"
+            reopened, "fresh", "Fresh Relic", "Emerald", 80.0, tier="medium", session_id=session_id, pricing_version="5"
         )
         reopened._seed_podium_history()
         assert [entry["name"] for entry in reopened.podium_history_top()] == ["Fresh Relic"]

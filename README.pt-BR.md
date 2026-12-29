@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.6-blue" alt="Versão 0.8.6">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.7-blue" alt="Versão 0.8.7">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="Licença MIT">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passivo-9146ff" alt="100% manual e passivo">
   <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -98,7 +98,7 @@ Os Termos de Uso da GGG (cláusula de software de terceiros/automação, conheci
 
 - **Stashes por sessão:** a sessão nasce com a Stash 1 (mapa 12×12); `+` adiciona Stash 2, 3… com as abas rolando dentro de uma faixa fixa (os botões de ação não se deslocam); **Limpar stash** esvazia só a stash ativa; **Nova sessão** (na barra das stashes e em Itens capturados) volta à Stash 1 mantendo o ranking da liga.
 - **Mapa + rankings + itens:** mapa 12×12 com artes oficiais limpas, pódios **Top 3 da Liga** (histórico) e **Top 3 da Sessão**, tabela compacta com ícone de faixa, preço sugerido (Ex / Chaos / Div), radar de confiança e link direto para o Trade.
-- **Confiança:** baixa = menos de 5 anúncios válidos após a limpeza anti-price-fixer; alta = 10+ anúncios válidos com faixa p25–p75 ≤ 50% da mediana; média nos demais casos. Commodities com taxa de referência do PoE2Scout são sempre alta.
+- **Confiança:** baixa = menos de 5 anúncios válidos após a limpeza anti-price-fixer ou preços muito dispersos (faixa p25–p75 maior que a mediana); alta = 10+ anúncios válidos com faixa p25–p75 ≤ 50% da mediana; média nos demais casos. Commodities com taxa de referência do PoE2Scout são sempre alta.
 - **Câmbio:** chips de Divine / Chaos / Exalted com ícones oficiais; atualizado **ao abrir o app** e automaticamente a cada **15 minutos** (`↻ Atualizar` também funciona).
 - **Temas:** Scorpion (roxo + azul neon, padrão), Ember, Marfim e Obsidiana — pré-visualização ao vivo nas Configurações, persistido localmente.
 - **Idiomas (só interface):** Português (Brasil), English, Español. Nomes/bases/raridades dos itens ficam em inglês.
@@ -158,7 +158,7 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.8.6 beta)
+## Limitações conhecidas (v0.8.7 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
 - **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).

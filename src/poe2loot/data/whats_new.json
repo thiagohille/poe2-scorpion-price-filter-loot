@@ -1,4 +1,24 @@
 {
+  "0.8.7": {
+    "date": "2026-12-29",
+    "highlights": {
+      "pt-BR": [
+        "Precificação de raros corrigida após auditoria (Dusk Ram e Gale Road): o parser deixou de tratar linhas de propriedades da arma (Cold/Fire/Lightning Damage, Critical Hit Chance) como modificadores, e mods de leech agora priorizam vida (Leeches ... as Life) sobre mana nos filtros de busca.",
+        "Preços sugeridos muito mais realistas: o piso anti-price-fixer caiu de 25% para 2% da mediana (o IQR continua removendo iscas extremas), a faixa de defesa total foi ampliada para 75%–133% (inclui itens um pouco mais fortes, como Rune Spark 248/225) e amostras muito dispersas agora recebem confiança baixa.",
+        "Exemplos: Dusk Ram (Torment Club) caiu de 353 Ex para ~10 Ex; Gale Road (Veteran Sabatons) caiu de 44 Ex para ~8 Ex (lixo). O ranking da liga foi zerado automaticamente com o modelo de preço v5 para não misturar valores antigos."
+      ],
+      "en": [
+        "Rare pricing fixed after auditing Dusk Ram and Gale Road: the parser no longer treats weapon property lines (Cold/Fire/Lightning Damage, Critical Hit Chance) as modifiers, and leech mods now rank life leech above mana leech in search filters.",
+        "Suggested prices are far more realistic: the anti-price-fixer floor dropped from 25% to 2% of the median (IQR still removes extreme bait), the total-defence band widened to 75%–133% (including slightly stronger items such as Rune Spark 248/225), and very wide samples now get low confidence.",
+        "Examples: Dusk Ram (Torment Club) went from 353 Ex to ~10 Ex; Gale Road (Veteran Sabatons) went from 44 Ex to ~8 Ex (junk). The league podium was cleared automatically with pricing model v5 so old values are not mixed in."
+      ],
+      "es": [
+        "Precio de objetos raros corregido tras auditar Dusk Ram y Gale Road: el parser ya no trata las líneas de propiedades del arma (Cold/Fire/Lightning Damage, Critical Hit Chance) como modificadores, y los mods de leech ahora priorizan vida sobre maná en los filtros de búsqueda.",
+        "Los precios sugeridos son mucho más realistas: el piso anti-price-fixer bajó de 25% a 2% de la mediana (el IQR sigue eliminando cebos extremos), la banda de defensa total se amplió a 75%–133% (incluye objetos algo más fuertes como Rune Spark 248/225) y las muestras muy dispersas ahora reciben confianza baja.",
+        "Ejemplos: Dusk Ram (Torment Club) bajó de 353 Ex a ~10 Ex; Gale Road (Veteran Sabatons) bajó de 44 Ex a ~8 Ex (basura). El podio de la liga se borró automáticamente con el modelo de precio v5 para no mezclar valores antiguos."
+      ]
+    }
+  },
   "0.8.6": {
     "date": "2026-12-29",
     "highlights": {

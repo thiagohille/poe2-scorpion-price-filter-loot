@@ -124,10 +124,13 @@ class PricingSection(_Model):
     display_currencies: list[str] = Field(default_factory=lambda: ["exalted", "chaos", "divine"])
     strategy: Literal["balanced", "quick_sale", "patient"] = "balanced"
     similarity_ratio: float = Field(default=0.80, gt=0, le=1)
+    #: Faixa de defesa total para comparar raros (piso = valor*razão; teto = valor/razão).
+    defence_band_ratio: float = Field(default=0.75, gt=0, le=1)
     top_k_mods: int = Field(default=4, ge=1, le=10)
     min_samples: int = Field(default=5, ge=1)
     max_listing_age_days: int = Field(default=5, ge=1)
-    price_fixer_floor_ratio: float = Field(default=0.25, gt=0, lt=1)
+    #: Piso anti-price-fixer: descarta anúncios abaixo desta fração da mediana bruta.
+    price_fixer_floor_ratio: float = Field(default=0.02, gt=0, lt=1)
     outlier_iqr_factor: float = Field(default=1.5, gt=0)
     junk_below_exalted: float = Field(default=10.0, ge=0)
     high_from_divine: float = Field(default=1.0, gt=0)

@@ -664,6 +664,16 @@
      "type": "explicit"
     },
     {
+     "id": "explicit.stat_55876295",
+     "text": "Leeches #% of Physical Damage as Life",
+     "type": "explicit"
+    },
+    {
+     "id": "explicit.stat_669069897",
+     "text": "Leeches #% of Physical Damage as Mana",
+     "type": "explicit"
+    },
+    {
      "id": "explicit.stat_3714003708",
      "text": "#% increased Critical Damage Bonus for Attack Damage",
      "type": "explicit"

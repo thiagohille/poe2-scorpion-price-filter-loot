@@ -102,6 +102,11 @@ def test_rare_like_query_equipment_filters_and_defence_bands() -> None:
         "es": {"min": 40, "max": 63},
         "ward": {"min": 16, "max": 25},
     }
+    # Razão 0.75 (padrão do engine): inclui itens ~30% mais fortes (ex.: 248/225 vs 192/174).
+    gale = ParsedItem(item_class="Boots", defences={"armour": 192.0, "evasion": 174.0})
+    band = defence_equipment_filters(gale, 0.75)
+    assert band == {"ar": {"min": 144, "max": 256}, "ev": {"min": 130, "max": 232}}
+    assert band["ar"]["max"] >= 248 and band["ev"]["max"] >= 225
     # Sem defesas (anéis, amuletos, cintos, tablets) não adiciona filtro.
     assert defence_equipment_filters(ParsedItem(item_class="Rings")) == {}
     assert defence_equipment_filters(armour, 0) == {}

@@ -416,7 +416,7 @@ class PricingEngine:
         attempts: list[RareAttempt] = plan_rare_attempts(item_score, self._pricing)
         max_attempts = 1 + self._config.market.budget.max_relaxations_per_item
         attempts = attempts[:max_attempts]
-        defence_filters = defence_equipment_filters(item, self._pricing.similarity_ratio)
+        defence_filters = defence_equipment_filters(item, self._pricing.defence_band_ratio)
 
         # Fases da busca: raros com base conhecida comparam primeiro com a MESMA base
         # (`type`, sem `category`) e só caem para a categoria ampla se a base não tiver

@@ -305,9 +305,9 @@ Compact table with columns: **Tier · Item · Suggested price · Confidence · T
 - **Item:** 64×64 thumbnail + name (rarity colour), base/rarity/ilvl and `Stash N · (col,row) · WxH`.
 - **Suggested price:** value in the display currency (Ex below 1 Div, Div from 1 Div up) + equivalents in Ex/Chaos/Div + p25–p75 range (when there is a sample).
 - **Confidence:** 3-dot radar + label:
-  - 🟢🟢🟢 **High**: 10+ valid listings and spread `(p75−p25)/median ≤ 0.5` (or a commodity priced from the PoE2Scout reference rate);
-  - 🟡🟡⚪ **Medium**: 5+ valid listings, but fewer than 10 or spread > 0.5;
-  - 🔴⚪⚪ **Low**: fewer than 5 valid listings after cleanup;
+  - 🟢🟢🟢 **High**: 10+ valid listings and spread `(p75−p25)/median ≤ 0.5` (or a commodity priced from the PoE2Scout reference rate);
+  - 🟡🟡⚪ **Medium**: 5+ valid listings with spread between 0.5 and 1.0;
+  - 🔴⚪⚪ **Low**: fewer than 5 valid listings after cleanup or spread > 1.0 (very wide price spread);
   - `—` for pending items. Hover for the explanation.
 - **Trade:** “abrir Trade ↗” link opening the official filtered Trade search for that item.
 - Items with no price appear as **No price** (⚪) with the reason (e.g. unconvertible barter currency, no listings).
@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.6` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.7` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -335,19 +335,19 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 The suggested price is a **statistical estimate** based on real official Trade listings, not a guaranteed sale value. The Trade shows **asking prices** (active listings), not completed sales; so the app cleans the sample and suggests a **sell-through price** nearer the lower third of the range instead of the typical asking median.
 
-1. **Item identification:** the English parser extracts class, rarity, name, base, ilvl, properties, requirements and modifiers (including tiers and roll ranges). For magic/normal items without a base line, the catalog infers the base from the name.
+1. **Item identification:** the English parser extracts class, rarity, name, base, ilvl, properties (including weapon physical/elemental damage and critical hit chance, which are not treated as mods), requirements and modifiers (including tiers and roll ranges). For magic/normal items without a base line, the catalog infers the base from the name.
 2. **Query building:** the engine picks a strategy per family:
-   - **unique** (name + base, then base); **rare** (same base type first — `type` + rarity + mods with per-slot weights and ~80% similarity — with a total-defence band of ~80%–125% for armour pieces; only falls back to the broad category if the same base has no usable listings); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
+   - **unique** (name + base, then base); **rare** (same base type first — `type` + rarity + mods with per-slot weights and ~80% similarity; life leech outweighs mana leech on weapons — with a total-defence band of ~75%–133% for armour pieces; only falls back to the broad category if the same base has no usable listings); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
 3. **Fetching:** Trade2 search (online status, price ascending, collapse by account) and up to 2 batches of 10 listings (cheapest first).
 4. **Anti-price-fixer / suspicious-listing cleanup:**
    - collapses listings by seller (keeps the cheapest listing per account);
    - ignores listings older than **5 days** when there is enough recent sample (otherwise keeps them with a note);
    - removes outliers by IQR × 1.5 (trimming both very low bait listings and unrealistic high asks);
-   - applies a **25% of raw median** floor to drop absurd lowball bait listings (e.g. 1 Ex on a 100 Ex item).
+   - applies a **2% of raw median** floor to drop absurd lowball bait listings (e.g. 1 Ex on a 100 Ex item) without discarding legitimate cheap asks on low-value items; IQR × 1.5 still removes extreme outliers.
 5. **Suggested price (`balanced` strategy, default):** `price = p25 + 25% × (median − p25)` of the clean sample. Instead of the median (typical asking price), the app starts at **p25** and climbs only a quarter of the way to the median. In tight markets (p25 close to median) the value stays near the median; in wide markets (many stale/optimistic listings) it lands in the lower third, ahead of the competition, improving real sell-through. `quick_sale` uses p25 and `patient` uses p75 (configurable in `config.yaml`).
 6. **p25–p75 range:** these are the 25th and 75th percentiles of the **clean listing sample** (25% of valid listings are below p25 and 25% are above p75) — the real market spread, not an invented margin. Use it to choose between selling fast (near p25), fair (suggested) or waiting (near p75).
 7. **Conversion:** base currency is Exalted; the session exchange rate (PoE2Scout) converts to Chaos and Divine; values = 1 Divine are displayed in Divine, below that in Exalted, with equivalents in all three currencies.
-8. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations.
+8. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations: high (10+ listings and spread ≤ 0.5), medium (5+ and spread ≤ 1.0) or low (fewer than 5 listings or spread > 1.0).
 9. **Failures / no price:** barter-currency listings (e.g. `waystone-10`) are not converted → **No price**; items without enough listings also show **No price**, with the reason.
 
 > **Important:** PoE 2 prices move fast (especially at league start). Use the **abrir Trade** button to review current listings before selling or buying.
@@ -650,7 +650,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.6 (public beta).
+- **This guide version:** v0.8.7 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

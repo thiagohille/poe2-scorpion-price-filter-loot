@@ -102,6 +102,30 @@ def test_plan_rare_attempts_only_base_when_no_usable_mods(clipboard_dir: Path) -
     assert attempts[0].stat_filters == []
 
 
+def test_weapon_leech_prioritizes_life_over_mana_and_ignores_property_lines(
+    clipboard_dir: Path, stats_index: StatsIndex
+) -> None:
+    item = parse_clipboard((clipboard_dir / "rare_mace_dusk_ram.txt").read_text(encoding="utf-8"), stats_index)
+    assert len(item.explicit_mods) == 4
+    score = score_item(item, slot="weapon")
+    assert [(entry.modifier.stat_id, entry.contribution) for entry in score.ranked] == [
+        ("explicit.stat_1037193709", 8.0),
+        ("explicit.stat_55876295", 6.0),
+        ("explicit.stat_669069897", 3.0),
+    ]
+    assert all(entry.modifier.stat_id for entry in score.ranked)
+    assert all("Damage:" not in entry.modifier.text for entry in score.ranked)
+    selected = select_query_mods(score, top_k=2, similarity_ratio=0.6)
+    assert [(stat_filter.stat_id, stat_filter.min_value) for _, stat_filter in selected] == [
+        ("explicit.stat_1037193709", 10.0),
+        ("explicit.stat_55876295", 5.0),
+    ]
+    life_leech = Modifier(kind=ModifierKind.EXPLICIT, text="Leeches 9.4% of Physical Damage as Life", values=[9.4])
+    mana_leech = Modifier(kind=ModifierKind.EXPLICIT, text="Leeches 6.71% of Physical Damage as Mana", values=[6.71])
+    assert classify_mod_categories(life_leech) == {"life_leech"}
+    assert classify_mod_categories(mana_leech) == {"mana_leech"}
+
+
 def test_value_factor_and_categories() -> None:
     assert value_factor({"movement_speed"}, [30.0]) == 1.5
     assert value_factor({"movement_speed"}, [25.0]) == 1.25

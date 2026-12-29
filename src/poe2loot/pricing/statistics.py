@@ -10,7 +10,10 @@ from datetime import datetime
 from poe2loot.models.valuation import Confidence, Tier
 
 #: Versão do modelo de precificação; valuations antigos sem esta versão não são reutilizados do cache.
-PRICING_MODEL_VERSION = "4"
+PRICING_MODEL_VERSION = "5"
+
+#: Acima desta dispersão (faixa p25-p75 / mediana) a amostra é larga demais para confiança média.
+MEDIUM_MAX_DISPERSION = 1.0
 
 #: Estratégia `balanced`: parte do p25 e sobe só 25% do caminho até a mediana.
 #: Anúncios são preços pedidos (não vendas); o terço inferior da faixa vende de fato.
@@ -73,7 +76,7 @@ def summarize_prices(
     now: datetime,
     min_samples: int = 5,
     max_listing_age_days: int = 5,
-    floor_ratio: float = 0.25,
+    floor_ratio: float = 0.02,
     iqr_factor: float = 1.5,
 ) -> CleanResult:
     """Limpa amostras (vendedor duplicado, idade, piso anti-fixer, IQR) e resume."""
@@ -169,6 +172,8 @@ def summarize_prices(
 
 def confidence_from_summary(summary: RobustSummary | None, *, min_samples: int = 5) -> Confidence:
     if summary is None or summary.n < min_samples:
+        return Confidence.LOW
+    if summary.dispersion > MEDIUM_MAX_DISPERSION:
         return Confidence.LOW
     if summary.n >= 2 * min_samples and summary.dispersion <= 0.5:
         return Confidence.HIGH

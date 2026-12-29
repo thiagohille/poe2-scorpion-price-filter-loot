@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.8.6-blue" alt="Version 0.8.6">
+  <img src="https://img.shields.io/badge/version-0.8.7-blue" alt="Version 0.8.7">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passive-9146ff" alt="100% manual and passive">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -98,7 +98,7 @@ GGG's Terms of Use (the third-party software/automation clause, commonly called 
 
 - **Stashes per session:** the session starts with Stash 1 (12×12 map); `+` adds Stash 2, 3… with the tabs scrolling inside a fixed lane (the action buttons never move); **Clear stash** empties only the active stash; **New session** (in the stash bar and in Captured items) resets to Stash 1 while keeping the league ranking.
 - **Map + rankings + items:** 12×12 map with official clean item art, **Top 3 of the League** (all-time) and **Top 3 of the Session** podiums, and a compact items table with tier icon, suggested price (Ex / Chaos / Div), confidence radar and direct Trade link.
-- **Confidence:** lower = fewer than 5 valid listings after anti-price-fixer cleanup; high = 10+ valid listings with p25–p75 spread ≤ 50% of the median; medium otherwise. PoE2Scout reference commodities are always high.
+- **Confidence:** low = fewer than 5 valid listings after anti-price-fixer cleanup, or a very wide spread (p25–p75 larger than the median); high = 10+ valid listings with p25–p75 spread ≤ 50% of the median; medium otherwise. PoE2Scout reference commodities are always high.
 - **Exchange rates:** Divine / Chaos / Exalted chips with official currency icons; refreshed **on app start** and automatically every **15 minutes** (`↻ Refresh` also works).
 - **Themes:** Scorpion (purple + neon blue, default), Ember, Ivory, Obsidian — live preview in Settings, persisted locally.
 - **Languages (UI only):** Português (Brasil), English, Español. Item names/bases/rarities stay in English.
@@ -158,7 +158,7 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.8.6 beta)
+## Known limitations (v0.8.7 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR, the app blocks with a **warning popup that must be acknowledged** (plus a system alert sound) asking you to switch the game to English — the item is not captured and prices are not parsed for other locales yet.
 - **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).

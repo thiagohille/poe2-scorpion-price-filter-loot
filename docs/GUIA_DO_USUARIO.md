@@ -305,9 +305,9 @@ Tabela compacta com colunas: **Faixa · Item · Preço sugerido · Confiança ·
 - **Item:** miniatura 64×64 + nome (cor de raridade), base/raridade/ilvl e `Stash N · (col,row) · WxH`.
 - **Preço sugerido:** valor na moeda de exibição (Ex abaixo de 1 Div, Div a partir de 1 Div) + equivalências em Ex/Chaos/Div + faixa p25–p75 (quando houver amostra).
 - **Confiança:** radar de 3 bolinhas + rótulo:
-  - 🟢🟢🟢 **Alta**: 10+ anúncios válidos e dispersão `(p75−p25)/mediana ≤ 0,5` (ou commodity com taxa de referência do PoE2Scout);
-  - 🟡🟡⚪ **Média**: 5+ anúncios válidos, mas menos de 10 ou dispersão > 0,5;
-  - 🔴⚪⚪ **Baixa**: menos de 5 anúncios válidos após a limpeza;
+  - 🟢🟢🟢 **Alta**: 10+ anúncios válidos e dispersão `(p75−p25)/mediana ≤ 0,5` (ou commodity com taxa de referência do PoE2Scout);
+  - 🟡🟡⚪ **Média**: 5+ anúncios válidos com dispersão entre 0,5 e 1,0;
+  - 🔴⚪⚪ **Baixa**: menos de 5 anúncios válidos após a limpeza ou dispersão > 1,0 (preços muito dispersos);
   - `—` para itens pendentes/sem confiança. Passe o mouse para ver a explicação.
 - **Trade:** botão/link **“abrir Trade ↗”** que abre a busca oficial filtrada para aquele item.
 - Itens sem preço aparecem com **Sem preço** (⚪) e o motivo (ex.: moeda de barter não convertível, sem anúncios, etc.).
@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.6` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.7` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -335,19 +335,19 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 O preço sugerido é uma **estimativa estatística** baseada em anúncios reais do Trade oficial, não um valor garantido de venda. O Trade mostra **preços pedidos** (anúncios ativos), não preços de vendas concluídas; por isso o app limpa a amostra e sugere um valor **para vender**, mais perto do terço inferior da faixa, em vez do preço de vitrine mediano.
 
-1. **Identificação do item:** o parser em inglês extrai classe, raridade, nome, base, ilvl, propriedades, requisitos e modificadores (incluindo tiers e faixas de rolagem). Para itens mágicos/normais sem linha de base, o catálogo tenta inferir a base pelo nome.
+1. **Identificação do item:** o parser em inglês extrai classe, raridade, nome, base, ilvl, propriedades (incluindo dano físico/elemental e chance de crítico da arma, que não são tratados como mods), requisitos e modificadores (incluindo tiers e faixas de rolagem). Para itens mágicos/normais sem linha de base, o catálogo tenta inferir a base pelo nome.
 2. **Montagem da busca:** o app escolhe a estratégia por família:
-   - **unique** (nome + base, depois base); **rare** (primeiro pela mesma base do item — `type` + raridade + modificadores com pesos por slot e similaridade de ~80% —, com faixa de defesa total de ~80%–125% para peças com defesa; só cai para a categoria ampla se a mesma base não tiver nenhum anúncio utilizável); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
+   - **unique** (nome + base, depois base); **rare** (primeiro pela mesma base do item — `type` + raridade + modificadores com pesos por slot e similaridade de ~80%; life leech pesa mais que mana leech em armas —, com faixa de defesa total de ~75%–133% para peças com defesa; só cai para a categoria ampla se a mesma base não tiver nenhum anúncio utilizável); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
 3. **Coleta:** busca no Trade2 (status online, ordenado por preço, colapso por conta) e baixa até 2 lotes de 10 anúncios (os mais baratos primeiro).
 4. **Limpeza anti-price-fixer / anúncios suspeitos:**
    - colapsa anúncios do mesmo vendedor (fica só o mais barato da conta);
    - ignora anúncios com mais de **5 dias** quando há amostra recente suficiente (senão mantém com aviso);
    - descarta outliers por IQR × 1,5 (corta tanto iscas muito baixas quanto pedidos irreais muito altos);
-   - aplica piso de **25% da mediana bruta** para descartar anúncios-isca absurdamente baixos (ex.: 1 Ex num item de 100 Ex).
+   - aplica piso de **2% da mediana bruta** para descartar anúncios-isca absurdamente baixos (ex.: 1 Ex num item de 100 Ex) sem derrubar anúncios baratos legítimos de itens de baixo valor; o IQR × 1,5 continua removendo outliers extremos.
 5. **Preço sugerido (estratégia `balanced`, padrão):** `preço = p25 + 25% × (mediana − p25)` da amostra limpa. Em vez de usar a mediana (preço pedido típico), o app começa no **p25** e sobe só um quarto do caminho até a mediana. Em mercados apertados (p25 perto da mediana) o valor fica praticamente na mediana; em mercados dispersos (muitos anúncios parados/otimistas) fica no terço inferior, à frente da concorrência, aumentando a chance real de venda. `quick_sale` usa p25 e `patient` usa p75 (configuráveis em `config.yaml`).
 6. **Faixa p25–p75:** são os percentis 25 e 75 da **amostra limpa** de anúncios (25% dos anúncios válidos ficam abaixo do p25 e 25% acima do p75) — é a dispersão real do mercado, não uma margem inventada. Use-a para escolher entre vender rápido (perto do p25), justo (sugerido) ou esperar (perto do p75).
 7. **Conversão:** moeda base Exalted; o câmbio da sessão (PoE2Scout) converte para Chaos e Divine; valores = 1 Divine são exibidos em Divine, abaixo disso em Exalted, com equivalências nas três moedas.
-8. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca.
+8. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca: alta (10+ anúncios e dispersão ≤ 0,5), média (5+ e dispersão ≤ 1,0) ou baixa (menos de 5 anúncios ou dispersão > 1,0).
 9. **Falhas / sem preço:** anúncios em moedas de barter (ex.: `waystone-10`) não são convertidos → o item fica **Sem preço**; itens sem anúncios suficientes também. O motivo aparece junto ao item.
 
 > **Importante:** preços de PoE 2 mudam rápido (especialmente no começo de liga). Use o botão **abrir Trade** para conferir os anúncios atuais antes de vender ou comprar.
@@ -650,7 +650,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.6 (beta público).
+- **Versão deste guia:** v0.8.7 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

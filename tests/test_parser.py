@@ -136,6 +136,35 @@ def test_uncut_support_gem(clipboard_dir: Path) -> None:
     assert item.stack_size == 1
 
 
+def test_weapon_damage_and_crit_properties_are_not_mods(clipboard_dir: Path, stats_index: StatsIndex) -> None:
+    item = parse_clipboard(_read(clipboard_dir, "rare_mace_dusk_ram.txt"), stats_index)
+    assert item.name == "Dusk Ram"
+    assert item.base_type == "Torment Club"
+    assert item.rarity == ItemRarity.RARE
+    assert item.family == ItemFamily.RARE_GEAR
+    assert item.slot == "weapon"
+    assert item.item_level == 68
+    assert item.weapon["physical_min"] == 41.0
+    assert item.weapon["physical_max"] == 69.0
+    assert item.weapon["elemental_min"] == 17.0
+    assert item.weapon["elemental_max"] == 32.0
+    assert item.weapon["crit_chance"] == 5.0
+    assert item.weapon["attacks_per_second"] == 1.45
+    assert "Cold Damage" in item.properties and "Critical Hit Chance" in item.properties
+    assert item.defences == {}
+    assert item.warnings == []
+    explicit = item.explicit_mods
+    assert len(explicit) == 4
+    assert [mod.stat_id for mod in explicit] == [
+        "explicit.stat_1037193709",
+        "explicit.stat_55876295",
+        "explicit.stat_1368271171",
+        "explicit.stat_669069897",
+    ]
+    assert not any("Damage:" in mod.text for mod in explicit)
+    assert [mod.tier for mod in explicit] == [6, 1, 4, 3]
+
+
 def test_real_advanced_boots_copy_from_game(clipboard_dir: Path, stats_index: StatsIndex) -> None:
     """Fixture copiada do jogo real via Ctrl+Alt+C (formato: '(Tier: N)', '+42(35-54)', linhas em branco)."""
     item = parse_clipboard(_read(clipboard_dir, "rare_boots_real_advanced.txt"), stats_index)

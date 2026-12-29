@@ -83,6 +83,8 @@ DEFAULT_WEIGHTS: dict[str, dict[str, float]] = {
         "gem_levels": 6.0,
         "spirit": 3.0,
         "attributes": 1.0,
+        "life_leech": 6.0,
+        "mana_leech": 3.0,
     },
     "offhand": {
         "defences": 5.0,
@@ -157,7 +159,12 @@ def classify_mod_categories(modifier: Modifier) -> set[str]:
         categories.add("critical")
     if "charm slot" in text:
         categories.add("charm_slots")
-    if "damage" in text:
+    if "leech" in text:
+        if "life" in text:
+            categories.add("life_leech")
+        elif "mana" in text:
+            categories.add("mana_leech")
+    if "damage" in text and "leech" not in text:
         categories.add("damage")
         if "adds" in text:
             categories.add("added_damage")

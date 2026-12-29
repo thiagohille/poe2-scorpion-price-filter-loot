@@ -20,8 +20,12 @@ PROPERTY_PREFIXES: tuple[str, ...] = (
     "quality:",
     "physical damage:",
     "elemental damage:",
+    "cold damage:",
+    "fire damage:",
+    "lightning damage:",
     "chaos damage:",
     "critical strike chance:",
+    "critical hit chance:",
     "attacks per second:",
     "reload time:",
     "armour:",
@@ -169,17 +173,17 @@ def _apply_property(key: str, value: str, item: ParsedItem) -> None:
             if low is not None and high is not None:
                 item.weapon["physical_min"] = low
                 item.weapon["physical_max"] = high
-    elif key == "elemental damage":
+    elif key in ("elemental damage", "cold damage", "fire damage", "lightning damage"):
         pairs = [(float(a.replace(",", "")), float(b.replace(",", ""))) for a, b in PAIR_RE.findall(value)]
         if pairs:
-            item.weapon["elemental_min"] = sum(a for a, _ in pairs)
-            item.weapon["elemental_max"] = sum(b for _, b in pairs)
+            item.weapon["elemental_min"] = item.weapon.get("elemental_min", 0.0) + sum(a for a, _ in pairs)
+            item.weapon["elemental_max"] = item.weapon.get("elemental_max", 0.0) + sum(b for _, b in pairs)
     elif key == "chaos damage":
         pair = PAIR_RE.search(value)
         if pair:
             item.weapon["chaos_min"] = float(pair.group(1).replace(",", ""))
             item.weapon["chaos_max"] = float(pair.group(2).replace(",", ""))
-    elif key == "critical strike chance":
+    elif key in ("critical strike chance", "critical hit chance"):
         number = _to_float(value)
         if number is not None:
             item.weapon["crit_chance"] = number

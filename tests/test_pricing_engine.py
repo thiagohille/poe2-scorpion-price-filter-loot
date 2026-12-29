@@ -107,7 +107,7 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     assert valuation.suggested_amount == 9.0
     assert valuation.suggested_currency == "exalted"
     assert valuation.suggested_text == "9 Exalted Orbs"
-    assert valuation.details["pricing_version"] == "4"
+    assert valuation.details["pricing_version"] == "5"
     assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
     assert valuation.samples_used == 5
     assert valuation.samples_total == 7
@@ -120,7 +120,7 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     assert query["query"]["filters"]["type_filters"]["filters"]["rarity"] == {"option": "unique"}
     assert query == valuation.query
     reasons = {quote.price_ex: quote.reason for quote in valuation.quotes if not quote.included}
-    assert reasons == {1.0: "below_floor", 200.0: "outlier_high"}
+    assert reasons == {1.0: "outlier_low", 200.0: "outlier_high"}
     assert engine.budget.searches_used == 1
     assert engine.budget.fetch_batches_used == 1
 
@@ -250,8 +250,8 @@ async def test_rare_ladder_relaxes_until_min_samples(
     assert fake.search_calls[1]["query"]["type"] == "Stealth Slippers"
     assert fake.search_calls[1]["query"]["filters"]["type_filters"]["filters"] == {"rarity": {"option": "rare"}}
     assert "category" not in fake.search_calls[1]["query"]["filters"]["type_filters"]["filters"]
-    # Santa com 412 de Evasion Rating -> faixa de defesa 329..515 (evita comparar com bases muito superiores)
-    expected_band = {"ev": {"min": 329, "max": 515}}
+    # Santa com 412 de Evasion Rating -> faixa de defesa 309..550 (75%..133%; evita bases muito superiores)
+    expected_band = {"ev": {"min": 309, "max": 550}}
     assert fake.search_calls[0]["query"]["filters"]["equipment_filters"]["filters"] == expected_band
     assert fake.search_calls[1]["query"]["filters"]["equipment_filters"]["filters"] == expected_band
     assert valuation.details["defence_filters"] == expected_band
@@ -272,7 +272,7 @@ async def test_rare_without_canonical_mods_uses_base_query_only(clipboard_dir: P
     query = fake.search_calls[0]
     assert query["query"]["type"] == "Silk Slippers"
     assert query["query"]["filters"]["type_filters"]["filters"] == {"rarity": {"option": "rare"}}
-    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"ev": {"min": 176, "max": 275}}
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"ev": {"min": 165, "max": 294}}
     assert "stats" not in query["query"]
     assert valuation.details["query_scope"] == "base_type"
 
@@ -291,7 +291,7 @@ async def test_rare_low_base_body_armour_uses_es_band(
     query = fake.search_calls[0]
     assert query["query"]["type"] == "Bone Raiment"
     assert query["query"]["filters"]["type_filters"]["filters"] == {"rarity": {"option": "rare"}}
-    expected_band = {"es": {"min": 84, "max": 133}}
+    expected_band = {"es": {"min": 79, "max": 142}}
     assert query["query"]["filters"]["equipment_filters"]["filters"] == expected_band
     assert valuation.details["defence_filters"] == expected_band
     assert valuation.details["query_scope"] == "base_type"
@@ -338,7 +338,7 @@ async def test_rare_category_fallback_only_when_base_has_no_listings(
         "category": {"option": "armour.boots"},
         "rarity": {"option": "rare"},
     }
-    assert fallback["query"]["filters"]["equipment_filters"]["filters"] == {"ev": {"min": 329, "max": 515}}
+    assert fallback["query"]["filters"]["equipment_filters"]["filters"] == {"ev": {"min": 309, "max": 550}}
     assert valuation.details["query_scope"] == "category"
 
 
@@ -356,6 +356,67 @@ async def test_rare_base_result_blocks_category_fallback_even_with_few_samples(
     assert valuation.estimated_ex == 20.0
     assert valuation.samples_used == 1
     assert valuation.confidence == Confidence.LOW
+    assert valuation.details["query_scope"] == "base_type"
+
+
+async def test_rare_dusk_ram_uses_canonical_weapon_mods_and_life_leech(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_mace_dusk_ram.txt"), stats_index)
+    assert item.warnings == []
+    assert item.weapon["elemental_min"] == 17.0 and item.weapon["elemental_max"] == 32.0
+    # 3 mods @80% e @70% sem anúncios válidos; o ladder relaxa para 2 mods @60% (cold + life leech).
+    scripts: list[list[Listing]] = [[], [], _prices([10.0, 11.0, 12.0, 13.0, 14.0])]
+    engine, fake = _engine(scripts, config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy == "rare:2 mods @ 60%"
+    assert valuation.relaxation_level == 2
+    assert valuation.estimated_ex == 11.25
+    assert valuation.details["score"] == 17.0
+    assert [entry["text"] for entry in valuation.details["top_mods"]] == [
+        "Adds 17 to 32 Cold Damage",
+        "Leeches 9.4% of Physical Damage as Life",
+        "Leeches 6.71% of Physical Damage as Mana",
+    ]
+    assert all(entry["stat_id"] for entry in valuation.details["top_mods"])
+    query = fake.search_calls[-1]
+    assert query["query"]["type"] == "Torment Club"
+    stats = query["query"]["stats"][0]["filters"]
+    assert [(entry["id"], entry["value"]["min"]) for entry in stats] == [
+        ("explicit.stat_1037193709", 10),
+        ("explicit.stat_55876295", 5),
+    ]
+    assert "equipment_filters" not in query["query"]["filters"]
+    assert valuation.details["query_scope"] == "base_type"
+
+
+async def test_rare_gale_road_boots_use_widened_defence_band(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_boots_gale_road.txt"), stats_index)
+    assert item.warnings == []
+    assert item.defences == {"armour": 192.0, "evasion": 174.0}
+    engine, fake = _engine([_prices([2.0, 3.0, 5.0, 10.0, 19.0])], config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy == "rare:4 mods @ 80%"
+    assert valuation.estimated_ex == 3.5  # p25=3 + 25% de (mediana 5 - 3)
+    query = fake.search_calls[0]
+    assert query["query"]["type"] == "Veteran Sabatons"
+    band = query["query"]["filters"]["equipment_filters"]["filters"]
+    assert band == {"ar": {"min": 144, "max": 256}, "ev": {"min": 130, "max": 232}}
+    # Um anúncio melhor (Rune Spark 248 Armour / 225 Evasion) fica dentro da faixa.
+    assert band["ar"]["max"] >= 248 and band["ev"]["max"] >= 225
+    stats = query["query"]["stats"][0]["filters"]
+    assert [(entry["id"], entry["value"]["min"]) for entry in stats] == [
+        ("explicit.stat_3299347043", 95),
+        ("explicit.stat_1671376347", 10),
+        ("explicit.stat_4220027924", 6),
+        ("explicit.stat_2451402625", 34),
+    ]
     assert valuation.details["query_scope"] == "base_type"
 
 
@@ -484,5 +545,7 @@ def test_pricing_section_defaults_match_rfc() -> None:
     assert section.high_from_divine == 1.0
     assert section.strategy == "balanced"
     assert section.similarity_ratio == 0.8
+    assert section.defence_band_ratio == 0.75
     assert section.min_samples == 5
     assert section.max_listing_age_days == 5
+    assert section.price_fixer_floor_ratio == 0.02

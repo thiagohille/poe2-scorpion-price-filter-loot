@@ -3,6 +3,19 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.7] - 2026-12-29 (public beta)
+
+- **Pricing audit fixes (Dusk Ram / Torment Club and Gale Road / Veteran Sabatons):**
+  - **Weapon properties are no longer parsed as mods:** the parser now recognizes `Cold Damage:`, `Fire Damage:`, `Lightning Damage:` and `Critical Hit Chance:` lines as item properties (weapon elemental damage and crit chance), instead of turning them into fake explicit modifiers without a `stat_id` (e.g. `Cold Damage: 17-32 (cold)` was duplicating `Adds 17 to 32 Cold Damage` in `top_mods` and warnings).
+  - **Leech mods ranked properly:** weapons now score `life_leech` above `mana_leech` (and leech lines no longer count as generic damage), so `Leeches 9.4% of Physical Damage as Life` is included in the query ladder instead of losing an alphabetical tie to mana leech. This moved Dusk Ram from a weak 2-mod query (`cold + mana leech`) to `cold + life leech` and from **353 Ex to ~10 Ex**.
+  - **Anti-price-fixer floor lowered from 25% to 2% of the raw median:** the high floor was discarding legitimate cheap asks on low-value items (e.g. 1–5 Ex listings on Gale Road, 1–3 chaos on Dusk Ram) and inflating the median. IQR × 1.5 still removes extreme low/high outliers and duplicate sellers are still collapsed. Gale Road went from **44 Ex to ~8 Ex** (junk).
+  - **Wider total-defence band:** `defence_band_ratio` (default **0.75**, i.e. 75%–133% of the item's total defence) replaces the fixed 0.80 ratio (80%–125%), so comparable items slightly stronger than the item are included (e.g. Rune Spark with 248 Armour / 225 Evasion now fits the band for Gale Road's 192/174); low bases still stay isolated from endgame bases (Bone Raiment 106 ES band is 79–142).
+  - **Wide samples get low confidence:** `confidence_from_summary` now returns **low** when `(p75−p25)/median > 1.0`, instead of calling very wide samples medium. UI tooltips (PT/EN/ES) and docs updated.
+  - **Pricing model v5 / podium reset:** `PRICING_MODEL_VERSION` bumped from `4` to `5`, so cached v4 valuations are recalculated on the next copy and `podium_history` is cleared once on the first start of v0.8.7 (then only v5 valuations seed the ranking — league ranking resets together with the pricing change).
+- **Validation:** live Trade tests on 2026-12-29: Dusk Ram **10.42 Ex** (16 valid of 20, low confidence, `rare:2 mods @ 60%`, Torment Club, cold + life leech) and Gale Road **8.45 Ex / junk** (11 valid of 18, low confidence, `rare:3 mods @ 70%`, Veteran Sabatons, defence band `ar 144..256` / `ev 130..232`). New fixtures `rare_mace_dusk_ram.txt` and `rare_boots_gale_road.txt` plus parser/scoring/statistics/engine/query tests; **168 tests passing**, ruff/mypy/JS clean.
+
+[0.8.7]: ../../releases/tag/v0.8.7
+
 ## [0.8.6] - 2026-12-29 (public beta)
 
 - **League podium reset with pricing model v4:** when the pricing model changes (upgrading to `PRICING_MODEL_VERSION = "4"`), `AppState` now clears `podium_history` once and stores `podium_model_version` in `app_state`, because old entries were computed with the unfair pre-v0.8.5 comparisons (mixed bases / inflated values).

@@ -1,0 +1,20 @@
+Item Class: Boots
+Rarity: Rare
+Gale Road
+Veteran Sabatons
+--------
+Armour: 192 (augmented)
+Evasion Rating: 174 (augmented)
+--------
+Requires: Level 65, 47 Str, 47 Dex
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Fencer's" (Tier: 5) — Armour, Evasion }
+43(43-55)% increased Armour and Evasion
+{ Prefix Modifier "Rotund" (Tier: 3) — Life }
++119(100-119) to maximum Life
+{ Suffix Modifier "of the Squall" (Tier: 7) — Elemental, Lightning, Resistance }
++13(11-15)% to Lightning Resistance
+{ Suffix Modifier "of the Seal" (Tier: 8) — Elemental, Cold, Resistance }
++8(6-10)% to Cold Resistance

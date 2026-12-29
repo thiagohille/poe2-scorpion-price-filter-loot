@@ -1,0 +1,22 @@
+Item Class: One Hand Maces
+Rarity: Rare
+Dusk Ram
+Torment Club
+--------
+Physical Damage: 41-69
+Cold Damage: 17-32 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+--------
+Requires: Level 61, 86 (augmented) Str
+--------
+Item Level: 68
+--------
+{ Prefix Modifier "Freezing" (Tier: 6) — Damage, Elemental, Cold, Attack }
+Adds 17(17-20) to 32(26-32) Cold Damage
+{ Suffix Modifier "of the Vampire" (Tier: 1) — Life, Physical, Attack }
+Leeches 9.4(9-9.9)% of Physical Damage as Life
+{ Suffix Modifier "of Consumption" (Tier: 4) — Mana }
+Gain 16(15-20) Mana per enemy killed
+{ Suffix Modifier "of the Arid" (Tier: 3) — Mana, Physical, Attack }
+Leeches 6.71(6-6.9)% of Physical Damage as Mana

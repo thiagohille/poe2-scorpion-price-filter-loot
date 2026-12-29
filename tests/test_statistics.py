@@ -46,7 +46,7 @@ def test_clean_drops_price_fixers_and_outliers() -> None:
     assert summary.raw_median_ex == 10.0
     assert summary.dispersion == pytest.approx(0.2)
     reasons = {sample.price_ex: reason for sample, reason in result.excluded}
-    assert reasons == {1.0: "below_floor", 100.0: "outlier_high"}
+    assert reasons == {1.0: "outlier_low", 100.0: "outlier_high"}
     assert sorted(sample.price_ex for sample in result.kept) == [8.0, 9.0, 10.0, 11.0, 12.0]
 
 
@@ -118,6 +118,22 @@ def test_confidence_levels() -> None:
     assert confidence_from_summary(summary(10, 0.6)) == Confidence.MEDIUM
     assert confidence_from_summary(summary(10, 0.5)) == Confidence.HIGH
     assert confidence_from_summary(summary(12, 0.2)) == Confidence.HIGH
+    assert confidence_from_summary(summary(5, 1.01)) == Confidence.LOW
+    assert confidence_from_summary(summary(12, 3.3)) == Confidence.LOW
+
+
+def test_low_price_market_keeps_cheap_asks_and_flags_wide_dispersion() -> None:
+    prices = [1.0, 1.0, 3.0, 5.0, 10.0, 21.8, 43.6, 109.0, 379.0, 379.0, 654.0]
+    samples = [_sample(price, f"s{i}") for i, price in enumerate(prices)]
+    result = summarize_prices(samples, now=NOW)
+    assert result.summary is not None
+    reasons = [reason for _, reason in result.excluded]
+    assert "below_floor" not in reasons
+    assert reasons == ["outlier_high"]
+    assert result.summary.p25_ex == pytest.approx(3.5)
+    assert result.summary.median_ex == pytest.approx(15.9)
+    assert choose_price(result.summary, "balanced") == pytest.approx(6.6)
+    assert confidence_from_summary(result.summary) == Confidence.LOW
 
 
 def test_choose_price_strategies() -> None:
