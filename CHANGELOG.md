@@ -3,6 +3,14 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.6] - 2026-12-29 (public beta)
+
+- **League podium reset with pricing model v4:** when the pricing model changes (upgrading to `PRICING_MODEL_VERSION = "4"`), `AppState` now clears `podium_history` once and stores `podium_model_version` in `app_state`, because old entries were computed with the unfair pre-v0.8.5 comparisons (mixed bases / inflated values).
+- **Seeding ignores old valuations:** `_seed_podium_history` only imports session items whose `valuation_json.details.pricing_version` equals the current `PRICING_MODEL_VERSION` (4), guarding malformed JSON with `json_valid`; old v2/v3 session items no longer repopulate the league ranking. New valuations on v0.8.5+ populate the podium normally.
+- **Tests:** 163 passing — new `test_seed_podium_history_ignores_old_pricing_models` and `test_pricing_model_change_clears_podium_history_and_reseeds_current_only`; existing podium tests use current-version valuations.
+
+[0.8.6]: ../../releases/tag/v0.8.6
+
 ## [0.8.5] - 2026-12-28 (public beta)
 
 - **Fixed rare pricing mixing different base types (second audit case: Wrath Knell, Wrath Sceptre):** rare gear queries now search the **same base type first** (`query.type` = item base type, no `category`) through the full mod ladder (4 mods @ 80% → 3 → 2 → base + rarity), and only fall back to the broad category (`armour.chest`, `weapon.sceptre`, …) when the same base has **no usable listings at all**. A base with even a few real listings is priced from those instead of being overridden by a larger sample of other/endgame bases. The broad fallback keeps the total-defence band (v0.8.4) for armour pieces.

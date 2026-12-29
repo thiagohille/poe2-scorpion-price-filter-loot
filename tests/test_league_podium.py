@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from poe2loot.app import AppState
@@ -24,12 +25,16 @@ def _insert_item(
     tier: str = "medium",
     session_id: int | None = None,
     status: str = "done",
+    pricing_version: str | None = "4",
 ) -> int:
     sid = session_id or app.current_session_id()
+    valuation_json = (
+        json.dumps({"details": {"pricing_version": pricing_version}}) if pricing_version is not None else None
+    )
     cursor = app.db.execute(
         "INSERT INTO session_items(session_id, tab, tab_index, col, row, width, height, fingerprint, raw_text, name, "
-        "base_type, rarity, tier, status, estimated_ex, suggested_text, created_at, updated_at) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "base_type, rarity, tier, status, estimated_ex, suggested_text, valuation_json, created_at, updated_at) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             sid,
             "1",
@@ -47,6 +52,7 @@ def _insert_item(
             status,
             estimated_ex,
             f"{estimated_ex:g} Exalted Orbs" if estimated_ex is not None else None,
+            valuation_json,
             NOW,
             NOW,
         ),
@@ -159,3 +165,83 @@ def test_seed_podium_history_from_existing_sessions(tmp_path: Path) -> None:
         assert history[0]["estimated_ex"] == 80.0
     finally:
         app.shutdown()
+
+
+def test_seed_podium_history_ignores_old_pricing_models(tmp_path: Path) -> None:
+    app = _make_app(tmp_path)
+    try:
+        session_id = app.current_session_id()
+        _insert_item(
+            app,
+            "old-high",
+            "Old High",
+            "Stellar Amulet",
+            4170.0,
+            tier="high",
+            session_id=session_id,
+            pricing_version="2",
+        )
+        _insert_item(
+            app,
+            "new-mid",
+            "New Mid",
+            "Sapphire",
+            120.0,
+            tier="high",
+            session_id=session_id,
+            pricing_version="4",
+        )
+        app._seed_podium_history()
+        assert [entry["name"] for entry in app.podium_history_top()] == ["New Mid"]
+    finally:
+        app.shutdown()
+
+
+def test_pricing_model_change_clears_podium_history_and_reseeds_current_only(tmp_path: Path) -> None:
+    app = _make_app(tmp_path)
+    try:
+        session_id = app.current_session_id()
+        _insert_item(
+            app,
+            "legacy-high",
+            "Legacy High",
+            "Stellar Amulet",
+            4170.0,
+            tier="high",
+            session_id=session_id,
+            pricing_version="2",
+        )
+        app.db.execute(
+            "INSERT OR REPLACE INTO podium_history(league, fingerprint, name, base_type, rarity, tier, estimated_ex, "
+            "suggested_text, recorded_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (
+                app.current_league(),
+                "legacy-high",
+                "Legacy High",
+                "Stellar Amulet",
+                "Rare",
+                "high",
+                4170.0,
+                "10 Divine Orbs",
+                NOW,
+            ),
+        )
+        app.set_state_value("podium_model_version", "3")
+    finally:
+        app.shutdown()
+
+    reopened = _make_app(tmp_path)
+    try:
+        # modelo mudou (3 -> 4): pódio antigo é apagado e não é re-semeado com itens de modelos antigos
+        assert reopened.podium_history_top() == []
+        assert reopened.get_state_value("podium_model_version") == "4"
+        reopened._seed_podium_history()
+        assert reopened.podium_history_top() == []
+        session_id = reopened.current_session_id()
+        _insert_item(
+            reopened, "fresh", "Fresh Relic", "Emerald", 80.0, tier="medium", session_id=session_id, pricing_version="4"
+        )
+        reopened._seed_podium_history()
+        assert [entry["name"] for entry in reopened.podium_history_top()] == ["Fresh Relic"]
+    finally:
+        reopened.shutdown()

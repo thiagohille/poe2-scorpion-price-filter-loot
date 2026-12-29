@@ -297,6 +297,11 @@ class AppState:
         podium_cols = {r["name"] for r in self.db.fetchall("PRAGMA table_info(podium_history)")}
         if "raw_text" not in podium_cols:
             self.db.execute("ALTER TABLE podium_history ADD COLUMN raw_text TEXT")
+        # Pódio histórico é zerado quando o modelo de precificação muda (ex.: v4 na 0.8.5):
+        # entradas antigas foram calculadas com comparações injustas (bases diferentes etc.).
+        if self.get_state_value("podium_model_version", "") != PRICING_MODEL_VERSION:
+            self.db.execute("DELETE FROM podium_history")
+            self.set_state_value("podium_model_version", PRICING_MODEL_VERSION)
         self._lock = threading.RLock()
         self._probe = Win32WindowProbe()
         self._calibration_cache: dict[str, Any] = {}
@@ -1876,7 +1881,10 @@ class AppState:
                 "WHERE si.status = 'done' AND si.estimated_ex IS NOT NULL "
                 "AND COALESCE(si.tier, '') NOT IN ('', 'unknown') "
                 "AND COALESCE(si.fingerprint, '') <> '' "
-                "ORDER BY si.estimated_ex DESC, si.id DESC"
+                "AND (CASE WHEN json_valid(si.valuation_json) "
+                "THEN json_extract(si.valuation_json, '$.details.pricing_version') ELSE NULL END) = ? "
+                "ORDER BY si.estimated_ex DESC, si.id DESC",
+                (PRICING_MODEL_VERSION,),
             )
         except Exception:  # noqa: BLE001 - pódio histórico é opcional
             LOGGER.debug("não foi possível semear o pódio histórico", exc_info=True)

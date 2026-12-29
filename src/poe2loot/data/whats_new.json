@@ -1,4 +1,24 @@
 {
+  "0.8.6": {
+    "date": "2026-12-29",
+    "highlights": {
+      "pt-BR": [
+        "Pódio histórico da liga zerado automaticamente ao atualizar: os valores antigos foram calculados com o modelo de preço anterior (comparações injustas, antes da v0.8.5) e não competem mais no Top 3.",
+        "Novos itens copiados a partir de agora (modelo de preço v4) voltam a preencher o ranking normalmente; itens antigos das sessões não são reimportados.",
+        "O resto continua igual: 15 sons, atualização automática sem limite de API e preços por mesma base + faixa de defesa."
+      ],
+      "en": [
+        "League all-time podium cleared automatically on update: old entries were computed with the previous pricing model (unfair comparisons before v0.8.5) and no longer compete for the Top 3.",
+        "New items copied from now on (pricing model v4) populate the ranking normally again; old session items are not re-imported.",
+        "Everything else stays the same: 15 sounds, API-limit-free automatic updates and same-base + defence-band pricing."
+      ],
+      "es": [
+        "Podio histórico de la liga borrado automáticamente al actualizar: los valores antiguos se calcularon con el modelo de precio anterior (comparaciones injustas antes de la v0.8.5) y ya no compiten por el Top 3.",
+        "Los objetos nuevos copiados a partir de ahora (modelo de precio v4) vuelven a llenar el ranking normalmente; los objetos antiguos de las sesiones no se reimportan.",
+        "El resto sigue igual: 15 sonidos, actualización automática sin límite de API y precios por misma base + banda de defensa."
+      ]
+    }
+  },
   "0.8.5": {
     "date": "2026-12-28",
     "highlights": {
