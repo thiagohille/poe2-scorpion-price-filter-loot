@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.4` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.5` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -337,7 +337,7 @@ The suggested price is a **statistical estimate** based on real official Trade l
 
 1. **Item identification:** the English parser extracts class, rarity, name, base, ilvl, properties, requirements and modifiers (including tiers and roll ranges). For magic/normal items without a base line, the catalog infers the base from the name.
 2. **Query building:** the engine picks a strategy per family:
-   - **unique** (name + base, then base); **rare** (category/slot filters, rarity, mods with per-slot weights and ~80% similarity, plus a total-defence band of ~80%–125% of the item for armour pieces — Energy Shield, Armour, Evasion, Ward — so similar bases are compared); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
+   - **unique** (name + base, then base); **rare** (same base type first — `type` + rarity + mods with per-slot weights and ~80% similarity — with a total-defence band of ~80%–125% for armour pieces; only falls back to the broad category if the same base has no usable listings); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
 3. **Fetching:** Trade2 search (online status, price ascending, collapse by account) and up to 2 batches of 10 listings (cheapest first).
 4. **Anti-price-fixer / suspicious-listing cleanup:**
    - collapses listings by seller (keeps the cheapest listing per account);
@@ -650,7 +650,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.4 (public beta).
+- **This guide version:** v0.8.5 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

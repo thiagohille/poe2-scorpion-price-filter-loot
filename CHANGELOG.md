@@ -3,6 +3,16 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.5] - 2026-12-28 (public beta)
+
+- **Fixed rare pricing mixing different base types (second audit case: Wrath Knell, Wrath Sceptre):** rare gear queries now search the **same base type first** (`query.type` = item base type, no `category`) through the full mod ladder (4 mods @ 80% → 3 → 2 → base + rarity), and only fall back to the broad category (`armour.chest`, `weapon.sceptre`, …) when the same base has **no usable listings at all**. A base with even a few real listings is priced from those instead of being overridden by a larger sample of other/endgame bases. The broad fallback keeps the total-defence band (v0.8.4) for armour pieces.
+- **Audit details:** valuations now store `details.query_scope` (`base_type` or `category`) and `details.base_type` alongside `defence_filters`, mods and attempt label.
+- **Example corrected:** Wrath Knell (Wrath Sceptre, ilvl 68, 141 Spirit) had been priced at **2.3 Divine Orbs** (green) from five mixed high-end sceptres (Rattling/Shrine/Omen, ilvl 80–82, 2–5 div); cheap same-base listings (1 chaos / 20 chaos Wrath Sceptre, 1–4 Ex) had been dropped as old (>5 days) or below the price-fixer floor. Now the Wrath Sceptre base is queried directly; the same-base comparables drive the price (expected junk/cheap range, to be confirmed live).
+- **Pricing model v4 / cache:** `PRICING_MODEL_VERSION` bumped from `3` to `4`, so v3 cached valuations are ignored and recalculated on the next copy.
+- **Tests:** 161 passing — new fixture `rare_sceptre_wrath_knell.txt`, new engine tests `test_rare_wrath_sceptre_queries_same_base_not_category`, `test_rare_category_fallback_only_when_base_has_no_listings`, `test_rare_base_result_blocks_category_fallback_even_with_few_samples`; existing rare/tablet/cache tests updated for same-base queries and pricing version 4.
+
+[0.8.5]: ../../releases/tag/v0.8.5
+
 ## [0.8.4] - 2026-12-28 (public beta)
 
 - **Fixed rare armour overpricing from comparing different bases:** the rare-gear query only filtered category + rarity + mods, so a low-base item (e.g. **Empyrean Ward**, Bone Raiment, 106 Energy Shield) was matched against endgame bases (Vile Robe, Flowing Raiment, Sacramental Robe, 400+ ES, ilvl 79–83) just for sharing four mods — inflating its suggested price. Now `rare_like_query` accepts `equipment_filters` and the engine adds a **total-defence band** built from the parsed item defences (`defence_equipment_filters`: `armour`→`ar`, `evasion`→`ev`, `energy_shield`→`es`, `ward`→`ward`), with min = floor(value × similarity_ratio) and max = ceil(value / similarity_ratio) (80%–125% for the default 0.80 ratio). Jewellery, tablets and items without parsed defences are unchanged.

@@ -408,6 +408,8 @@ class PricingEngine:
         type_text: str | None,
         rarity: str | None,
         category: str | None = None,
+        *,
+        prefer_base_type: bool = False,
     ) -> Valuation:
         cfg = self._query_cfg
         item_score: ItemScore = score_item(item, self._pricing.weights)
@@ -416,32 +418,56 @@ class PricingEngine:
         attempts = attempts[:max_attempts]
         defence_filters = defence_equipment_filters(item, self._pricing.similarity_ratio)
 
+        # Fases da busca: raros com base conhecida comparam primeiro com a MESMA base
+        # (`type`, sem `category`) e só caem para a categoria ampla se a base não tiver
+        # nenhum anúncio utilizável — evita comparar uma base fraca (ex.: Bone Raiment,
+        # 106 ES) com bases de endgame (Vile Robe, 400+ ES) ou um Wrath Sceptre com
+        # sceptros caros de outras bases/ilvl alto.
+        phases: list[tuple[str | None, str | None, str]] = []
+        if prefer_base_type and type_text:
+            phases.append((type_text, None, "base_type"))
+            if category:
+                phases.append((None, category, "category"))
+        else:
+            phases.append((None if category else type_text, category, "category"))
+
         best: MarketResult | None = None
         best_level = 0
         best_label = attempts[0].label if attempts else ""
         best_mods = 0
-        for attempt in attempts:
-            if not self._budget.can_search():
-                if best is None:
-                    raise BudgetExhausted("orçamento de buscas da sessão esgotado")
-                break
-            query = rare_like_query(
-                None if category else type_text,
-                attempt.stat_filters,
-                category=category,
-                rarity=rarity,
-                status=cfg.status,
-                collapse=cfg.collapse_by_account,
-                equipment_filters=defence_filters or None,
-            )
-            result = await self._run_query(query, relaxation_level=attempt.level)
-            result.label = attempt.label
-            if self._is_better(result, best):
-                best = result
-                best_level = attempt.level
-                best_label = attempt.label
-                best_mods = len(attempt.stat_filters)
-            if result.summary is not None and result.summary.n >= self._pricing.min_samples:
+        best_scope = phases[0][2] if phases else "category"
+        budget_stop = False
+        for phase_index, (phase_type, phase_category, scope) in enumerate(phases):
+            if phase_index > 0 and best is not None and best.summary is not None:
+                break  # a mesma base já rendeu amostra válida; não mistura categorias
+            found_enough = False
+            for attempt in attempts:
+                if not self._budget.can_search():
+                    if best is None:
+                        raise BudgetExhausted("orçamento de buscas da sessão esgotado")
+                    budget_stop = True
+                    break
+                query = rare_like_query(
+                    phase_type,
+                    attempt.stat_filters,
+                    category=phase_category,
+                    rarity=rarity,
+                    status=cfg.status,
+                    collapse=cfg.collapse_by_account,
+                    equipment_filters=defence_filters or None,
+                )
+                result = await self._run_query(query, relaxation_level=attempt.level)
+                result.label = attempt.label
+                if self._is_better(result, best):
+                    best = result
+                    best_level = attempt.level
+                    best_label = attempt.label
+                    best_mods = len(attempt.stat_filters)
+                    best_scope = scope
+                if result.summary is not None and result.summary.n >= self._pricing.min_samples:
+                    found_enough = True
+                    break
+            if found_enough or budget_stop:
                 break
         if best is None:
             best = MarketResult(query={})
@@ -460,6 +486,8 @@ class PricingEngine:
             "attempt_label": best_label,
             "mods_matched": best_mods,
             "defence_filters": defence_filters,
+            "query_scope": best_scope,
+            "base_type": item.base_type or None,
         }
         return self._finalize(
             item, f"{strategy}:{best_label}", best, relaxation_level=best_level, extra_details=details
@@ -467,16 +495,24 @@ class PricingEngine:
 
     async def _price_rare_gear(self, item: ParsedItem) -> Valuation:
         category = category_for_item(item)
-        type_text = None if category else (item.base_type or item.name or None)
-        return await self._run_rare_like(item, "rare", type_text, "rare", category)
+        base_type = (item.base_type or "").strip() or None
+        return await self._run_rare_like(
+            item,
+            "rare",
+            base_type,
+            "rare",
+            category,
+            prefer_base_type=bool(base_type and category),
+        )
 
     async def _price_tablet(self, item: ParsedItem) -> Valuation:
+        category = category_for_item(item)
         return await self._run_rare_like(
             item,
             "tablet",
-            None,
+            None if category else (item.base_type or item.name or None),
             tablet_rarity_option(item),
-            "map.tablet",
+            category or "map.tablet",
         )
 
     async def _price_commodity(self, item: ParsedItem) -> Valuation:

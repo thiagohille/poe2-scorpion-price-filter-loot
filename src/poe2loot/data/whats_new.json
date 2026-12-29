@@ -1,4 +1,24 @@
 {
+  "0.8.5": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Precificação de raros corrigida de novo: a busca agora usa primeiro a MESMA base do item (ex.: Wrath Sceptre) em vez da categoria ampla (qualquer cétro), então um cétro de base/ilvl baixo não é mais comparado com cétros caros de outras bases (Rattling/Shrine/Omen, ilvl 80–82).",
+        "A categoria ampla só é usada se a mesma base não tiver anúncios utilizáveis; valores antigos em cache (pricing_version 3 ou menor) são recalculados ao copiar o item (pricing_version 4).",
+        "Ex.: Wrath Knell (Wrath Sceptre, 141 Spirit) tinha saído por 2,3 Div por causa de cinco cétros caros de outras bases; agora as comparações são de Wrath Sceptre."
+      ],
+      "en": [
+        "Rare item pricing fixed again: the search now uses the item's SAME base type first (e.g. Wrath Sceptre) instead of the broad category (any sceptre), so a low-base/low-ilvl sceptre is no longer compared with expensive sceptres of other bases (Rattling/Shrine/Omen, ilvl 80–82).",
+        "The broad category is only used when the same base has no usable listings; old cached values (pricing_version 3 or lower) are recalculated when the item is copied again (pricing_version 4).",
+        "Example: Wrath Knell (Wrath Sceptre, 141 Spirit) came out at 2.3 Div because of five expensive sceptres from other bases; now the comparables are Wrath Sceptres."
+      ],
+      "es": [
+        "Precio de objetos raros corregido de nuevo: la búsqueda ahora usa primero la MISMA base del objeto (p. ej. Wrath Sceptre) en lugar de la categoría amplia (cualquier cetro), así que un cetro de base/ilvl bajo ya no se compara con cetros caros de otras bases (Rattling/Shrine/Omen, ilvl 80–82).",
+        "La categoría amplia solo se usa si la misma base no tiene anuncios utilizables; los valores antiguos en caché (pricing_version 3 o menor) se recalculan al copiar el objeto de nuevo (pricing_version 4).",
+        "Ejemplo: Wrath Knell (Wrath Sceptre, 141 Spirit) salía a 2,3 Div por cinco cetros caros de otras bases; ahora las comparaciones son de Wrath Sceptre."
+      ]
+    }
+  },
   "0.8.4": {
     "date": "2026-12-28",
     "highlights": {

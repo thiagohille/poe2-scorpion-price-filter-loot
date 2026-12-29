@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.4` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.5` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -337,7 +337,7 @@ O preço sugerido é uma **estimativa estatística** baseada em anúncios reais 
 
 1. **Identificação do item:** o parser em inglês extrai classe, raridade, nome, base, ilvl, propriedades, requisitos e modificadores (incluindo tiers e faixas de rolagem). Para itens mágicos/normais sem linha de base, o catálogo tenta inferir a base pelo nome.
 2. **Montagem da busca:** o app escolhe a estratégia por família:
-   - **unique** (nome + base, depois base); **rare** (filtros por categoria/slot, raridade, modificadores com pesos por slot e similaridade de ~80% e, para peças com defesa, uma faixa de defesa total de ~80%–125% do item — ex.: Energy Shield, Armour, Evasion, Ward — para comparar bases parecidas); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
+   - **unique** (nome + base, depois base); **rare** (primeiro pela mesma base do item — `type` + raridade + modificadores com pesos por slot e similaridade de ~80% —, com faixa de defesa total de ~80%–125% para peças com defesa; só cai para a categoria ampla se a mesma base não tiver nenhum anúncio utilizável); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
 3. **Coleta:** busca no Trade2 (status online, ordenado por preço, colapso por conta) e baixa até 2 lotes de 10 anúncios (os mais baratos primeiro).
 4. **Limpeza anti-price-fixer / anúncios suspeitos:**
    - colapsa anúncios do mesmo vendedor (fica só o mais barato da conta);
@@ -650,7 +650,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.4 (beta público).
+- **Versão deste guia:** v0.8.5 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

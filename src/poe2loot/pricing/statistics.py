@@ -10,7 +10,7 @@ from datetime import datetime
 from poe2loot.models.valuation import Confidence, Tier
 
 #: Versão do modelo de precificação; valuations antigos sem esta versão não são reutilizados do cache.
-PRICING_MODEL_VERSION = "3"
+PRICING_MODEL_VERSION = "4"
 
 #: Estratégia `balanced`: parte do p25 e sobe só 25% do caminho até a mediana.
 #: Anúncios são preços pedidos (não vendas); o terço inferior da faixa vende de fato.
