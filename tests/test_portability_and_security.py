@@ -196,7 +196,7 @@ def test_localized_item_text_sets_notice_instead_of_silent_drop(
         state = app.get_state()
         assert state["notice"]["key"] == "noticeClientEnglish"
         assert state["counts"]["items"] == 0
-        # som de alerta padrão (Mapas de Alto Tier) é disparado junto com o aviso
+        # som de alerta padrão (Alarme) é disparado junto com o aviso
         assert played and played[-1][0] == "ns_highmaps"
         # respeita configuração: desligado não toca; som escolhido é usado
         app.update_settings({"sound_alert": False})

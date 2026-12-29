@@ -141,8 +141,8 @@ def test_default_sound_preset_and_legacy_migration(tmp_path: Path) -> None:
         DEFAULT_RANK_KIND,
     )
 
-    # padrões NeverSink: alto=Possível Valioso, médio=Moeda, concluído=Nivelamento,
-    # aviso=Mapas de Alto Tier, 2º/3º=Únicos, Top 1=Muito Valioso
+    # padrões NeverSink: alto=Tesouro, médio=Ouro, concluído=Varredura,
+    # aviso=Alarme, 2º/3º=Elite, Top 1=Lendário
     assert (
         DEFAULT_MEDIUM_KIND,
         DEFAULT_HIGH_KIND,
@@ -410,7 +410,7 @@ def test_complete_sound_on_last_pending_item(tmp_path: Path, monkeypatch: pytest
         # primeiro termina, ainda sobra 1 pendente -> não toca o som de conclusão
         app.save_valuation(ids[0], val, None)
         assert calls == []
-        # último pendente termina -> toca o toque padrão (ns_leveling = Nivelamento)
+        # último pendente termina -> toca o toque padrão (ns_leveling = Varredura)
         app.save_valuation(ids[1], val, None)
         assert calls == [("ns_leveling", 0.8)]
         # desligado ou som escolhido respeitado

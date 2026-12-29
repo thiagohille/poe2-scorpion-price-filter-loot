@@ -6,15 +6,15 @@ Pacote principal (padroes) - NeverSink's Filter for PoE 2, "Lootfilter Pingy"
 (44,1 kHz, estereo, 16-bit) foram decodificados sem alteracao dos MP3s
 originais em `data/sounds/upstream/` (ver `LICENSE-NeverSink.txt` e
 `SOURCES.txt`). Chaves e papeis no filtro:
-- `ns_veryvaluable`  : Muito Valioso (valor maximo, tier S) - padrao do Top 1
-- `ns_maybevaluable` : Possivel Valioso (alto valor, tier A) - padrao de alto valor
-- `ns_uniques`       : Unicos (valor notavel, tier B) - padrao do 2o/3o lugar
-- `ns_currency`      : Moeda (moedas comuns, tier C) - padrao de valor medio
-- `ns_highmaps`      : Mapas de Alto Tier - padrao de avisos do app
-- `ns_maps`          : Mapas (waystones comuns)
-- `ns_chancing`      : Base de Chance (bases para Orb of Chance)
-- `ns_leveling`      : Nivelamento (ping curto) - padrao de analises concluidas
-- `ns_placeholder`   : Placeholder (som de teste do pacote)
+- `ns_veryvaluable`  : Lendario (valor maximo, tier S) - padrao do Top 1
+- `ns_maybevaluable` : Tesouro (alto valor, tier A) - padrao de alto valor
+- `ns_uniques`       : Elite (valor notavel, tier B) - padrao do 2o/3o lugar
+- `ns_currency`      : Ouro (moedas comuns, tier C) - padrao de valor medio
+- `ns_highmaps`      : Alarme (waystones valiosos) - padrao de avisos do app
+- `ns_maps`          : Bussola (waystones comuns)
+- `ns_chancing`      : Sorte (bases para Orb of Chance)
+- `ns_leveling`      : Varredura (ping curto) - padrao de analises concluidas
+- `ns_placeholder`   : Sussurro (som de teste do pacote)
 
 Opcoes classicas opcionais (sintese propria em Python, sem arquivos externos;
 os 6 sons aprovados anteriormente): `sparkle` (Brilho), `medium` (Cristal),
