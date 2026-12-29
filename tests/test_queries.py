@@ -5,6 +5,7 @@ from pathlib import Path
 from poe2loot.market.queries import (
     build_query,
     commodity_query,
+    defence_equipment_filters,
     gem_query,
     rare_like_query,
     tablet_rarity_option,
@@ -77,6 +78,33 @@ def test_rare_like_query_without_mods_omits_stats() -> None:
     # Com type_text (fallback sem categoria) o campo `type` é usado.
     fallback = rare_like_query("Silk Slippers")
     assert fallback["query"]["type"] == "Silk Slippers"
+
+
+def test_rare_like_query_equipment_filters_and_defence_bands() -> None:
+    query = rare_like_query(
+        None,
+        category="armour.chest",
+        equipment_filters={"es": {"min": 84, "max": 133}},
+    )
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"es": {"min": 84, "max": 133}}
+    assert "equipment_filters" not in rare_like_query(None, category="armour.chest")["query"]["filters"]
+
+    # Faixa de defesa total em torno do item (80%..125%) para comparar bases parecidas.
+    armour = ParsedItem(item_class="Body Armours", defences={"energy_shield": 106.0})
+    assert defence_equipment_filters(armour, 0.8) == {"es": {"min": 84, "max": 133}}
+    hybrid = ParsedItem(
+        item_class="Body Armours",
+        defences={"armour": 200.0, "evasion": 150.0, "energy_shield": 50.0, "ward": 20.0},
+    )
+    assert defence_equipment_filters(hybrid, 0.8) == {
+        "ar": {"min": 160, "max": 250},
+        "ev": {"min": 120, "max": 188},
+        "es": {"min": 40, "max": 63},
+        "ward": {"min": 16, "max": 25},
+    }
+    # Sem defesas (anéis, amuletos, cintos, tablets) não adiciona filtro.
+    assert defence_equipment_filters(ParsedItem(item_class="Rings")) == {}
+    assert defence_equipment_filters(armour, 0) == {}
 
 
 def test_category_for_item_maps_gear_and_weapons() -> None:

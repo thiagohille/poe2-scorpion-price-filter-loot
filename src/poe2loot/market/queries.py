@@ -3,10 +3,39 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from math import ceil, floor
 from typing import Any
 
 from poe2loot.models.item import ItemRarity, ParsedItem
 from poe2loot.models.market import StatFilter
+
+#: Chaves de defesa em `ParsedItem.defences` -> filtros de `equipment_filters` do Trade2.
+DEFENCE_FILTER_KEYS: dict[str, str] = {
+    "armour": "ar",
+    "evasion": "ev",
+    "energy_shield": "es",
+    "ward": "ward",
+}
+
+
+def defence_equipment_filters(item: ParsedItem, ratio: float = 0.8) -> dict[str, dict[str, float]]:
+    """Faixa de defesa total (ex.: Energy Shield) em torno do item para achar bases parecidas.
+
+    Sem essa faixa, um raro de base fraca (ex.: Bone Raiment com 106 de Energy Shield)
+    entra na mesma busca de raros de bases de endgame (Vile Robe/Sacramental Robe com
+    400+ ES) só por compartilhar os mesmos modificadores, inflando o preço.
+    """
+    filters: dict[str, dict[str, float]] = {}
+    if not (0 < ratio <= 1):
+        return filters
+    for stat, key in DEFENCE_FILTER_KEYS.items():
+        value = float(item.defences.get(stat) or 0.0)
+        if value <= 0:
+            continue
+        low = max(1, floor(value * ratio))
+        high = max(low + 1, ceil(value / ratio))
+        filters[key] = {"min": low, "max": high}
+    return filters
 
 
 def _num(value: float) -> int | float:
@@ -171,6 +200,7 @@ def rare_like_query(
     rarity: str | None = "rare",
     status: str = "online",
     collapse: bool = True,
+    equipment_filters: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     return build_query(
         type_text=type_text,
@@ -179,6 +209,7 @@ def rare_like_query(
         stat_filters=stat_filters,
         status=status,
         collapse=collapse,
+        equipment_filters=equipment_filters,
     )
 
 

@@ -107,7 +107,7 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     assert valuation.suggested_amount == 9.0
     assert valuation.suggested_currency == "exalted"
     assert valuation.suggested_text == "9 Exalted Orbs"
-    assert valuation.details["pricing_version"] == "2"
+    assert valuation.details["pricing_version"] == "3"
     assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
     assert valuation.samples_used == 5
     assert valuation.samples_total == 7
@@ -252,6 +252,11 @@ async def test_rare_ladder_relaxes_until_min_samples(
         "category": {"option": "armour.boots"},
         "rarity": {"option": "rare"},
     }
+    # Santa com 412 de Evasion Rating -> faixa de defesa 329..515 (evita comparar com bases muito superiores)
+    expected_band = {"ev": {"min": 329, "max": 515}}
+    assert fake.search_calls[0]["query"]["filters"]["equipment_filters"]["filters"] == expected_band
+    assert fake.search_calls[1]["query"]["filters"]["equipment_filters"]["filters"] == expected_band
+    assert valuation.details["defence_filters"] == expected_band
     assert engine.budget.searches_used == 2
     assert engine.budget.fetch_batches_used == 2
 
@@ -271,7 +276,30 @@ async def test_rare_without_canonical_mods_uses_base_query_only(clipboard_dir: P
         "category": {"option": "armour.boots"},
         "rarity": {"option": "rare"},
     }
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"ev": {"min": 176, "max": 275}}
     assert "stats" not in query["query"]
+
+
+async def test_rare_low_base_body_armour_uses_es_band(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_body_armour_low_base.txt"), stats_index)
+    assert item.base_type == "Bone Raiment"
+    assert item.defences["energy_shield"] == 106.0
+    engine, fake = _engine([_prices([50.0, 55.0, 60.0, 65.0, 70.0])], config)
+    valuation = await engine.price(item)
+    assert valuation.strategy == "rare:4 mods @ 80%"
+    assert valuation.estimated_ex == 56.25  # [50..70] -> p25=55 + 25% de (60-55)
+    query = fake.search_calls[0]
+    assert query["query"]["filters"]["type_filters"]["filters"] == {
+        "category": {"option": "armour.chest"},
+        "rarity": {"option": "rare"},
+    }
+    expected_band = {"es": {"min": 84, "max": 133}}
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == expected_band
+    assert valuation.details["defence_filters"] == expected_band
+    assert valuation.details["mods_matched"] == 4
 
 
 async def test_waystone_uses_tier_query(clipboard_dir: Path, project_config_path: Path) -> None:
@@ -302,6 +330,8 @@ async def test_tablet_uses_rare_like_strategy(
         "category": {"option": "map.tablet"},
         "rarity": {"option": "rare"},
     }
+    assert "equipment_filters" not in query["query"]["filters"]
+    assert valuation.details["defence_filters"] == {}
     assert len(query["query"]["stats"][0]["filters"]) == 3
     assert valuation.details["slot"] == "generic"
 

@@ -13,6 +13,7 @@ from poe2loot.market.http import MarketError
 from poe2loot.market.queries import (
     category_for_item,
     commodity_query,
+    defence_equipment_filters,
     gem_query,
     rare_like_query,
     tablet_rarity_option,
@@ -413,6 +414,7 @@ class PricingEngine:
         attempts: list[RareAttempt] = plan_rare_attempts(item_score, self._pricing)
         max_attempts = 1 + self._config.market.budget.max_relaxations_per_item
         attempts = attempts[:max_attempts]
+        defence_filters = defence_equipment_filters(item, self._pricing.similarity_ratio)
 
         best: MarketResult | None = None
         best_level = 0
@@ -430,6 +432,7 @@ class PricingEngine:
                 rarity=rarity,
                 status=cfg.status,
                 collapse=cfg.collapse_by_account,
+                equipment_filters=defence_filters or None,
             )
             result = await self._run_query(query, relaxation_level=attempt.level)
             result.label = attempt.label
@@ -456,6 +459,7 @@ class PricingEngine:
             ],
             "attempt_label": best_label,
             "mods_matched": best_mods,
+            "defence_filters": defence_filters,
         }
         return self._finalize(
             item, f"{strategy}:{best_label}", best, relaxation_level=best_level, extra_details=details

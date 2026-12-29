@@ -1,8 +1,32 @@
-# Changelog
-
-All notable changes to **ScorpioN Price Filter Loot** are documented here.
-Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
-
+# Changelog
+
+
+
+
+
+
+
+All notable changes to **ScorpioN Price Filter Loot** are documented here.
+
+
+
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
+
+
+
+
+
+
+
+## [0.8.4] - 2026-12-28 (public beta)
+
+- **Fixed rare armour overpricing from comparing different bases:** the rare-gear query only filtered category + rarity + mods, so a low-base item (e.g. **Empyrean Ward**, Bone Raiment, 106 Energy Shield) was matched against endgame bases (Vile Robe, Flowing Raiment, Sacramental Robe, 400+ ES, ilvl 79–83) just for sharing four mods — inflating its suggested price. Now `rare_like_query` accepts `equipment_filters` and the engine adds a **total-defence band** built from the parsed item defences (`defence_equipment_filters`: `armour`→`ar`, `evasion`→`ev`, `energy_shield`→`es`, `ward`→`ward`), with min = floor(value × similarity_ratio) and max = ceil(value / similarity_ratio) (80%–125% for the default 0.80 ratio). Jewellery, tablets and items without parsed defences are unchanged.
+- **Explainability:** valuations now store `details.defence_filters` (e.g. `{"es": {"min": 84, "max": 133}}`) alongside the matched mods and attempt label, so audits can see the defence band used.
+- **Cache invalidation:** `PRICING_MODEL_VERSION` bumped from `2` to `3`; cached valuations with `pricing_version: 2` are ignored and recomputed on the next copy (previous sound/pricing fixes remain).
+- **Tests:** 158 passing — new `tests/test_pricing_engine.py::test_rare_low_base_body_armour_uses_es_band` (fixture `rare_body_armour_low_base.txt`, the Empyrean Ward copy), `tests/test_queries.py::test_rare_like_query_equipment_filters_and_defence_bands`; existing boot/tablet/cache tests assert the new defence bands and pricing version 3.
+
+[0.8.4]: ../../releases/tag/v0.8.4
+
 ## [0.8.3] - 2026-12-28 (public beta)
 
 - **Fixed "limit of GitHub queries reached" (`limite de consultas do GitHub atingido`) when checking for updates:** the updater no longer relies on the unauthenticated GitHub REST API (`api.github.com`, limited to 60 requests/hour per IP). `fetch_latest_release` now resolves the latest release through the public `https://github.com/<repo>/releases/latest` redirect (reading the tag from the final `/releases/tag/<tag>` URL), verifies both release assets and reads the exact `.exe` size with `HEAD` requests on the download URLs (`Content-Length`), and only calls the API as a fallback if the public page fails unexpectedly. `published_at` is read from the release page (best effort).
@@ -12,134 +36,509 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 [0.8.3]: ../../releases/tag/v0.8.3
 
-## [0.8.2] - 2026-12-28 (public beta)
-
-- **New sound pack — NeverSink's Filter for PoE 2 custom sounds (MIT):** notification sounds now come from NeverSink's PoE 2 filter sound pack (`(STYLE) CUSTOMSOUNDS` folder, pinned upstream commit `1fc5b3ab99644388263fc991f832d9fac24a1f5d`; audio tags album "Lootfilter Pingy", artist "Vestige Ouroboros"; MIT License, Copyright (c) 2026 NeverSink). The 9 original MP3s are bundled untouched in `src/poe2loot/data/sounds/upstream/` and decoded unchanged to 44.1 kHz 16-bit stereo WAV (`src/poe2loot/data/sounds/ns_*.wav`); license/source files live beside them and in `THIRD_PARTY_NOTICES.md`.
-- **Catalog of 15 sounds (with app-friendly names):** 9 NeverSink samples renamed to fit the assistant's flow — `ns_veryvaluable` **Lendário / Legendary** (Very Valuable), `ns_maybevaluable` **Tesouro / Treasure** (Maybe Valuable), `ns_uniques` **Elite** (Uniques), `ns_currency` **Ouro / Gold** (Currency), `ns_highmaps` **Alarme / Alarm** (High Maps), `ns_leveling` **Varredura / Scan** (Leveling), `ns_maps` **Bússola / Compass** (Maps), `ns_chancing` **Sorte / Fortune** (Chancing Base), `ns_placeholder` **Sussurro / Whisper** (Placeholder); ES: Legendario, Tesoro, Élite, Oro, Alarma, Brújula, Suerte, Escaneo, Susurro — plus the 6 classic synthesized options kept for customization: `sparkle` (Brilho / Sparkle), `medium` (Cristal / Crystal), `tritone` (Três Notas / Three Notes), `bell` (Sino / Bell), `podium` (Pódio / Podium) and `champion` (Campeão / Champion), byte-for-byte identical to the previous approved versions. All other synthesized sounds (Coin, Celebration, Divine Orb, Arpeggio, Coin Shower, Alert, Droplet, Kalimba, Vibes, Cascade and Pulse) were removed.
-- **New defaults (all distinct):** high value = `ns_maybevaluable` (Tesouro / Treasure), medium value = `ns_currency` (Ouro / Gold), analyses finished = `ns_leveling` (Varredura / Scan), app alerts = `ns_highmaps` (Alarme / Alarm), 2nd/3rd place = `ns_uniques` (Elite), League Top 1 = `ns_veryvaluable` (Lendário / Legendary). Bússola, Sorte and Sussurro remain optional, as do the 6 classics.
-- **Volume and cache:** volume is applied by scaling the PCM in Python and cached per volume in `data/sounds/<kind>_v3_<pct>.wav`; `sound_defaults_version` bumped to 4.
-- **Automatic settings migration:** settings saved before v4 with the old synthesis keys (sparkle/medium/tritone/bell/podium/champion or removed keys) migrate once to the new NeverSink defaults; explicit valid choices saved on v4 (NeverSink or classic options) are preserved.
-- Local audition page `dist/sons_preview/index.html` with all 15 sounds (not shipped). 155 tests passing; version stays **0.8.2** (unreleased at this point).
-
-## [0.8.1] - 2026-12-28 (public beta)
-
-- **Update controls grouped in the header-left:** the **⬆ Buscar atualização** button moved out of the Settings side and now lives in the top-left hero slot together with the compact new-version alert, laid out in two rows: **"Nova versão vX disponível · Detalhes"** and **"Atualizar agora · Buscar atualização"** (plus dismiss), replacing the old full-width banner above the rates bar.
-- **"Ouvindo o clipboard" moved next to the stash capture:** the status pill now lives in the active stash map title (`Mapa · Stash N`), right above the map where clipboard capture happens.
-- `src/poe2loot/data/whats_new.json` gained a **0.8.1** entry (PT/EN/ES), so the first launch of this version shows the What's new modal.
-- 154 tests passing; docs/screenshots updated.
-
-[0.8.1]: ../../releases/tag/v0.8.1
-
-## [0.8.0] - 2026-12-28 (public beta)
-
-### Automatic updater (GitHub Releases)
-- **Check for updates:** new **⬆ Buscar atualização / Check for updates** button in the header opens the updates modal and queries the latest public GitHub release (`/repos/thiagohille/poe2-scorpion-price-filter-loot/releases/latest`).
-- **Background auto-check:** runs a few seconds after startup and every 6 hours (result cached for 6 hours); when a newer version exists, a themed **update banner** appears with **Atualizar agora**, **Detalhes** and dismiss, the header button gets a highlight dot and a Windows tray notification is shown.
-- **One-click install:** downloads `ScorpioNPriceFilterLoot.exe` + `.sha256`, verifies **SHA-256**, validates HTTPS GitHub release URLs and the `MZ` executable header, shows progress, then a small PowerShell helper waits for the app to exit, swaps the executable (with `.old` backup for rollback), restarts the new version and cleans up. Data/config/sounds are preserved.
-- **Safe fallback:** automatic install is only available in the `.exe` build; dev/browser mode and network/GitHub errors show a clear message plus the release link. New config section `update:` (`enabled`, `auto_check`, `repo`, `check_interval_hours`, `timeout_seconds`).
-- **New API endpoints:** `POST /api/update/check`, `POST /api/update/install`, `POST /api/update/dismiss`, `POST /api/whats-new/ack`; `/api/state` exposes `update` and `whats_new`.
-
-### "What's new" on first launch of each version
-- New localized **What's new** modal (PT/EN/ES) built from bundled `src/poe2loot/data/whats_new.json`, shown once per version (`app_state.last_seen_version`). When the welcome **How to use** popup is also pending, **What's new** appears first and the welcome follows after closing it.
-- Includes release link on GitHub and **Entendi / Got it** button; bars/dots and progress theming follow the active theme.
-
-- 154 tests passing (new `tests/test_updater.py` covering release parsing, SHA-256 verification, script generation, state/caching, routes, UI wiring and What's new data).
-
-[0.8.0]: ../../releases/tag/v0.8.0
-
-## [0.7.1] - 2026-12-28 (public beta)
-
-- **Wider Settings modal:** `.settings-modal` now uses `min(800px, 96vw)` and the sound selector column has a fixed width, so labels/hints fit on one line and the selects and **Test** buttons are aligned across all sound rows.
-- **Themed horizontal scrollbar for stash tabs:** when many stashes overflow the bar, the scrollbar now follows the active theme (gradient track/thumb using the theme accent colors: purple→cyan on Scorpion, gold on Ember, brown/gold on Ivory, silver on Obsidian) instead of the default white Windows scrollbar.
-- **Footer fixed:** now reads `ScorpioN PoE 2 Price Filter Loot - 2026 · v0.7.1` — year updated to **2026** and the version is rendered dynamically from `/api/state` (`state.version`), so it always matches the running app instead of the old fixed `v0.6`.
-- 143 tests passing.
-
-[0.7.1]: ../../releases/tag/v0.7.1
-
-## [0.7.0] - 2026-12-28 (public beta)
-
-### Pricing: realistic sell-through price (p25 + 25% toward median)
-- **New default `balanced` formula:** `p25 + 25% × (median − p25)` of the clean sample instead of the asking median. Trade listings are **asking prices, not completed sales**; in wide/stale markets the suggestion now sits in the lower third of the range (about 20-30% lower on the historic 30+ test items), ahead of the competition and much closer to what actually sells. Tight markets remain close to the median.
-- **Stale listings:** listings older than **5 days** (was 7) are dropped when enough recent sample exists.
-- **Cache invalidation by pricing version:** valuations store `pricing_version = 2`; cached valuations from older versions are ignored and recalculated automatically.
-- **p25-p75 range** documented as the real spread of the cleaned listing sample (not an invented margin).
-- Anti-price-fixer cleanup retained: seller collapse, 25% of raw median floor for bait listings, IQR × 1.5 outlier fence, 2 batches of 10 cheapest online listings.
-
-### Stash toolbar
-- **Fixed `+` button:** stash tabs now live in a dedicated horizontally scrollable lane; the **Nova sessão / Limpar stash / +** actions stay pinned on the right and the `+` never shifts when stashes are added. The active tab auto-scrolls into view (also on window resize).
-- **New session in the stash bar:** added next to **Limpar stash** (kept in Captured items too), opening the same themed confirmation modal.
-- Help / "How to use" step 5 and PT/EN/ES texts updated for the new toolbar.
-
-### Modern sounds overhaul
-- **All 12 sounds re-synthesized** with a modern engine: FM/additive mallet, glass and pluck voices, detuned pads, filtered noise, multi-tap low-pass reverb and soft saturation — no square/8-bit waves.
-- **New intuitive names** (PT / EN / ES): Brilho / Sparkle, Cristal / Crystal, Moeda / Coin, Sino / Bell, Celebração / Celebration, Orbe Divino / Divine Orb, Arpejo / Arpeggio, Chuva de Moedas / Coin Shower, Pódio / Podium, Campeão / Champion, Três Notas / Three Notes and **Alerta / Alert** (replacing "Toque Clássico", "Alerta do Sistema", "Chime Clássico", "Fanfarra Clássica" etc.).
-- **New Alert sound** designed to actually alert: three rising double pulses (E5→B5) with sub body and crisp attack; remains the default for blocked-action notices.
-- **WAV cache versioned** (`_v2_` in filenames) so old cached sounds are not reused after the synthesis update.
-- 143 tests passing (new test for pricing-version cache invalidation; updated pricing expectations).
-
-[0.7.0]: ../../releases/tag/v0.7.0
-
-## [0.6.4] — 2026-12-28 (public beta)
-
-- **"How to use" updated:** the welcome/help steps now explicitly require the game in **borderless/windowed fullscreen** mode, the **game client in English**, and a **standard 12×12 stash tab** (plus the existing steps for Ctrl+Alt+C, sounds and sessions).
-- **Blocking warning popup for non-English items:** copying an item with the client in PT-BR/ES/DE/FR now opens a modal warning that must be acknowledged with **Got it / Entendi** (cannot be dismissed by clicking outside or Esc), stating clearly that the item was not captured. Replaces the old auto-hiding toast.
-- **System Alert sound:** new `alert` sound (inspired by the Windows alert tone, 12th sound in the catalog) played together with blocked-action notices. New **Settings → App alerts** card with enable toggle, sound selector and Test button (`sound_alert`, `sound_alert_kind` settings; enabled by default).
-- 142 tests passing (new coverage for the alert sound and settings toggle).
-
-[0.6.4]: ../../releases/tag/v0.6.4
-
-## [0.6.3] — 2026-12-28 (public beta)
-
-- **Height-based proportional grid estimate for non-16:9 resolutions:** grid fallback now scales from the 2560×1440 reference by `client_height / 1440` and accepts any window where the 12×12 grid fits (not only 16:9). This covers 16:10 (e.g. 1920×1200, 2560×1600) and 21:9 ultrawide (e.g. 3440×1440, 2560×1080) as an estimate (`scaled` status + banner on the map) until validated per aspect ratio; 1920×1080 and 2560×1440 remain exact. Narrow/portrait windows where the grid does not fit stay `missing`.
-- Community testers with ultrawide/16:10 monitors can verify positions and report back (or use manual profiles via `POST /api/calibration`).
-
-[0.6.3]: ../../releases/tag/v0.6.3
-
-## [0.6.2] — 2026-12-27 (public beta)
-
-- **1920×1080 exact built-in grid:** captured the game client area on a real Full HD monitor (Monitor2, borderless 1920×1080) and measured the 12×12 stash grid: origin `(16.5, 160.5)`, cells `52.5×52.5` px — exactly 0.75× the validated 2560×1440 reference, confirming proportional scaling. 1920×1080 now reports `exact` (no warning banner); 3840×2160 and other 16:9 resolutions remain `scaled` estimates.
-- Repository history rewritten to a single clean initial release commit (early internal automation prototypes and docs removed from history); Release notes rewritten with install/compliance/support info. Code, tests and functionality unchanged from 0.6.1.
-
-[0.6.2]: ../../releases/tag/v0.6.2
-
-## [0.6.1] — 2026-12-27 (public beta)
-
-### Branding: 100% manual, no "assistant"
-- Project renamed to **ScorpioN Price Filter Loot** (repository `poe2-scorpion-price-filter-loot`) — removed "Loot Assistant" from the title, GitHub README, in-app header and CLI text to make clear this is **not an AI assistant/bot**. Executable renamed to `ScorpioNPriceFilterLoot.exe`.
-- README (EN + PT-BR) and user guides now open with a **"100% manual, player-driven — nothing is automated"** section and a *you do / the app does* table: stash organization, `Ctrl+Alt+C`, reading mods/filters and prices in the app, Trade listing and vendoring "Junk" for gold are all done by the user.
-
-### Support the project
-- New **"☕ Support / Apoie"** button in the panel header, link in the footer, item in the Windows tray menu and a themed support modal ("the app is free... keeping it working costs time and AI tokens").
-- Optional **Patreon**, **Bitcoin Lightning** (Lightning address, LNURL or BTC address) and **Pix** configured in `config.yaml` (`support:` section; only valid `http(s)` URLs, BTC/Lightning and Pix keys are shown, otherwise hidden). Lightning and Pix are displayed with a one-click **Copy** button. Buy Me a Coffee support remains in code but is not advertised (its onboarding required a public phone number).
-- READMEs and guides gained a "Support the project / Apoie o projeto" section with the real donation options: **Pix** (random/EVP key), **Lightning** (Wallet of Satoshi) and **PayPal** (Donate link, framed as "buy the project a coffee").
-- English and Portuguese panel screenshots (`docs/images/panel-en.png`, `docs/images/panel-pt.png`); English README shows the English screenshot.
-
-[0.6.1]: ../../releases/tag/v0.6.1
-
-## [0.6.0] — 2026-12-27 (public beta)
-
-First public beta release.
-
-### Passive manual price check
-- Reads the clipboard **once per manual `Ctrl+Alt+C`** in game, checks cursor position and takes **one** on-demand screen grab of the game window to locate the highlighted item footprint. No synthetic input, no clicks, no continuous screenshots, no memory/file reads of the game.
-- Pricing via official Trade2 API and PoE2Scout, persistent rate-limit handling, local cache and anti-price-fixer cleanup.
-- Item families: uniques, rares (mod similarity ladder), waystones, tablets, commodities, gems; Exalted/Chaos/Divine conversion with p25–p75 range and confidence rating.
-
-### Panel & sessions
-- Local panel (`http://127.0.0.1:8765`) + native WebView2 window + Windows tray icon.
-- Stashes per session: Stash 1 created automatically, `+` adds Stash 2, 3…, **Clear stash**, **New session** resets to Stash 1 while keeping the league all-time ranking.
-- 12×12 map with official item art (bundled ExileData catalog, 4,894 bases + 510 uniques + art variants such as Tournament Mail by implicit), league Top 3 ranking, session Top 3 podium and items table with tier SVG icons, suggested price, confidence radar and Trade link.
-- Themes: **Scorpion** (default), Ember, Ivory, Obsidian. UI languages: PT-BR, EN, ES.
-- Exchange rate bar with official currency icons, refreshed **on app start**, every **15 minutes** and on demand.
-- 11 synthesized sound alerts (tier alerts, ranking alerts, "analyses finished" chime), per-event selection, 1% volume steps, Test buttons.
-- Per-session Markdown report (download supported in the native window) and league selector driven by the official Trade API.
-
-### Portability & security (public beta prep)
-- **Resolution handling:** exact built-in grid for 2560×1440; other 16:9 resolutions use a proportional estimate with a warning banner; non-16:9 shows a warning and prices items without a map position. Manual calibration profiles can be saved per resolution via `POST /api/calibration`.
-- **English-only parser warning:** copying an item with the game client in PT-BR/ES/DE/FR now shows a toast asking to switch the game to English instead of silently ignoring it.
-- Local HTTP server now validates `Host` and `Origin` (blocks DNS rebinding and cross-site POSTs), returns `X-Content-Type-Options: nosniff`, and handles invalid JSON bodies safely.
-- Removed legacy automation code (synthetic mouse/keyboard scanner, kill switch, Modo B options) and its dependencies from the public repository; the app and CLI are now strictly passive/read-only.
-- MIT license, English + Portuguese README, contributing guide, issue/PR templates, changelog, CI workflow and tagged release workflow with SHA-256 checksum.
-- `scripts/build_exe.py` builds the onefile executable with Windows file version metadata; prints SHA-256 and writes `dist/PoE2LootAssistant.exe.sha256`.
-
-[0.6.0]: ../../releases/tag/v0.6.0
+## [0.8.2] - 2026-12-28 (public beta)
+
+
+
+- **New sound pack — NeverSink's Filter for PoE 2 custom sounds (MIT):** notification sounds now come from NeverSink's PoE 2 filter sound pack (`(STYLE) CUSTOMSOUNDS` folder, pinned upstream commit `1fc5b3ab99644388263fc991f832d9fac24a1f5d`; audio tags album "Lootfilter Pingy", artist "Vestige Ouroboros"; MIT License, Copyright (c) 2026 NeverSink). The 9 original MP3s are bundled untouched in `src/poe2loot/data/sounds/upstream/` and decoded unchanged to 44.1 kHz 16-bit stereo WAV (`src/poe2loot/data/sounds/ns_*.wav`); license/source files live beside them and in `THIRD_PARTY_NOTICES.md`.
+
+- **Catalog of 15 sounds (with app-friendly names):** 9 NeverSink samples renamed to fit the assistant's flow — `ns_veryvaluable` **Lendário / Legendary** (Very Valuable), `ns_maybevaluable` **Tesouro / Treasure** (Maybe Valuable), `ns_uniques` **Elite** (Uniques), `ns_currency` **Ouro / Gold** (Currency), `ns_highmaps` **Alarme / Alarm** (High Maps), `ns_leveling` **Varredura / Scan** (Leveling), `ns_maps` **Bússola / Compass** (Maps), `ns_chancing` **Sorte / Fortune** (Chancing Base), `ns_placeholder` **Sussurro / Whisper** (Placeholder); ES: Legendario, Tesoro, Élite, Oro, Alarma, Brújula, Suerte, Escaneo, Susurro — plus the 6 classic synthesized options kept for customization: `sparkle` (Brilho / Sparkle), `medium` (Cristal / Crystal), `tritone` (Três Notas / Three Notes), `bell` (Sino / Bell), `podium` (Pódio / Podium) and `champion` (Campeão / Champion), byte-for-byte identical to the previous approved versions. All other synthesized sounds (Coin, Celebration, Divine Orb, Arpeggio, Coin Shower, Alert, Droplet, Kalimba, Vibes, Cascade and Pulse) were removed.
+
+- **New defaults (all distinct):** high value = `ns_maybevaluable` (Tesouro / Treasure), medium value = `ns_currency` (Ouro / Gold), analyses finished = `ns_leveling` (Varredura / Scan), app alerts = `ns_highmaps` (Alarme / Alarm), 2nd/3rd place = `ns_uniques` (Elite), League Top 1 = `ns_veryvaluable` (Lendário / Legendary). Bússola, Sorte and Sussurro remain optional, as do the 6 classics.
+
+- **Volume and cache:** volume is applied by scaling the PCM in Python and cached per volume in `data/sounds/<kind>_v3_<pct>.wav`; `sound_defaults_version` bumped to 4.
+
+- **Automatic settings migration:** settings saved before v4 with the old synthesis keys (sparkle/medium/tritone/bell/podium/champion or removed keys) migrate once to the new NeverSink defaults; explicit valid choices saved on v4 (NeverSink or classic options) are preserved.
+
+- Local audition page `dist/sons_preview/index.html` with all 15 sounds (not shipped). 155 tests passing; version stays **0.8.2** (unreleased at this point).
+
+
+
+## [0.8.1] - 2026-12-28 (public beta)
+
+
+
+
+
+
+
+- **Update controls grouped in the header-left:** the **⬆ Buscar atualização** button moved out of the Settings side and now lives in the top-left hero slot together with the compact new-version alert, laid out in two rows: **"Nova versão vX disponível · Detalhes"** and **"Atualizar agora · Buscar atualização"** (plus dismiss), replacing the old full-width banner above the rates bar.
+
+
+
+- **"Ouvindo o clipboard" moved next to the stash capture:** the status pill now lives in the active stash map title (`Mapa · Stash N`), right above the map where clipboard capture happens.
+
+
+
+- `src/poe2loot/data/whats_new.json` gained a **0.8.1** entry (PT/EN/ES), so the first launch of this version shows the What's new modal.
+
+
+
+- 154 tests passing; docs/screenshots updated.
+
+
+
+
+
+
+
+[0.8.1]: ../../releases/tag/v0.8.1
+
+
+
+
+
+
+
+## [0.8.0] - 2026-12-28 (public beta)
+
+
+
+
+
+
+
+### Automatic updater (GitHub Releases)
+
+
+
+- **Check for updates:** new **⬆ Buscar atualização / Check for updates** button in the header opens the updates modal and queries the latest public GitHub release (`/repos/thiagohille/poe2-scorpion-price-filter-loot/releases/latest`).
+
+
+
+- **Background auto-check:** runs a few seconds after startup and every 6 hours (result cached for 6 hours); when a newer version exists, a themed **update banner** appears with **Atualizar agora**, **Detalhes** and dismiss, the header button gets a highlight dot and a Windows tray notification is shown.
+
+
+
+- **One-click install:** downloads `ScorpioNPriceFilterLoot.exe` + `.sha256`, verifies **SHA-256**, validates HTTPS GitHub release URLs and the `MZ` executable header, shows progress, then a small PowerShell helper waits for the app to exit, swaps the executable (with `.old` backup for rollback), restarts the new version and cleans up. Data/config/sounds are preserved.
+
+
+
+- **Safe fallback:** automatic install is only available in the `.exe` build; dev/browser mode and network/GitHub errors show a clear message plus the release link. New config section `update:` (`enabled`, `auto_check`, `repo`, `check_interval_hours`, `timeout_seconds`).
+
+
+
+- **New API endpoints:** `POST /api/update/check`, `POST /api/update/install`, `POST /api/update/dismiss`, `POST /api/whats-new/ack`; `/api/state` exposes `update` and `whats_new`.
+
+
+
+
+
+
+
+### "What's new" on first launch of each version
+
+
+
+- New localized **What's new** modal (PT/EN/ES) built from bundled `src/poe2loot/data/whats_new.json`, shown once per version (`app_state.last_seen_version`). When the welcome **How to use** popup is also pending, **What's new** appears first and the welcome follows after closing it.
+
+
+
+- Includes release link on GitHub and **Entendi / Got it** button; bars/dots and progress theming follow the active theme.
+
+
+
+
+
+
+
+- 154 tests passing (new `tests/test_updater.py` covering release parsing, SHA-256 verification, script generation, state/caching, routes, UI wiring and What's new data).
+
+
+
+
+
+
+
+[0.8.0]: ../../releases/tag/v0.8.0
+
+
+
+
+
+
+
+## [0.7.1] - 2026-12-28 (public beta)
+
+
+
+
+
+
+
+- **Wider Settings modal:** `.settings-modal` now uses `min(800px, 96vw)` and the sound selector column has a fixed width, so labels/hints fit on one line and the selects and **Test** buttons are aligned across all sound rows.
+
+
+
+- **Themed horizontal scrollbar for stash tabs:** when many stashes overflow the bar, the scrollbar now follows the active theme (gradient track/thumb using the theme accent colors: purple→cyan on Scorpion, gold on Ember, brown/gold on Ivory, silver on Obsidian) instead of the default white Windows scrollbar.
+
+
+
+- **Footer fixed:** now reads `ScorpioN PoE 2 Price Filter Loot - 2026 · v0.7.1` — year updated to **2026** and the version is rendered dynamically from `/api/state` (`state.version`), so it always matches the running app instead of the old fixed `v0.6`.
+
+
+
+- 143 tests passing.
+
+
+
+
+
+
+
+[0.7.1]: ../../releases/tag/v0.7.1
+
+
+
+
+
+
+
+## [0.7.0] - 2026-12-28 (public beta)
+
+
+
+
+
+
+
+### Pricing: realistic sell-through price (p25 + 25% toward median)
+
+
+
+- **New default `balanced` formula:** `p25 + 25% × (median − p25)` of the clean sample instead of the asking median. Trade listings are **asking prices, not completed sales**; in wide/stale markets the suggestion now sits in the lower third of the range (about 20-30% lower on the historic 30+ test items), ahead of the competition and much closer to what actually sells. Tight markets remain close to the median.
+
+
+
+- **Stale listings:** listings older than **5 days** (was 7) are dropped when enough recent sample exists.
+
+
+
+- **Cache invalidation by pricing version:** valuations store `pricing_version = 2`; cached valuations from older versions are ignored and recalculated automatically.
+
+
+
+- **p25-p75 range** documented as the real spread of the cleaned listing sample (not an invented margin).
+
+
+
+- Anti-price-fixer cleanup retained: seller collapse, 25% of raw median floor for bait listings, IQR × 1.5 outlier fence, 2 batches of 10 cheapest online listings.
+
+
+
+
+
+
+
+### Stash toolbar
+
+
+
+- **Fixed `+` button:** stash tabs now live in a dedicated horizontally scrollable lane; the **Nova sessão / Limpar stash / +** actions stay pinned on the right and the `+` never shifts when stashes are added. The active tab auto-scrolls into view (also on window resize).
+
+
+
+- **New session in the stash bar:** added next to **Limpar stash** (kept in Captured items too), opening the same themed confirmation modal.
+
+
+
+- Help / "How to use" step 5 and PT/EN/ES texts updated for the new toolbar.
+
+
+
+
+
+
+
+### Modern sounds overhaul
+
+
+
+- **All 12 sounds re-synthesized** with a modern engine: FM/additive mallet, glass and pluck voices, detuned pads, filtered noise, multi-tap low-pass reverb and soft saturation — no square/8-bit waves.
+
+
+
+- **New intuitive names** (PT / EN / ES): Brilho / Sparkle, Cristal / Crystal, Moeda / Coin, Sino / Bell, Celebração / Celebration, Orbe Divino / Divine Orb, Arpejo / Arpeggio, Chuva de Moedas / Coin Shower, Pódio / Podium, Campeão / Champion, Três Notas / Three Notes and **Alerta / Alert** (replacing "Toque Clássico", "Alerta do Sistema", "Chime Clássico", "Fanfarra Clássica" etc.).
+
+
+
+- **New Alert sound** designed to actually alert: three rising double pulses (E5→B5) with sub body and crisp attack; remains the default for blocked-action notices.
+
+
+
+- **WAV cache versioned** (`_v2_` in filenames) so old cached sounds are not reused after the synthesis update.
+
+
+
+- 143 tests passing (new test for pricing-version cache invalidation; updated pricing expectations).
+
+
+
+
+
+
+
+[0.7.0]: ../../releases/tag/v0.7.0
+
+
+
+
+
+
+
+## [0.6.4] — 2026-12-28 (public beta)
+
+
+
+
+
+
+
+- **"How to use" updated:** the welcome/help steps now explicitly require the game in **borderless/windowed fullscreen** mode, the **game client in English**, and a **standard 12×12 stash tab** (plus the existing steps for Ctrl+Alt+C, sounds and sessions).
+
+
+
+- **Blocking warning popup for non-English items:** copying an item with the client in PT-BR/ES/DE/FR now opens a modal warning that must be acknowledged with **Got it / Entendi** (cannot be dismissed by clicking outside or Esc), stating clearly that the item was not captured. Replaces the old auto-hiding toast.
+
+
+
+- **System Alert sound:** new `alert` sound (inspired by the Windows alert tone, 12th sound in the catalog) played together with blocked-action notices. New **Settings → App alerts** card with enable toggle, sound selector and Test button (`sound_alert`, `sound_alert_kind` settings; enabled by default).
+
+
+
+- 142 tests passing (new coverage for the alert sound and settings toggle).
+
+
+
+
+
+
+
+[0.6.4]: ../../releases/tag/v0.6.4
+
+
+
+
+
+
+
+## [0.6.3] — 2026-12-28 (public beta)
+
+
+
+
+
+
+
+- **Height-based proportional grid estimate for non-16:9 resolutions:** grid fallback now scales from the 2560×1440 reference by `client_height / 1440` and accepts any window where the 12×12 grid fits (not only 16:9). This covers 16:10 (e.g. 1920×1200, 2560×1600) and 21:9 ultrawide (e.g. 3440×1440, 2560×1080) as an estimate (`scaled` status + banner on the map) until validated per aspect ratio; 1920×1080 and 2560×1440 remain exact. Narrow/portrait windows where the grid does not fit stay `missing`.
+
+
+
+- Community testers with ultrawide/16:10 monitors can verify positions and report back (or use manual profiles via `POST /api/calibration`).
+
+
+
+
+
+
+
+[0.6.3]: ../../releases/tag/v0.6.3
+
+
+
+
+
+
+
+## [0.6.2] — 2026-12-27 (public beta)
+
+
+
+
+
+
+
+- **1920×1080 exact built-in grid:** captured the game client area on a real Full HD monitor (Monitor2, borderless 1920×1080) and measured the 12×12 stash grid: origin `(16.5, 160.5)`, cells `52.5×52.5` px — exactly 0.75× the validated 2560×1440 reference, confirming proportional scaling. 1920×1080 now reports `exact` (no warning banner); 3840×2160 and other 16:9 resolutions remain `scaled` estimates.
+
+
+
+- Repository history rewritten to a single clean initial release commit (early internal automation prototypes and docs removed from history); Release notes rewritten with install/compliance/support info. Code, tests and functionality unchanged from 0.6.1.
+
+
+
+
+
+
+
+[0.6.2]: ../../releases/tag/v0.6.2
+
+
+
+
+
+
+
+## [0.6.1] — 2026-12-27 (public beta)
+
+
+
+
+
+
+
+### Branding: 100% manual, no "assistant"
+
+
+
+- Project renamed to **ScorpioN Price Filter Loot** (repository `poe2-scorpion-price-filter-loot`) — removed "Loot Assistant" from the title, GitHub README, in-app header and CLI text to make clear this is **not an AI assistant/bot**. Executable renamed to `ScorpioNPriceFilterLoot.exe`.
+
+
+
+- README (EN + PT-BR) and user guides now open with a **"100% manual, player-driven — nothing is automated"** section and a *you do / the app does* table: stash organization, `Ctrl+Alt+C`, reading mods/filters and prices in the app, Trade listing and vendoring "Junk" for gold are all done by the user.
+
+
+
+
+
+
+
+### Support the project
+
+
+
+- New **"☕ Support / Apoie"** button in the panel header, link in the footer, item in the Windows tray menu and a themed support modal ("the app is free... keeping it working costs time and AI tokens").
+
+
+
+- Optional **Patreon**, **Bitcoin Lightning** (Lightning address, LNURL or BTC address) and **Pix** configured in `config.yaml` (`support:` section; only valid `http(s)` URLs, BTC/Lightning and Pix keys are shown, otherwise hidden). Lightning and Pix are displayed with a one-click **Copy** button. Buy Me a Coffee support remains in code but is not advertised (its onboarding required a public phone number).
+
+
+
+- READMEs and guides gained a "Support the project / Apoie o projeto" section with the real donation options: **Pix** (random/EVP key), **Lightning** (Wallet of Satoshi) and **PayPal** (Donate link, framed as "buy the project a coffee").
+
+
+
+- English and Portuguese panel screenshots (`docs/images/panel-en.png`, `docs/images/panel-pt.png`); English README shows the English screenshot.
+
+
+
+
+
+
+
+[0.6.1]: ../../releases/tag/v0.6.1
+
+
+
+
+
+
+
+## [0.6.0] — 2026-12-27 (public beta)
+
+
+
+
+
+
+
+First public beta release.
+
+
+
+
+
+
+
+### Passive manual price check
+
+
+
+- Reads the clipboard **once per manual `Ctrl+Alt+C`** in game, checks cursor position and takes **one** on-demand screen grab of the game window to locate the highlighted item footprint. No synthetic input, no clicks, no continuous screenshots, no memory/file reads of the game.
+
+
+
+- Pricing via official Trade2 API and PoE2Scout, persistent rate-limit handling, local cache and anti-price-fixer cleanup.
+
+
+
+- Item families: uniques, rares (mod similarity ladder), waystones, tablets, commodities, gems; Exalted/Chaos/Divine conversion with p25–p75 range and confidence rating.
+
+
+
+
+
+
+
+### Panel & sessions
+
+
+
+- Local panel (`http://127.0.0.1:8765`) + native WebView2 window + Windows tray icon.
+
+
+
+- Stashes per session: Stash 1 created automatically, `+` adds Stash 2, 3…, **Clear stash**, **New session** resets to Stash 1 while keeping the league all-time ranking.
+
+
+
+- 12×12 map with official item art (bundled ExileData catalog, 4,894 bases + 510 uniques + art variants such as Tournament Mail by implicit), league Top 3 ranking, session Top 3 podium and items table with tier SVG icons, suggested price, confidence radar and Trade link.
+
+
+
+- Themes: **Scorpion** (default), Ember, Ivory, Obsidian. UI languages: PT-BR, EN, ES.
+
+
+
+- Exchange rate bar with official currency icons, refreshed **on app start**, every **15 minutes** and on demand.
+
+
+
+- 11 synthesized sound alerts (tier alerts, ranking alerts, "analyses finished" chime), per-event selection, 1% volume steps, Test buttons.
+
+
+
+- Per-session Markdown report (download supported in the native window) and league selector driven by the official Trade API.
+
+
+
+
+
+
+
+### Portability & security (public beta prep)
+
+
+
+- **Resolution handling:** exact built-in grid for 2560×1440; other 16:9 resolutions use a proportional estimate with a warning banner; non-16:9 shows a warning and prices items without a map position. Manual calibration profiles can be saved per resolution via `POST /api/calibration`.
+
+
+
+- **English-only parser warning:** copying an item with the game client in PT-BR/ES/DE/FR now shows a toast asking to switch the game to English instead of silently ignoring it.
+
+
+
+- Local HTTP server now validates `Host` and `Origin` (blocks DNS rebinding and cross-site POSTs), returns `X-Content-Type-Options: nosniff`, and handles invalid JSON bodies safely.
+
+
+
+- Removed legacy automation code (synthetic mouse/keyboard scanner, kill switch, Modo B options) and its dependencies from the public repository; the app and CLI are now strictly passive/read-only.
+
+
+
+- MIT license, English + Portuguese README, contributing guide, issue/PR templates, changelog, CI workflow and tagged release workflow with SHA-256 checksum.
+
+
+
+- `scripts/build_exe.py` builds the onefile executable with Windows file version metadata; prints SHA-256 and writes `dist/PoE2LootAssistant.exe.sha256`.
+
+
+
+
+
+
+
+[0.6.0]: ../../releases/tag/v0.6.0
+
+
+

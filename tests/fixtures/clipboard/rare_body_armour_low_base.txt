@@ -1,0 +1,23 @@
+Item Class: Body Armours
+Rarity: Rare
+Empyrean Ward
+Bone Raiment
+--------
+Energy Shield: 106 (augmented)
+--------
+Requires: Level 52, 28 Int
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Fecund" (Tier: 4) — Life }
++179(160-179) to maximum Life
+{ Prefix Modifier "Thorny" (Tier: 7) — Damage, Physical }
+1(1-2) to 3(3-4) Physical Thorns damage
+{ Prefix Modifier "Unassailable" (Tier: 2) — Energy Shield }
+96(92-100)% increased Energy Shield
+{ Suffix Modifier "of the Augur" (Tier: 5) — Attribute }
++19(17-20) to Intelligence
+{ Suffix Modifier "of the Penguin" (Tier: 7) — Elemental, Cold, Resistance }
++12(11-15)% to Cold Resistance
+{ Suffix Modifier "of Reinforced Skin" (Tier: 9) }
++16(12-29) to Stun Threshold

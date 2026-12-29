@@ -1,4 +1,24 @@
 {
+  "0.8.4": {
+    "date": "2026-12-28",
+    "highlights": {
+      "pt-BR": [
+        "Precificação de raros ajustada: itens de base fraca (ex.: Bone Raiment com 106 de Energy Shield) não são mais comparados com bases de endgame (400+ ES) só por terem mods parecidos — a busca agora inclui uma faixa de defesa total do item (~80%–125% de Energy Shield, Armour, Evasion ou Ward).",
+        "Valores antigos em cache (pricing_version 2) são recalculados automaticamente ao copiar o item de novo (pricing_version 3).",
+        "Sons (15 opções), padrões NeverSink e a atualização sem limite da API do GitHub continuam iguais."
+      ],
+      "en": [
+        "Rare item pricing fixed: low-base items (e.g. Bone Raiment with 106 Energy Shield) are no longer compared against endgame bases (400+ ES) just for sharing similar mods — the query now includes a total-defence band (~80%–125% of the item's Energy Shield, Armour, Evasion or Ward).",
+        "Old cached values (pricing_version 2) are recalculated automatically when the item is copied again (pricing_version 3).",
+        "Sounds (15 options), NeverSink defaults and the API-limit-free GitHub updater remain unchanged."
+      ],
+      "es": [
+        "Precio de objetos raros ajustado: los objetos de base débil (p. ej. Bone Raiment con 106 de Energy Shield) ya no se comparan con bases de endgame (400+ ES) solo por compartir mods parecidos — la búsqueda ahora incluye una banda de defensa total del objeto (~80%–125% de Energy Shield, Armour, Evasion o Ward).",
+        "Los valores antiguos en caché (pricing_version 2) se recalculan automáticamente al copiar el objeto de nuevo (pricing_version 3).",
+        "Los sonidos (15 opciones), los valores por defecto de NeverSink y el actualizador sin límite de API de GitHub siguen iguales."
+      ]
+    }
+  },
   "0.8.3": {
     "date": "2026-12-28",
     "highlights": {

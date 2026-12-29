@@ -335,9 +335,9 @@ def test_cached_valuation_requires_current_pricing_version(tmp_path: Path) -> No
             )
             return int(cur.lastrowid or 0)
 
-        insert_raw(json.dumps({"details": {"strategy": "balanced"}}))
+        insert_raw(json.dumps({"details": {"pricing_version": "2"}}))
         assert app.find_cached_valuation("fp-cache", 999) is None
-        new_raw = json.dumps({"details": {"pricing_version": "2"}})
+        new_raw = json.dumps({"details": {"pricing_version": "3"}})
         new_id = insert_raw(new_raw)
         assert app.find_cached_valuation("fp-cache", 999) == new_raw
         # o proprio item novo nao conta como cache; o antigo sem versao e ignorado
