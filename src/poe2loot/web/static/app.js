@@ -1,7 +1,7 @@
 const TIER_KEYS = ["junk", "medium", "high", "unknown", "pending"];
 const $ = (id) => document.getElementById(id);
 const THEMES = ["scorpion", "ember", "ivory", "obsidian"];
-const SOUND_KINDS = ["sparkle", "medium", "tritone", "bell", "podium", "champion", "droplet", "kalimba", "vibes", "cascade", "pulse"];
+const SOUND_KINDS = ["ns_veryvaluable", "ns_maybevaluable", "ns_uniques", "ns_currency", "ns_highmaps", "ns_maps", "ns_chancing", "ns_leveling", "ns_placeholder"];
 const SOUND_SELECT_IDS = ["setSoundHighKind", "setSoundMidKind", "setSoundCompleteKind", "setSoundAlertKind", "setSoundRankKind", "setSoundChampionKind"];
 let state = null;
 let settingsDirty = false;
@@ -528,7 +528,7 @@ function fillSoundSelects() {
 }
 
 function renderSettingsMeta() {
-  const s = state.settings || { language: "pt-BR", theme: "scorpion", league: state.league || "", sound_medium: true, sound_high: true, sound_volume: 0.8, sound_medium_kind: "sparkle", sound_high_kind: "tritone", sound_rank: true, sound_rank_kind: "podium", sound_champion: true, sound_champion_kind: "champion", sound_complete: true, sound_complete_kind: "medium", sound_alert: true, sound_alert_kind: "bell", welcome_hidden: false };
+  const s = state.settings || { language: "pt-BR", theme: "scorpion", league: state.league || "", sound_medium: true, sound_high: true, sound_volume: 0.8, sound_medium_kind: "ns_currency", sound_high_kind: "ns_maybevaluable", sound_rank: true, sound_rank_kind: "ns_uniques", sound_champion: true, sound_champion_kind: "ns_veryvaluable", sound_complete: true, sound_complete_kind: "ns_leveling", sound_alert: true, sound_alert_kind: "ns_highmaps", welcome_hidden: false };
   const lang = normalizeLang(s.language || "pt-BR");
   if (!settingsDirty) applyTheme(s.theme);
   if (!settingsDirty) {
@@ -544,12 +544,12 @@ function renderSettingsMeta() {
     $("setSoundComplete").checked = s.sound_complete !== false;
     $("setSoundAlert").checked = s.sound_alert !== false;
     fillSoundSelects();
-    $("setSoundHighKind").value = SOUND_KINDS.includes(s.sound_high_kind) ? s.sound_high_kind : "tritone";
-    $("setSoundMidKind").value = SOUND_KINDS.includes(s.sound_medium_kind) ? s.sound_medium_kind : "sparkle";
-    $("setSoundRankKind").value = SOUND_KINDS.includes(s.sound_rank_kind) ? s.sound_rank_kind : "podium";
-    $("setSoundChampionKind").value = SOUND_KINDS.includes(s.sound_champion_kind) ? s.sound_champion_kind : "champion";
-    $("setSoundCompleteKind").value = SOUND_KINDS.includes(s.sound_complete_kind) ? s.sound_complete_kind : "medium";
-    $("setSoundAlertKind").value = SOUND_KINDS.includes(s.sound_alert_kind) ? s.sound_alert_kind : "bell";
+    $("setSoundHighKind").value = SOUND_KINDS.includes(s.sound_high_kind) ? s.sound_high_kind : "ns_maybevaluable";
+    $("setSoundMidKind").value = SOUND_KINDS.includes(s.sound_medium_kind) ? s.sound_medium_kind : "ns_currency";
+    $("setSoundRankKind").value = SOUND_KINDS.includes(s.sound_rank_kind) ? s.sound_rank_kind : "ns_uniques";
+    $("setSoundChampionKind").value = SOUND_KINDS.includes(s.sound_champion_kind) ? s.sound_champion_kind : "ns_veryvaluable";
+    $("setSoundCompleteKind").value = SOUND_KINDS.includes(s.sound_complete_kind) ? s.sound_complete_kind : "ns_leveling";
+    $("setSoundAlertKind").value = SOUND_KINDS.includes(s.sound_alert_kind) ? s.sound_alert_kind : "ns_highmaps";
     $("volLabel").textContent = `${Math.round((s.sound_volume ?? 0.8) * 100)}%`;
   }
 }

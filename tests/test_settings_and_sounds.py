@@ -22,48 +22,60 @@ def _wav_info(data: bytes) -> tuple[int, int, int, float]:
 
 
 def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
-    from poe2loot.sounds import SOUND_KINDS, sound_duration
+    from poe2loot.sounds import SOUND_KINDS, normalize_sound_kind, sound_duration
 
-    medium = build_wav("medium", 0.8)
-    long_sound = build_wav("cascade", 0.8)
-    assert medium[:4] == b"RIFF" and long_sound[:4] == b"RIFF"
-    ch_m, width_m, rate_m, dur_m = _wav_info(medium)
-    ch_h, width_h, rate_h, dur_h = _wav_info(long_sound)
-    assert (ch_m, width_m, rate_m) == (1, 2, 44100)
-    assert (ch_h, width_h, rate_h) == (1, 2, 44100)
-    assert 0.5 <= dur_m <= 0.7
-    assert 1.0 <= dur_h <= 1.3
-    assert medium != long_sound
-    # catálogo curado: ficam os 6 sons aprovados + 5 candidatos novos; os 6 antigos removidos saem
-    from poe2loot.sounds import normalize_sound_kind
-
-    assert set(SOUND_KINDS) == {
+    short = build_wav("ns_leveling", 0.8)
+    long_sound = build_wav("ns_placeholder", 0.8)
+    assert short[:4] == b"RIFF" and long_sound[:4] == b"RIFF"
+    ch_s, width_s, rate_s, dur_s = _wav_info(short)
+    ch_l, width_l, rate_l, dur_l = _wav_info(long_sound)
+    assert (ch_s, width_s, rate_s) == (2, 2, 44100)
+    assert (ch_l, width_l, rate_l) == (2, 2, 44100)
+    assert 0.8 <= dur_s <= 1.0
+    assert 3.0 <= dur_l <= 3.5
+    assert short != long_sound
+    # catálogo = pacote NeverSink PoE 2 ("Lootfilter Pingy", MIT): WAVs reais decodificados dos MP3s
+    assert SOUND_KINDS == (
+        "ns_veryvaluable",
+        "ns_maybevaluable",
+        "ns_uniques",
+        "ns_currency",
+        "ns_highmaps",
+        "ns_maps",
+        "ns_chancing",
+        "ns_leveling",
+        "ns_placeholder",
+    )
+    # sons antigos de síntese própria saem do catálogo e normalizam para o fallback
+    legacy_kinds = (
         "sparkle",
         "medium",
         "tritone",
         "bell",
         "podium",
         "champion",
-        "droplet",
+        "coin",
+        "high",
+        "divine",
+        "alert",
         "kalimba",
-        "vibes",
-        "cascade",
-        "pulse",
-    }
-    for removed in ("coin", "high", "divine", "harp", "coins", "alert"):
-        assert removed not in SOUND_KINDS
-        assert normalize_sound_kind(removed, "sparkle") == "sparkle"
+        "droplet",
+    )
+    for legacy in legacy_kinds:
+        assert legacy not in SOUND_KINDS
+        assert normalize_sound_kind(legacy, "ns_currency") == "ns_currency"
     wavs = {kind: build_wav(kind, 0.8) for kind in SOUND_KINDS}
     for kind, data in wavs.items():
         assert data[:4] == b"RIFF"
         ch, width, rate, duration = _wav_info(data)
-        assert (ch, width, rate) == (1, 2, 44100)
+        assert (ch, width, rate) == (2, 2, 44100)
         assert duration == pytest.approx(sound_duration(kind), abs=0.02)
     assert len(set(wavs.values())) == len(SOUND_KINDS)
-    # volume 0 gera silêncio; volume 1 difere do volume 0.5
-    silent = build_wav("tritone", 0.0)
+    assert len({round(sound_duration(k), 2) for k in SOUND_KINDS}) == len(SOUND_KINDS)
+    # volume 0 gera silêncio; volume 1 devolve o WAV original; 0.5 difere
+    silent = build_wav("ns_uniques", 0.0)
     assert set(silent[44:]) == {0}
-    assert build_wav("tritone", 1.0) != build_wav("tritone", 0.5)
+    assert build_wav("ns_uniques", 1.0) != build_wav("ns_uniques", 0.5)
     with pytest.raises(ValueError):
         build_wav("inexistente")
 
@@ -71,10 +83,10 @@ def test_sounds_generate_valid_wav_with_distinct_durations() -> None:
 def test_ensure_wav_writes_file_once(tmp_path: Path) -> None:
     from poe2loot.sounds import SYNTH_VERSION
 
-    path = ensure_wav("medium", 0.5, tmp_path)
-    assert path.exists() and path.name == f"medium_v{SYNTH_VERSION}_50.wav"
+    path = ensure_wav("ns_currency", 0.5, tmp_path)
+    assert path.exists() and path.name == f"ns_currency_v{SYNTH_VERSION}_50.wav"
     mtime = path.stat().st_mtime_ns
-    again = ensure_wav("medium", 0.5, tmp_path)
+    again = ensure_wav("ns_currency", 0.5, tmp_path)
     assert again == path and again.stat().st_mtime_ns == mtime
 
 
@@ -118,8 +130,8 @@ def test_default_sound_preset_and_legacy_migration(tmp_path: Path) -> None:
         DEFAULT_RANK_KIND,
     )
 
-    # padrão aprovado (print das configurações): alto=Três Notas, médio=Brilho,
-    # concluído=Cristal, aviso=Sino, 2º/3º=Pódio, Top 1=Campeão
+    # pacote NeverSink: alto=Possível Valioso, médio=Moeda, concluído=Nivelamento,
+    # aviso=Mapas de Alto Tier, 2º/3º=Únicos, Top 1=Muito Valioso
     assert (
         DEFAULT_MEDIUM_KIND,
         DEFAULT_HIGH_KIND,
@@ -127,76 +139,88 @@ def test_default_sound_preset_and_legacy_migration(tmp_path: Path) -> None:
         DEFAULT_ALERT_KIND,
         DEFAULT_RANK_KIND,
         DEFAULT_CHAMPION_KIND,
-    ) == ("sparkle", "tritone", "medium", "bell", "podium", "champion")
+    ) == (
+        "ns_currency",
+        "ns_maybevaluable",
+        "ns_leveling",
+        "ns_highmaps",
+        "ns_uniques",
+        "ns_veryvaluable",
+    )
+    expected = {
+        "sound_medium_kind": "ns_currency",
+        "sound_high_kind": "ns_maybevaluable",
+        "sound_complete_kind": "ns_leveling",
+        "sound_alert_kind": "ns_highmaps",
+        "sound_rank_kind": "ns_uniques",
+        "sound_champion_kind": "ns_veryvaluable",
+    }
 
     app = _make_app(tmp_path)
     try:
         s = app.settings()
-        assert s["sound_medium_kind"] == "sparkle"
-        assert s["sound_high_kind"] == "tritone"
-        assert s["sound_complete_kind"] == "medium"
-        assert s["sound_alert_kind"] == "bell"
-        assert s["sound_rank_kind"] == "podium"
-        assert s["sound_champion_kind"] == "champion"
-        assert s["sound_defaults_version"] == 2
-        # banco antigo (v0.8.1) sem versão de padrões: migra na primeira carga
+        for key, value in expected.items():
+            assert s[key] == value
+        assert s["sound_defaults_version"] == 3
+        # banco antigo com sons de síntese (v0.8.1/0.8.2) migra para os padrões novos
         app.set_state_value(
             "settings_json",
             json.dumps(
                 {
                     "sound_medium_kind": "sparkle",
-                    "sound_high_kind": "divine",
-                    "sound_complete_kind": "tritone",
-                    "sound_alert_kind": "alert",
+                    "sound_high_kind": "tritone",
+                    "sound_complete_kind": "medium",
+                    "sound_alert_kind": "bell",
                     "sound_rank_kind": "podium",
                     "sound_champion_kind": "champion",
+                    "sound_defaults_version": 2,
                 }
             ),
         )
     finally:
         app.shutdown()
 
-    reopened = _make_app(tmp_path)
+    migrated = _make_app(tmp_path)
     try:
-        s = reopened.settings()
-        assert s["sound_high_kind"] == "tritone"
-        assert s["sound_complete_kind"] == "medium"
-        assert s["sound_alert_kind"] == "bell"
-        # escolhas válidas e explícitas são preservadas na migração
-        reopened.set_state_value(
+        s = migrated.settings()
+        for key, value in expected.items():
+            assert s[key] == value
+        # escolhas válidas e explícitas do pacote novo são preservadas
+        migrated.set_state_value(
             "settings_json",
             json.dumps(
                 {
-                    "sound_medium_kind": "cascade",
-                    "sound_high_kind": "kalimba",
-                    "sound_complete_kind": "bell",
-                    "sound_alert_kind": "pulse",
-                    "sound_rank_kind": "bell",
-                    "sound_champion_kind": "tritone",
+                    "sound_medium_kind": "ns_uniques",
+                    "sound_high_kind": "ns_veryvaluable",
+                    "sound_complete_kind": "ns_maps",
+                    "sound_alert_kind": "ns_placeholder",
+                    "sound_rank_kind": "ns_chancing",
+                    "sound_champion_kind": "ns_currency",
+                    "sound_defaults_version": 3,
                 }
             ),
         )
     finally:
-        reopened.shutdown()
+        migrated.shutdown()
 
     custom = _make_app(tmp_path)
     try:
         s = custom.settings()
-        assert s["sound_medium_kind"] == "cascade"
-        assert s["sound_high_kind"] == "kalimba"
-        assert s["sound_complete_kind"] == "bell"
-        assert s["sound_alert_kind"] == "pulse"
-        assert s["sound_rank_kind"] == "bell"
-        assert s["sound_champion_kind"] == "tritone"
-        # chaves removidas do catálogo caem para o padrão do respectivo evento
+        assert s["sound_medium_kind"] == "ns_uniques"
+        assert s["sound_high_kind"] == "ns_veryvaluable"
+        assert s["sound_complete_kind"] == "ns_maps"
+        assert s["sound_alert_kind"] == "ns_placeholder"
+        assert s["sound_rank_kind"] == "ns_chancing"
+        assert s["sound_champion_kind"] == "ns_currency"
+        # chaves antigas/desconhecidas caem no padrão do respectivo evento
         custom.set_state_value(
             "settings_json",
             json.dumps(
                 {
-                    "sound_defaults_version": 2,
+                    "sound_defaults_version": 3,
                     "sound_medium_kind": "harp",
                     "sound_high_kind": "coin",
-                    "sound_complete_kind": "high",
+                    "sound_complete_kind": "kalimba",
                     "sound_alert_kind": "alert",
                 }
             ),
@@ -204,25 +228,22 @@ def test_default_sound_preset_and_legacy_migration(tmp_path: Path) -> None:
     finally:
         custom.shutdown()
 
-    removed = _make_app(tmp_path)
+    fallback = _make_app(tmp_path)
     try:
-        s = removed.settings()
-        assert s["sound_medium_kind"] == "sparkle"
-        assert s["sound_high_kind"] == "tritone"
-        assert s["sound_complete_kind"] == "medium"
-        assert s["sound_alert_kind"] == "bell"
-        # depois de salvar com a versão 2, "tritone" em concluído é escolha explícita
-        saved = removed.update_settings({"sound_complete_kind": "tritone"})
-        assert saved["sound_complete_kind"] == "tritone"
-        assert saved["sound_defaults_version"] == 2
+        s = fallback.settings()
+        for key, value in expected.items():
+            assert s[key] == value
+        saved = fallback.update_settings({"sound_high_kind": "ns_veryvaluable"})
+        assert saved["sound_high_kind"] == "ns_veryvaluable"
+        assert saved["sound_defaults_version"] == 3
     finally:
-        removed.shutdown()
+        fallback.shutdown()
 
-    final = _make_app(tmp_path)
+    reopened = _make_app(tmp_path)
     try:
-        assert final.settings()["sound_complete_kind"] == "tritone"
+        assert reopened.settings()["sound_high_kind"] == "ns_veryvaluable"
     finally:
-        final.shutdown()
+        reopened.shutdown()
 
 
 def test_session_stashes_add_select_clear_and_new_session(tmp_path: Path) -> None:
@@ -299,18 +320,18 @@ def test_tier_sound_respects_toggles_and_volume(tmp_path: Path, monkeypatch: pyt
         assert app.play_tier_sound("high") is True
         assert app.play_tier_sound("medium") is False
         assert app.play_tier_sound("junk") is False
-        assert calls == [("tritone", 0.4)]
+        assert calls == [("ns_maybevaluable", 0.4)]
         app.update_settings({"sound_high": False, "sound_medium": True})
         assert app.play_tier_sound("high") is False
         assert app.play_tier_sound("medium") is True
-        assert calls[-1] == ("sparkle", 0.4)
+        assert calls[-1] == ("ns_currency", 0.4)
         # sons escolhidos nas configurações são respeitados
         app.update_settings(
-            {"sound_high": True, "sound_high_kind": "kalimba", "sound_medium_kind": "classico_invalido"}
+            {"sound_high": True, "sound_high_kind": "ns_chancing", "sound_medium_kind": "classico_invalido"}
         )
-        assert app.settings()["sound_medium_kind"] == "sparkle"  # inválido mantém o padrão
+        assert app.settings()["sound_medium_kind"] == "ns_currency"  # inválido mantém o padrão
         assert app.play_tier_sound("high") is True
-        assert calls[-1] == ("kalimba", 0.4)
+        assert calls[-1] == ("ns_chancing", 0.4)
         assert len(calls) == 3
         # volume com precisão de 1%
         saved = app.update_settings({"sound_volume": 0.37})
@@ -354,15 +375,15 @@ def test_complete_sound_on_last_pending_item(tmp_path: Path, monkeypatch: pytest
         # primeiro termina, ainda sobra 1 pendente -> não toca o som de conclusão
         app.save_valuation(ids[0], val, None)
         assert calls == []
-        # último pendente termina -> toca o toque único padrão (medium = Cristal)
+        # último pendente termina -> toca o toque padrão (ns_leveling = Nivelamento)
         app.save_valuation(ids[1], val, None)
-        assert calls == [("medium", 0.8)]
+        assert calls == [("ns_leveling", 0.8)]
         # desligado ou som escolhido respeitado
         app.update_settings({"sound_complete": False})
         assert app.play_complete_sound() is False
-        app.update_settings({"sound_complete": True, "sound_complete_kind": "bell", "sound_volume": 0.42})
+        app.update_settings({"sound_complete": True, "sound_complete_kind": "ns_maps", "sound_volume": 0.42})
         assert app.play_complete_sound() is True
-        assert calls[-1] == ("bell", 0.42)
+        assert calls[-1] == ("ns_maps", 0.42)
     finally:
         app.shutdown()
 
@@ -376,23 +397,23 @@ def test_ranking_sounds_respect_toggles_kinds_and_volume(tmp_path: Path, monkeyp
         assert app.play_ranking_sound("rank") is True
         assert app.play_ranking_sound("champion") is True
         assert app.play_ranking_sound("desconhecido") is False
-        assert calls == [("podium", 0.35), ("champion", 0.35)]
+        assert calls == [("ns_uniques", 0.35), ("ns_veryvaluable", 0.35)]
         app.update_settings(
             {
                 "sound_rank": False,
                 "sound_champion": True,
-                "sound_champion_kind": "tritone",
-                "sound_rank_kind": "droplet",
+                "sound_champion_kind": "ns_maybevaluable",
+                "sound_rank_kind": "ns_maps",
                 "sound_volume": 0.61,
             }
         )
         assert app.play_ranking_sound("rank") is False
         assert app.play_ranking_sound("champion") is True
-        assert calls[-1] == ("tritone", 0.61)
+        assert calls[-1] == ("ns_maybevaluable", 0.61)
         app.update_settings({"sound_champion": False, "sound_rank": True})
         assert app.play_ranking_sound("champion") is False
         assert app.play_ranking_sound("rank") is True
-        assert calls[-1] == ("droplet", 0.61)
+        assert calls[-1] == ("ns_maps", 0.61)
     finally:
         app.shutdown()
 

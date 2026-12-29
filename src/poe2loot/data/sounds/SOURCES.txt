@@ -1,0 +1,20 @@
+Bundled notification sounds - NeverSink's Filter for PoE 2 "Lootfilter Pingy" custom sound pack
+
+Source: https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2
+Folder: (STYLE) CUSTOMSOUNDS
+Pinned commit: 1fc5b3ab99644388263fc991f832d9fac24a1f5d
+License: MIT (Copyright (c) 2026 NeverSink) - see LICENSE-NeverSink.txt
+Audio tags: album "Lootfilter Pingy", artist "Vestige Ouroboros"
+
+The upstream MP3 files are kept untouched in upstream/ and were decoded to
+44.1 kHz / 16-bit stereo PCM WAV (ns_*.wav) for playback through winsound:
+
+  1maybevaluable.mp3 -> ns_maybevaluable.wav   (high value alert, A tier)
+  2currency.mp3      -> ns_currency.wav        (regular currency, C tier)
+  3uniques.mp3       -> ns_uniques.wav         (notable value, B tier)
+  4maps.mp3          -> ns_maps.wav            (standard waystones, D tier)
+  5highmaps.mp3      -> ns_highmaps.wav        (high-tier waystones, D+ tier)
+  6veryvaluable.mp3  -> ns_veryvaluable.wav    (highest value alert, S tier)
+  7chancing.mp3      -> ns_chancing.wav        (Orb of Chance bases)
+  12leveling.mp3     -> ns_leveling.wav        (leveling item ping)
+  placeholder.mp3    -> ns_placeholder.wav     (test / placeholder sound)

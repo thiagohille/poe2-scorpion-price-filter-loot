@@ -3,19 +3,19 @@
     "date": "2026-12-28",
     "highlights": {
       "pt-BR": [
-        "Sons padrão definidos: Três Notas (alto valor), Brilho (valor médio), Cristal (análises concluídas), Sino (avisos do app), Pódio (2º/3º lugar) e Campeão (Top 1 da liga).",
-        "Catálogo de sons reformulado: os 6 sons antigos saíram e entraram 5 candidatos novos — Gota, Kalimba, Vibrafone, Cascata e Pulso (os 6 aprovados continuam iguais).",
-        "Suas configurações são preservadas; padrões antigos e sons removidos migram automaticamente para os novos padrões."
+        "Novos sons: pacote \"Lootfilter Pingy\" do filtro NeverSink para PoE 2 (licença MIT) — Muito Valioso, Possível Valioso, Únicos, Moeda, Mapas de Alto Tier, Mapas, Base de Chance, Nivelamento e Placeholder.",
+        "Novos padrões: alto valor = Possível Valioso, valor médio = Moeda, análises concluídas = Nivelamento, avisos do app = Mapas de Alto Tier, 2º/3º lugar = Únicos e Top 1 da liga = Muito Valioso.",
+        "Os sons de síntese antigos saíram; escolhas antigas migram automaticamente para o novo pacote. Créditos do pacote em THIRD_PARTY_NOTICES.md."
       ],
       "en": [
-        "New default sounds: Three Notes (high value), Sparkle (medium value), Crystal (analyses finished), Bell (app alerts), Podium (2nd/3rd place) and Champion (League Top 1).",
-        "Sound catalog overhauled: the 6 old sounds were removed and 5 new candidates were added — Droplet, Kalimba, Vibes, Cascade and Pulse (the 6 approved sounds stay unchanged).",
-        "Your settings are preserved; legacy defaults and removed sounds migrate automatically to the new defaults."
+        "New sounds: the \"Lootfilter Pingy\" pack from NeverSink's Filter for PoE 2 (MIT license) — Very Valuable, Maybe Valuable, Uniques, Currency, High Maps, Maps, Chancing Base, Leveling and Placeholder.",
+        "New defaults: high value = Maybe Valuable, medium value = Currency, analyses finished = Leveling, app alerts = High Maps, 2nd/3rd place = Uniques and League Top 1 = Very Valuable.",
+        "The old synthesized sounds were removed; old choices migrate automatically to the new pack. Pack credits are in THIRD_PARTY_NOTICES.md."
       ],
       "es": [
-        "Nuevos sonidos por defecto: Tres Notas (alto valor), Destello (valor medio), Cristal (análisis completados), Campana (avisos de la app), Podio (2.º/3.º puesto) y Campeón (Top 1 de la liga).",
-        "Catálogo de sonidos renovado: salieron los 6 sonidos antiguos y entraron 5 candidatos nuevos — Gota, Kalimba, Vibráfono, Cascada y Pulso (los 6 aprobados siguen iguales).",
-        "Tus ajustes se conservan; los valores por defecto antiguos y los sonidos eliminados migran automáticamente a los nuevos valores por defecto."
+        "Nuevos sonidos: paquete \"Lootfilter Pingy\" del filtro NeverSink para PoE 2 (licencia MIT) — Muy Valioso, Posible Valioso, Únicos, Moneda, Mapas Altos, Mapas, Base de Suerte, Nivelación y Placeholder.",
+        "Nuevos valores por defecto: alto valor = Posible Valioso, valor medio = Moneda, análisis completados = Nivelación, avisos de la app = Mapas Altos, 2.º/3.º puesto = Únicos y Top 1 de la liga = Muy Valioso.",
+        "Los sonidos sintetizados antiguos fueron retirados; las elecciones antiguas migran automáticamente al nuevo paquete. Créditos del paquete en THIRD_PARTY_NOTICES.md."
       ]
     }
   },
