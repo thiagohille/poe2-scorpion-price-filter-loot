@@ -82,7 +82,8 @@ All public GitHub-facing text must be **100% English**: release titles, release 
 The project uses SemVer with a **beta 0.x** cadence, so the minor number is not spent on small fixes:
 
 - **Patch (third number) - `0.8.0` -> `0.8.1`:** small/low-impact changes, UI tweaks, copy/docs, bugfixes. Do **not** bump the second number for these.
-- **Minor (second number) - `0.7.1` -> `0.8.0`:** relevant new features/behavior (e.g. the automatic updater, the pricing model change).
+- **Patch cap at 10:** the third number stops at **10** (e.g. `0.8.10`); there is no `0.8.11`. When another release is needed after `0.8.10`, bump the minor to **`0.9.0`** (resetting the patch to 0). Example: next release after `0.8.10` must be `0.9.0`.
+- **Minor (second number) - `0.7.1` -> `0.8.0`:** relevant new features/behavior (e.g. the automatic updater, the pricing model change), or the next release after the patch reaches 10.
 - **`1.0.0`:** only when the app leaves beta.
 
 ## Release process (maintainers)
