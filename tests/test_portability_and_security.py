@@ -49,13 +49,15 @@ def test_calibration_resolution_profiles_and_scaling(tmp_path: Path) -> None:
         assert app.calibration_state()["status"] == "scaled"
         assert (uhd.grid_x, uhd.grid_y, uhd.cell_w, uhd.cell_h) == pytest.approx((33.0, 321.0, 105.0, 105.0))
 
-        # 3440x1440 (ultrawide 21:9, mesma altura do 1440p): estimativa por altura (escala 1,0 => grade de referência)
+        # 3440x1440 (ultrawide 21:9): grade exata medida ao vivo em print fullscreen (fica ~47px mais alta)
         ultrawide = app.calibration_for(None, (3440, 1440))
         assert ultrawide is not None
-        assert app.calibration_state()["status"] == "scaled"
+        assert app.calibration_state()["status"] == "exact"
+        assert app.calibration_state()["detected"] == "3440x1440"
         assert (ultrawide.grid_x, ultrawide.grid_y, ultrawide.cell_w, ultrawide.cell_h) == pytest.approx(
-            (22.0, 214.0, 70.0, 70.0)
+            (21.0, 167.0, 70.12, 70.12)
         )
+        assert "3440x1440" in app.calibration_state()["profiles"]
         # 2560x1600 (16:10): escala = altura/1440 = 1,111...
         tall = app.calibration_for(None, (2560, 1600))
         assert tall is not None
@@ -158,12 +160,12 @@ def test_cursor_cell_uses_scaled_grid_and_degrades_without_calibration(
         assert app.cursor_cell() == (3, 4)
         assert app.calibration_state()["status"] == "exact"
 
-        # ultrawide 3440x1440: estimativa por altura (escala 1,0) -> mesma grade de referência
+        # ultrawide 3440x1440: grade exata medida ao vivo (origem 21,167 e célula 70,12; mais alta que a referência)
         rect["value"] = (0, 0, 3440, 1440)
-        cursor["x"] = int(round(22.0 + 3.5 * 70.0))
-        cursor["y"] = int(round(214.0 + 4.5 * 70.0))
+        cursor["x"] = int(round(21.0 + 3.5 * 70.12))
+        cursor["y"] = int(round(167.0 + 4.5 * 70.12))
         assert app.cursor_cell() == (3, 4)
-        assert app.calibration_state()["status"] == "scaled"
+        assert app.calibration_state()["status"] == "exact"
         assert app.calibration_state()["detected"] == "3440x1440"
 
         # resolução retrato/estreita demais (grade não cabe) -> sem posição, sem tentar ler a tela

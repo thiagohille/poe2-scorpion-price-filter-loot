@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.8-blue" alt="Versão 0.8.8">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.8.9-blue" alt="Versão 0.8.9">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="Licença MIT">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passivo-9146ff" alt="100% manual e passivo">
   <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -130,9 +130,10 @@ A posição no mapa depende do layout da grade da stash:
 
 | Resolução do cliente | Comportamento |
 |---|---|
-| **2560×1440** | Grade embutida medida ao vivo (origem `(22, 214)`, células 70×70 px). Exata. |
+| **2560×1440** | Grade embutida medida ao vivo (origem `(22, 214)`, células 70×70 px). Exata. |
+| **3440×1440** (ultrawide 21:9) | Grade embutida medida ao vivo a partir de print fullscreen de teste (origem `(21, 167)`, células 70,12×70,12 px — a grade da stash fica ~47 px mais alta que em 2560×1440). Exata. |
 | **1920×1080** | Grade embutida **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, células 52,5×52,5 px — exatamente 0,75× a referência 1440p). Exata. |
-| **Outras resoluções** (16:9 como 3840×2160/1600×900, 16:10 como 2560×1600/1920×1200, ultrawide 21:9 como 3440×1440/2560×1080) | Grade **estimada proporcionalmente pela altura do cliente** (`escala = altura / 1440`, ancorada no topo/esquerda como a referência): ex.: 3840×2160 → ×1,5; 3440×1440 → ×1,0; 2560×1600 → ×1,111. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
+| **Outras resoluções** (16:9 como 3840×2160/1600×900, 16:10 como 2560×1600/1920×1200, 21:9 como 2560×1080) | Grade **estimada proporcionalmente pela altura do cliente** (`escala = altura / 1440`, ancorada no topo/esquerda como a referência): ex.: 3840×2160 → ×1,5; 2560×1080 → ×0,75; 2560×1600 → ×1,111. Um aviso no mapa indica que é estimada; preço e tabela funcionam normalmente. |
 | **Janelas estreitas/retrato** onde a grade não cabe | Sem grade: os itens continuam sendo precificados, mas ficam **sem posição no mapa** (aviso no mapa). |
 
 Você pode salvar uma grade exata para qualquer resolução — o app passa a usá-la para aquele tamanho de cliente (guardada em `data\poe2loot.db`, chave `calibration_json`):
@@ -158,10 +159,10 @@ Somente a **aba de stash padrão 12×12** é mapeada. Abas Quad / Premium 4× (2
 
 Nenhum dado sai da sua máquina além dessas requisições às APIs. Não há telemetria.
 
-## Limitações conhecidas (v0.8.8 beta)
+## Limitações conhecidas (v0.8.9 beta)
 
 - **Cliente do jogo em inglês obrigatório:** o parser lê o texto EN do clipboard (`Rarity:`, `Item Class:`, modificadores). Se você copiar um item com o cliente em PT-BR / ES / DE / FR, o app **bloqueia com um popup de aviso que precisa ser confirmado** (e toca um som de alerta do sistema) pedindo para mudar o jogo para English — o item não é capturado e outros idiomas ainda não são interpretados.
-- **Calibração da grade** é exata em 2560×1440 e 1920×1080; outras resoluções (outras 16:9, 16:10, ultrawide 21:9) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).
+- **Calibração da grade** é exata em 2560×1440, 1920×1080 e 3440×1440; outras resoluções (outras 16:9, 16:10, 21:9 como 2560×1080) usam estimativa proporcional pela altura com aviso no mapa, e um perfil manual pode ser salvo por resolução (veja acima).
 - **Moedas de barter** (`waystone-N`) não são convertidas → item fica ⚪ sem preço.
 - **Itens novos após um patch** podem faltar no catálogo embutido até rodar `scripts/build_item_catalog.py`; o app usa o poe2db e depois o recorte do jogo como fallback.
 - O preço é uma sugestão estatística (preço para vender derivado de anúncios válidos, não de vendas concluídas) — confira sempre o link do Trade antes de vender.

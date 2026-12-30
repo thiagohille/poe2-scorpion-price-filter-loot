@@ -144,7 +144,7 @@ The app was designed from day one to stay on the **passive/manual** side:
 | Native window | Microsoft Edge **WebView2 Runtime** (pre-installed on Windows 11; on Windows 10 install the runtime or use `--browser` to open in your default browser) |
 | Stash tab | **Standard 12×12 stash tab** for the map/position; Quad/Premium 4× (24×24) and special tabs are still priced but have no map position |
 | Client language | **English (EN)** for the item parser |
-| Resolution | **2560×1440** has an exact built-in grid; other **16:9** resolutions (1920×1080, 3840×2160…) use proportional scaling; other aspect ratios (ultrawide) need manual calibration or have no map position |
+| Resolution | **2560×1440, 1920×1080 and 3440×1440** have an exact built-in grid; other **16:9** (3840×2160…), **16:10** and **21:9** (2560×1080) resolutions use proportional scaling; other aspect ratios need manual calibration or have no map position |
 | Internet | Needed for prices (Trade2), exchange rates (PoE2Scout) and item art (catalog/CDN); cached data can be viewed offline |
 
 ---
@@ -318,7 +318,7 @@ Below the grid: **Total estimate** (Ex + Chaos/Div equivalents), **Junk** (< 10 
 
 ### 8.9 Calibration banner on the map
 
-When the client resolution is not 2560×1440, a banner may appear above the map:
+When the client resolution is not one of the exact grids (2560×1440, 1920×1080, 3440×1440), a banner may appear above the map:
 
 - **“Detected WxH resolution · map grid estimated by scaling 2560x1440…”** — proportional grid (status `scaled`);
 - **“Resolution WxH has no map calibration (reference 2560x1440)…”** — no map position (status `missing`).
@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.8` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.9` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -397,17 +397,18 @@ The item position on the 12×12 map depends on where the stash grid sits inside 
 
 | Client resolution | What the app does | Status |
 |---|---|---|
-| **2560×1440** | Uses the exact measured grid (origin `(22, 214)`, cell `70×70`) | `exact` |
+| **2560×1440** | Uses the exact measured grid (origin `(22, 214)`, cell `70×70`) | `exact` |
+| **3440×1440** (21:9 ultrawide) | Exact grid measured live from a fullscreen test screenshot (origin `(21, 167)`, cell `70.12×70.12`; the stash sits ~47 px higher than at 2560×1440) | `exact` |
 | **1920×1080** | Uses the exact grid **measured live on a Full HD monitor** (origin `(16.5, 160.5)`, cell `52.5×52.5` — exactly ×0.75 of the reference) | `exact` |
-| **Other resolutions** (other 16:9, **16:10** such as 1920×1200/2560×1600, **21:9 ultrawide** such as 3440×1440/2560×1080) | **Proportional scaling by client height**: `scale = height / 1440`, with the grid anchored top-left like the reference. E.g. 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105`; 3440×1440 → ×1.0 → `(22, 214)`, cell `70×70`; 2560×1600 → ×1.111 → cell `77.78×77.78` | `scaled` (banner on the map) |
+| **Other resolutions** (other 16:9, **16:10** such as 1920×1200/2560×1600, **21:9** such as 2560×1080) | **Proportional scaling by client height**: `scale = height / 1440`, with the grid anchored top-left like the reference. E.g. 3840×2160 → ×1.5 → `(33, 321)`, cell `105×105`; 2560×1080 → ×0.75 → `(16.5, 160.5)`, cell `52.5×52.5`; 2560×1600 → ×1.111 → cell `77.78×77.78` | `scaled` (banner on the map) |
 | **Manual profile saved** for that resolution | Uses the exact saved values | `exact` |
 
-**About proportions:** the game UI scales with the window **height** and the stash panel is anchored top-left, so the app uses `scale = height / 1440` as an estimate for any resolution where the grid fits. In 16:9 this equals `width / 2560` and was validated at 1440p and 1080p; for **16:10 and 21:9 ultrawide** the same formula is used as an **estimate** (`scaled`, with a banner on the map) until validated for that aspect ratio. Caveats:
+**About proportions:** the game UI scales with the window **height**, but the stash's vertical position can vary with aspect ratio (at 3440×1440 it sits ~47 px higher than at 2560×1440). Therefore the app uses exact live-measured grids for 2560×1440, 1920×1080 and 3440×1440, and `scale = height / 1440` as an **estimate** (`scaled`, with a banner on the map) for other resolutions where the grid fits (other 16:9, 16:10 and 21:9 such as 2560×1080). Caveats:
 
 - **Popup size / UI scale / visual mods:** game options or overlays that change UI size can shift the grid; save a manual profile in that case.
-- **If the `scaled` banner shows on 16:10/ultrawide:** check whether positions line up; if they are offset, save a manual calibration profile (section 11.2) or send a screenshot of the open stash so we can measure and embed the exact grid for that resolution.
+- **If the `scaled` banner shows on 16:10 or 21:9 (e.g. 2560×1080):** check whether positions line up; if they are offset, save a manual calibration profile (section 11.2) or send a fullscreen screenshot of the open stash so we can measure and embed the exact grid for that resolution.
 - **Narrow/portrait windows** where the grid does not fit: items are still priced, but have no map position.
-- **Real-world validation:** 1920×1080 was measured live on a Full HD monitor and embedded as an exact grid (status `exact`); the measurement confirmed the ×0.75 proportion exactly. 3840×2160 (4K, also 16:9) follows the same proportion (×1.5 relative to 1440p) as an estimate (`scaled`) until validated. Always check the banner: if it shows the estimated/grid banner, the position is estimated; if it warns about no calibration, use manual calibration.
+- **Real-world validation:** 1920×1080 (×0.75 proportion) and **3440×1440 (21:9)** were measured live and embedded as exact grids (status `exact`); at 3440×1440 the grid sits at `(21, 167)` with `70.12×70.12` cells (higher than the 1440p reference). 3840×2160 (4K, 16:9) and 2560×1080 (21:9) remain estimates (`scaled`) until validated. Always check the banner: if it shows `scaled`, the position is estimated; if it warns about no calibration, use manual calibration.
 
 ### 11.2 Saving a manual calibration (advanced)
 
@@ -546,7 +547,7 @@ Check:
 Yes. The app only accepts text that looks like a PoE 2 item (in English) and ignores any other clipboard content.
 
 **A yellow banner appeared on the map: grid estimated by scaling.**
-Your resolution is not 2560×1440; the grid was calculated proportionally (16:9). If positions look right, fine; if they look off, save a manual profile (section 11.2). Pricing and the table work regardless of the map.
+Your resolution is not one of the exact grids (2560×1440, 1920×1080, 3440×1440); the grid was estimated from the client height. If positions look right, fine; if they look off, save a manual profile (section 11.2). Pricing and the table work regardless of the map.
 
 **A banner says “Resolution WxH has no map calibration”.**
 Your window is not 16:9 (e.g. ultrawide) or the detected size is not supported. Items are still priced but have no map position. To get the map, save a manual calibration with `POST /api/calibration` (section 11.2).
@@ -590,7 +591,7 @@ See [20. How to report a problem](#20-how-to-report-a-problem).
 
 - **English game client required** for the parser; other languages only raise a warning.
 - **12×12 map only for the standard stash tab**; Quad/Premium 4× and special tabs have no mapped position.
-- **Calibration:** 2560×1440 and 1920×1080 are exact (measured live); other resolutions (16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate, with manual profiles available. Non-default UI scale may require manual calibration.
+- **Calibration:** 2560×1440, 1920×1080 and 3440×1440 are exact (measured live); other resolutions (other 16:9, 16:10 and 21:9 such as 2560×1080) use a height-based proportional estimate, with manual profiles available. Non-default UI scale may require manual calibration.
 - **Barter currencies** (`waystone-N`) are not converted → item has no price.
 - **Brand-new items** may be missing from the catalog until `scripts/build_item_catalog.py` is run (or the poe2db/screenshot fallback is used).
 - **Duplicates:** copying the same item into different cells creates separate rows (price is reused from cache).
@@ -650,7 +651,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.8 (public beta).
+- **This guide version:** v0.8.9 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

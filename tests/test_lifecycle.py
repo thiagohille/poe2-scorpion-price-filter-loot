@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -86,6 +87,7 @@ def test_headless_start_does_not_price_pending_items(monkeypatch: pytest.MonkeyP
 
 def test_single_instance_lock_blocks_second_copy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(appmod, "APP_DIR", tmp_path)
+    monkeypatch.setattr(appmod, "_INSTANCE_MUTEX_NAME", f"Local\\ScorpioNPriceFilterLoot_test_{os.getpid()}")
     first = appmod._acquire_single_instance_lock()
     assert first is not None
     try:

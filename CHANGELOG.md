@@ -3,6 +3,15 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.9] - 2026-12-29 (public beta)
+
+- **Exact 3440×1440 ultrawide calibration:** measured live from a full-resolution 3440×1440 game test screenshot (stash open, tester on 21:9 WQHD). The 12×12 stash grid is at **x=21, y=167 with 70.12×70.12 px cells** (grid spans ~841 px). The previous height-based estimate assumed the 2560×1440 reference position `(22, 214, 70, 70)`; at 3440×1440 the stash actually sits **~47 px higher**, which shifted map rows up by one cell in the tester's captures (columns matched). Added `(3440, 1440)` to `BUILTIN_CALIBRATIONS` (status `exact`, no estimated-grid banner). Resolution table/docs updated; other 21:9 (2560×1080), 16:10 and other 16:9 resolutions keep the proportional estimate.
+- **Not validated/promoted:** 2560×1080 and 4K/16:10 remain estimates with the banner until live-tested.
+- **No pricing or podium changes:** `PRICING_MODEL_VERSION` remains `5`; league podium is unchanged by this patch.
+- **Tests:** 175 passing (ultrawide calibration/cursor tests updated to exact `(21, 167, 70.12, 70.12)`); ruff/mypy/JS clean.
+
+[0.8.9]: ../../releases/tag/v0.8.9
+
 ## [0.8.8] - 2026-12-29 (public beta)
 
 - **Root-cause investigation of the "ghost background app" (sounds after closing):** the two background processes seen in the task list (no window/tray, still pricing items and playing sounds) were **test/smoke instances launched during validation from temporary folders**. The smoke command copied `poe2loot.db` without its WAL file, so the copy rolled back to an older snapshot with 24 pending session items; the exe was launched with `--headless --no-browser`, which still started `ClipboardWatcher`, the pricing worker, automatic pending processing and sounds (`data/sounds`), and was started twice (07:27 UTC and 07:31 UTC) while the user's real app was closed. A separate test confirmed that killing the PyInstaller bootloader parent in Task Manager leaves the Python child running (API still alive), and that a WebView2 failure fell into an invisible `while True` loop.

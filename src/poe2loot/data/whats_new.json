@@ -1,4 +1,24 @@
 {
+  "0.8.9": {
+    "date": "2026-12-29",
+    "highlights": {
+      "pt-BR": [
+        "Calibração exata para ultrawide 3440×1440 (21:9): medida ao vivo a partir de print fullscreen de teste — grade em (21, 167) com células de 70,12×70,12 px.",
+        "A stash em 3440×1440 fica cerca de 47 px mais alta que a referência 2560×1440; a estimativa anterior (214) deslocava os itens uma linha para cima no mapa. Agora o mapa alinha e o aviso de grade estimada some nessa resolução.",
+        "Sem mudança de preço nem de ranking: o modelo de preço continua v5 e o pódio da liga não é zerado por esta versão."
+      ],
+      "en": [
+        "Exact calibration for 3440x1440 ultrawide (21:9): measured live from a fullscreen test screenshot — grid at (21, 167) with 70.12x70.12 px cells.",
+        "At 3440x1440 the stash grid sits about 47 px higher than the 2560x1440 reference; the previous estimate (214) shifted items one row up on the map. The map now aligns and the estimated-grid banner is gone for this resolution.",
+        "No pricing or ranking changes: pricing model stays v5 and the league podium is not reset by this version."
+      ],
+      "es": [
+        "Calibración exacta para ultrawide 3440×1440 (21:9): medida en vivo a partir de una captura fullscreen de prueba — cuadrícula en (21, 167) con celdas de 70,12×70,12 px.",
+        "En 3440×1440 la cuadrícula del alijo queda unos 47 px más alta que la referencia 2560×1440; la estimación anterior (214) desplazaba los objetos una fila hacia arriba en el mapa. Ahora el mapa se alinea y el aviso de cuadrícula estimada desaparece en esa resolución.",
+        "Sin cambios de precio ni de ranking: el modelo de precio sigue en v5 y el podio de la liga no se borra en esta versión."
+      ]
+    }
+  },
   "0.8.8": {
     "date": "2026-12-29",
     "highlights": {

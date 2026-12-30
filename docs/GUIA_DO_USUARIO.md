@@ -144,7 +144,7 @@ O app foi desenhado desde o início para ficar do lado **passivo/manual**:
 | Janela nativa | Microsoft Edge **WebView2 Runtime** (já vem no Windows 11; no Windows 10 instale o runtime ou use `--browser` para abrir no navegador padrão) |
 | Aba de stash | **Aba padrão 12×12** para o mapa/posição; Quad/Premium 4× (24×24) e abas especiais continuam precificando, mas sem posição no mapa |
 | Idioma do cliente | **Inglês (EN)** para o parser de itens |
-| Resolução | **2560×1440** tem grade exata embutida; outras **16:9** (1920×1080, 3840×2160…) usam escala proporcional; proporções diferentes (ultrawide) precisam de calibração manual ou ficam sem posição no mapa |
+| Resolução | **2560×1440, 1920×1080 e 3440×1440** têm grade exata embutida; outras **16:9** (3840×2160…), **16:10** e **21:9** (2560×1080) usam escala proporcional; proporções diferentes precisam de calibração manual ou ficam sem posição no mapa |
 | Internet | Necessária para preços (Trade2), câmbio (PoE2Scout) e arte dos itens (catálogo/CDN); o app funciona offline para visualizar o que já está em cache |
 
 ---
@@ -318,7 +318,7 @@ Abaixo do grid, na ordem: **Total estimado** (em Ex + equivalência Chaos/Divine
 
 ### 8.9 Aviso de calibração no mapa
 
-Quando a resolução do cliente não é 2560×1440, pode aparecer um aviso acima do mapa:
+Quando a resolução do cliente não é uma das grades exatas (2560×1440, 1920×1080, 3440×1440), pode aparecer um aviso acima do mapa:
 
 - **“Resolução WxH detectada · grade do mapa estimada por escala a partir de 2560x1440…”** — grade proporcional (status `scaled`);
 - **“Resolução WxH sem calibração do mapa (referência 2560x1440)…”** — sem posição no mapa (status `missing`).
@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.8` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.9` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -397,17 +397,18 @@ A posição do item no mapa 12×12 depende de onde a grade da stash aparece na *
 
 | Resolução do cliente | O que o app faz | Status |
 |---|---|---|
-| **2560×1440** | Usa a grade exata medida ao vivo (origem `(22, 214)`, célula `70×70`) | `exact` |
+| **2560×1440** | Usa a grade exata medida ao vivo (origem `(22, 214)`, célula `70×70`) | `exact` |
+| **3440×1440** (ultrawide 21:9) | Grade exata medida ao vivo a partir de print fullscreen de teste (origem `(21, 167)`, célula `70,12×70,12`; a stash fica ~47 px mais alta que em 2560×1440) | `exact` |
 | **1920×1080** | Usa a grade exata **medida ao vivo em um monitor Full HD** (origem `(16.5, 160.5)`, célula `52.5×52.5` — exatamente ×0,75 da referência) | `exact` |
-| **Outras resoluções** (outras 16:9, **16:10** como 1920×1200/2560×1600, **ultrawide 21:9** como 3440×1440/2560×1080) | **Escala proporcional pela altura do cliente**: `escala = altura / 1440`, com a grade ancorada no topo/esquerda como a referência. Ex.: 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105`; 3440×1440 → ×1,0 → `(22, 214)`, célula `70×70`; 2560×1600 → ×1,111 → célula `77,78×77,78` | `scaled` (mostra aviso no mapa) |
+| **Outras resoluções** (outras 16:9, **16:10** como 1920×1200/2560×1600, **21:9** como 2560×1080) | **Escala proporcional pela altura do cliente**: `escala = altura / 1440`, com a grade ancorada no topo/esquerda como a referência. Ex.: 3840×2160 → ×1,5 → `(33, 321)`, célula `105×105`; 2560×1080 → ×0,75 → `(16,5, 160,5)`, célula `52,5×52,5`; 2560×1600 → ×1,111 → célula `77,78×77,78` | `scaled` (mostra aviso no mapa) |
 | **Perfil manual salvo** para aquela resolução | Usa exatamente os valores salvos | `exact` |
 
-**Sobre a proporção:** a interface do jogo escala com a **altura** da janela e a stash é ancorada no topo/esquerda; por isso o app usa `escala = altura / 1440` como estimativa para qualquer resolução em que a grade caiba na tela. Em 16:9 isso equivale a `largura / 2560` e foi validado em 1440p e 1080p; para **16:10 e ultrawide 21:9** a mesma fórmula é usada como **estimativa** (`scaled`, com aviso no mapa) até ser validada em cada proporção. As ressalvas são:
+**Sobre a proporção:** a interface do jogo escala com a **altura** da janela, mas a posição vertical da stash pode variar conforme a proporção (em 3440×1440 ela fica ~47 px mais alta que em 2560×1440). Por isso o app usa grades exatas medidas ao vivo para 2560×1440, 1920×1080 e 3440×1440, e `escala = altura / 1440` como **estimativa** (`scaled`, com aviso no mapa) para as demais resoluções em que a grade cabe na tela (outras 16:9, 16:10 e 21:9 como 2560×1080). As ressalvas são:
 
 - **Escala de UI / popup size / mods visuais:** opções do jogo ou overlays que mudem o tamanho da UI podem deslocar a grade; nesse caso use um perfil manual.
-- **Se o aviso `scaled` aparecer em 16:10/ultrawide:** confira se as posições batem; se houver deslocamento, salve uma calibração manual (seção 11.2) ou envie uma captura da stash aberta para medirmos e embutirmos a grade exata daquela resolução.
+- **Se o aviso `scaled` aparecer em 16:10 ou em 21:9 (ex.: 2560×1080):** confira se as posições batem; se houver deslocamento, salve uma calibração manual (seção 11.2) ou envie um print fullscreen da stash aberta para medirmos e embutirmos a grade exata daquela resolução.
 - **Janelas estreitas/retrato** onde a grade não cabe: itens continuam sendo precificados, mas sem posição no mapa.
-- **Validação real:** 1920×1080 já foi medido ao vivo em um monitor Full HD e embutido como grade exata (status `exact`); a medição confirmou exatamente a proporção ×0,75. 3840×2160 (4K, também 16:9) segue a mesma proporção (×1,5 em relação a 1440p) como estimativa (`scaled`) até ser validado. Sempre confira o aviso no mapa: se aparecer `scaled`, a posição é estimada; se aparecer aviso de resolução sem calibração, use a calibração manual.
+- **Validação real:** 1920×1080 (proporção ×0,75) e **3440×1440 (21:9)** foram medidos ao vivo e embutidos como grades exatas (status `exact`); em 3440×1440 a grade fica em `(21, 167)` com células `70,12×70,12` (mais alta que a referência 1440p). 3840×2160 (4K, 16:9) e 2560×1080 (21:9) seguem como estimativa (`scaled`) até serem validados. Sempre confira o aviso no mapa: se aparecer `scaled`, a posição é estimada; se aparecer aviso de resolução sem calibração, use a calibração manual.
 
 ### 11.2 Como salvar uma calibração manual (avançado)
 
@@ -546,10 +547,10 @@ Verifique:
 Sim. O app só aceita textos que pareçam itens do PoE 2 (em inglês) e ignora qualquer outro clipboard.
 
 **Apareceu o aviso amarelo “grade do mapa estimada por escala…” no mapa.**
-Sua resolução não é 2560×1440; a grade foi calculada por proporção (16:9). Se as posições estiverem corretas, tudo bem; se estiverem deslocadas, salve um perfil manual (veja a seção 11.2). O preço e a tabela funcionam independentemente do mapa.
+Sua resolução não é uma das grades exatas (2560×1440, 1920×1080, 3440×1440); a grade foi estimada pela altura do cliente. Se as posições estiverem corretas, tudo bem; se estiverem deslocadas, salve um perfil manual (veja a seção 11.2). O preço e a tabela funcionam independentemente do mapa.
 
 **Apareceu “Resolução WxH sem calibração do mapa”.**
-Sua janela não é 16:9 (ex.: ultrawide) ou o tamanho detectado não é suportado. Os itens continuam sendo precificados, mas sem posição no mapa. Para ter mapa, salve uma calibração manual por `POST /api/calibration` (seção 11.2).
+Sua janela tem proporção estreita/retrato ou o tamanho detectado não é suportado (a grade estimada não cabe na tela). Os itens continuam sendo precificados, mas sem posição no mapa. Para ter mapa, salve uma calibração manual por `POST /api/calibration` (seção 11.2).
 
 **O item aparece na tabela mas não no mapa.**
 Provavelmente foi copiado sem posição detectada (resolução não calibrada, jogo em outra tela/janela fora do padrão, ou cursor fora da grade). O preço continua válido. Ao copiar novamente com o cursor sobre o item na grade, a posição é atualizada.
@@ -590,7 +591,7 @@ Veja a seção [20. Como reportar um problema](#20-como-reportar-um-problema).
 
 - **Cliente do jogo em inglês obrigatório** para o parser; outros idiomas apenas geram aviso.
 - **Mapa 12×12 só para a aba padrão**; Quad/Premium 4× e abas especiais não têm posição mapeada.
-- **Calibração:** 2560×1440 e 1920×1080 exatas (medidas ao vivo); demais 16:9 por estimativa proporcional; outras proporções precisam de calibração manual e, sem ela, ficam sem posição no mapa. UI scale do jogo diferente do padrão pode exigir calibração manual.
+- **Calibração:** 2560×1440, 1920×1080 e 3440×1440 exatas (medidas ao vivo); demais resoluções (outras 16:9, 16:10 e 21:9 como 2560×1080) por estimativa proporcional; proporções estreitas/retrato precisam de calibração manual e, sem ela, ficam sem posição no mapa. UI scale do jogo diferente do padrão pode exigir calibração manual.
 - **Moedas de barter** (`waystone-N`) não são convertidas → item sem preço.
 - **Itens recém-lançados** podem faltar no catálogo até rodar `scripts/build_item_catalog.py` (ou usar fallback do poe2db/recorte).
 - **Duplicatas:** copiar o mesmo item em células diferentes gera linhas separadas (o preço é reaproveitado pelo cache).
@@ -650,7 +651,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.8 (beta público).
+- **Versão deste guia:** v0.8.9 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

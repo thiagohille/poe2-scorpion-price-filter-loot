@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.8.8-blue" alt="Version 0.8.8">
+  <img src="https://img.shields.io/badge/version-0.8.9-blue" alt="Version 0.8.9">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
   <img src="https://img.shields.io/badge/100%25%20manual%20%26%20passive-9146ff" alt="100% manual and passive">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6" alt="Windows 10/11">
@@ -130,9 +130,10 @@ The map position depends on the in-game stash grid layout:
 
 | Client resolution | Behaviour |
 |---|---|
-| **2560×1440** | Built-in grid measured live (grid origin `(22, 214)`, 70×70 px cells). Exact. |
+| **2560×1440** | Built-in grid measured live (grid origin `(22, 214)`, 70×70 px cells). Exact. |
+| **3440×1440** (21:9 ultrawide) | Built-in grid measured live from a fullscreen test (origin `(21, 167)`, 70.12×70.12 px cells — the stash grid sits ~47 px higher than at 2560×1440). Exact. |
 | **1920×1080** | Built-in grid **measured live on a Full HD monitor** (origin `(16.5, 160.5)`, 52.5×52.5 px cells — exactly 0.75× the 1440p reference). Exact. |
-| **Other resolutions** (16:9 such as 3840×2160/1600×900, 16:10 such as 2560×1600/1920×1200, 21:9 ultrawide such as 3440×1440/2560×1080) | Grid is **estimated proportionally by client height** (`scale = height / 1440`, anchored top-left like the reference): e.g. 3840×2160 → ×1.5; 3440×1440 → ×1.0; 2560×1600 → ×1.111. A banner on the map tells you it is estimated; pricing and the items table work normally. |
+| **Other resolutions** (16:9 such as 3840×2160/1600×900, 16:10 such as 2560×1600/1920×1200, 21:9 such as 2560×1080) | Grid is **estimated proportionally by client height** (`scale = height / 1440`, anchored top-left like the reference): e.g. 3840×2160 → ×1.5; 2560×1080 → ×0.75; 2560×1600 → ×1.111. A banner on the map tells you it is estimated; pricing and the items table work normally. |
 | **Narrow/portrait windows** where the grid does not fit | No grid: items are still priced, but shown **without a map position** (warning banner on the map). |
 
 You can save an exact grid for any resolution — the app uses it for that client size from then on (stored in `data\poe2loot.db`, key `calibration_json`):
@@ -158,10 +159,10 @@ Only the **standard 12×12 stash tab** is mapped. Quad / Premium 4× (24×24) an
 
 No data leaves your machine except those API requests. There is no telemetry.
 
-## Known limitations (v0.8.8 beta)
+## Known limitations (v0.8.9 beta)
 
 - **English game client required**: the clipboard parser reads English item text (`Rarity:`, `Item Class:`, modifiers). If you copy an item with the game client in PT-BR / ES / DE / FR, the app blocks with a **warning popup that must be acknowledged** (plus a system alert sound) asking you to switch the game to English — the item is not captured and prices are not parsed for other locales yet.
-- **Grid calibration** is exact for 2560×1440 and 1920×1080; other resolutions (other 16:9, 16:10, 21:9 ultrawide) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
+- **Grid calibration** is exact for 2560×1440, 1920×1080 and 3440×1440; other resolutions (other 16:9, 16:10, 21:9 such as 2560×1080) use a height-based proportional estimate with a banner, and a manual calibration profile can be saved per resolution (see above).
 - **Barter currency listings** (`waystone-N`) are not converted → item shows ⚪ with no price.
 - **New items after a game patch** may be missing from the bundled catalog until `scripts/build_item_catalog.py` is run; the app falls back to poe2db and then to the in-game crop.
 - Prices are statistical suggestions (sell-through price derived from valid listings, not sold-price data) — always check the Trade link before selling.
