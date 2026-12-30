@@ -821,7 +821,10 @@ class AppState:
             with self._update_lock:
                 self._update_runtime = {"status": "verifying", "progress": 100.0, "error": None}
             target = Path(sys.executable).resolve()
-            script = updater_mod.write_update_script(dest, target, new_exe, os.getpid(), args=sys.argv[1:])
+            parent_pid = os.getppid() if FROZEN else None
+            script = updater_mod.write_update_script(
+                dest, target, new_exe, os.getpid(), args=sys.argv[1:], parent_pid=parent_pid
+            )
             with self._update_lock:
                 self._update_runtime = {"status": "installing", "progress": 100.0, "error": None}
             updater_mod.launch_updater(script)

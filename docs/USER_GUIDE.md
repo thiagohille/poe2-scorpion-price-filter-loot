@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.9` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.10` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -378,7 +378,8 @@ The app can update itself using only the **public GitHub Releases** (`thiagohill
 
 - **Automatic check:** on startup (in the background, a few seconds later) and every 6 hours the app queries the latest release; the result is cached for 6 hours. If a newer version exists, a **compact alert in the top-left header corner** appears, grouped with the **Check for updates** button, with **Update now**, **Details** and a dismiss button (the button gets a highlighted dot), plus a Windows tray notification.
 - **Manual check:** click **⬆ Check for updates** in the top-left header corner (or open the updates modal). It shows current version, latest version and last check time; you can check again with the **Check for updates** button in the modal.
-- **Download & install:** clicking **Update now** downloads the release `ScorpioNPriceFilterLoot.exe`, verifies its **SHA-256** against the published `.sha256` asset, shows progress, writes a small PowerShell helper, closes the app, swaps the `.exe` (keeping an `.old` backup for rollback), starts the new version and deletes the backup.
+- **Download & install:** clicking **Update now** downloads the release `ScorpioNPriceFilterLoot.exe`, verifies its **SHA-256** against the published `.sha256` asset, shows progress, writes a small PowerShell helper, closes the app, swaps the `.exe` (keeping an `.old` backup for rollback), starts the new version and deletes the backup.
+- **Reliable restart (v0.8.10+):** before starting the new version the script clears PyInstaller's internal variables (`_PYI_*`/`_MEIPASS*`) and sets `PYINSTALLER_RESET_ENVIRONMENT=1`, waiting for both the child process and the parent bootloader to exit. This prevents the “Failed to load Python DLL” error that could appear at the end of an update in older versions (in those cases just click OK and reopen the app; it was already updated).
 - **Security:** only `https://github.com/<repo>/releases/download/...` URLs are accepted; it aborts if SHA-256 does not match, if the file does not start with `MZ` (Windows executable) or if it exceeds the size cap. Your `data\poe2loot.db`, external `config.yaml`, icons and sounds are untouched.
 - **Development mode / failures:** automatic install only works in the built `.exe`; in Python/browser mode the modal explains that and links to GitHub. Offline, GitHub rate limit or network errors show a friendly message and allow retrying.
 - **What's new:** on the **first launch of each version** (tracked in `app_state.last_seen_version`), a **What's new** modal shows the highlights in the UI language (bundled `data/whats_new.json`), with a release link and **Got it** button. If the **How to use** welcome popup is also pending, **What's new** appears first and the welcome opens right after it is closed.
@@ -651,7 +652,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.9 (public beta).
+- **This guide version:** v0.8.10 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

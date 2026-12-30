@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -412,18 +413,53 @@ def _ps_quote(value: str) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def build_update_script(target_exe: Path, new_exe: Path, pid: int, args: Sequence[str] = ()) -> str:
-    """Gera o script PowerShell que troca o .exe depois que o processo antigo encerrar."""
+def update_launch_env(env: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Ambiente para o atualizador/novo executável sem variáveis internas do PyInstaller.
+
+    Em onefile, o processo filho herda `_PYI_APPLICATION_HOME_DIR`, `_PYI_ARCHIVE_FILE` etc.
+    Se o script de update iniciar o novo exe com essas variáveis, o bootloader acha que é o
+    filho do processo ANTIGO (mesmo caminho do archive) e tenta usar o `_MEI...` antigo, que
+    já foi apagado -> "Failed to load Python DLL ...python313.dll". Limpar o ambiente e
+    definir PYINSTALLER_RESET_ENVIRONMENT=1 (opção oficial do bootloader) força extração nova.
+    """
+    source = dict(os.environ if env is None else env)
+    cleaned = {
+        key: value
+        for key, value in source.items()
+        if not key.upper().startswith(("_PYI_", "_MEIPASS"))
+    }
+    cleaned["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return cleaned
+
+
+def build_update_script(
+    target_exe: Path,
+    new_exe: Path,
+    pid: int,
+    args: Sequence[str] = (),
+    *,
+    parent_pid: int | None = None,
+) -> str:
+    """Gera o script PowerShell que troca o .exe depois que os processos antigos encerrarem."""
     target = _ps_quote(str(target_exe))
     new = _ps_quote(str(new_exe))
     wait_ms = 400
+    pids = [int(pid)]
+    if parent_pid is not None and int(parent_pid) > 0 and int(parent_pid) not in pids:
+        pids.append(int(parent_pid))
+    wait_ids = ", ".join(str(value) for value in pids)
     lines = [
         "$ErrorActionPreference = 'Stop'",
-        f"$pidToWait = {int(pid)}",
+        "foreach ($name in @('_PYI_ARCHIVE_FILE','_PYI_ARCHIVE_FILX','_PYI_APPLICATION_HOME_DIR',"
+        "'_PYI_PARENT_PROCESS_LEVEL','_PYI_SPLASH_IPC','_MEIPASS','_MEIPASS2')) {",
+        "  Remove-Item -Path \"Env:$name\" -ErrorAction SilentlyContinue",
+        "}",
+        "$env:PYINSTALLER_RESET_ENVIRONMENT = '1'",
+        f"$pidsToWait = @({wait_ids})",
         f"$target = {target}",
         f"$new = {new}",
         "$old = \"$target.old\"",
-        "while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {",
+        "while (Get-Process -Id $pidsToWait -ErrorAction SilentlyContinue) {",
         f"  Start-Sleep -Milliseconds {wait_ms}",
         "}",
         "Start-Sleep -Milliseconds 700",
@@ -470,11 +506,13 @@ def write_update_script(
     new_exe: Path,
     pid: int,
     args: Sequence[str] = (),
+    *,
+    parent_pid: int | None = None,
 ) -> Path:
     """Grava o script PowerShell de atualização (UTF-8 com BOM) e retorna seu caminho."""
     directory.mkdir(parents=True, exist_ok=True)
     script = directory / f"apply_update_{int(pid)}_{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}.ps1"
-    content = build_update_script(target_exe, new_exe, pid, args)
+    content = build_update_script(target_exe, new_exe, pid, args, parent_pid=parent_pid)
     script.write_text(content, encoding="utf-8-sig", newline="")
     return script
 
@@ -501,6 +539,7 @@ def launch_updater(script_path: Path) -> None:
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=update_launch_env(),
             creationflags=flags,
             close_fds=True,
         )

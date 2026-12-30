@@ -1,4 +1,24 @@
 {
+  "0.8.10": {
+    "date": "2026-12-29",
+    "highlights": {
+      "pt-BR": [
+        "Corrigido o erro \"Failed to load Python DLL ...python313.dll\" ao finalizar a atualização automática: o novo executável não herda mais as variáveis internas do PyInstaller (_PYI_*) do processo antigo, o script de troca limpa essas variáveis e define PYINSTALLER_RESET_ENVIRONMENT=1, e o atualizador aguarda também o processo pai (bootloader) encerrar.",
+        "O executável da v0.8.10 já ignora as variáveis antigas herdadas, então a atualização da v0.8.9 (ou anterior) para a v0.8.10 deve reiniciar normalmente; a partir da v0.8.10 as próximas atualizações também usam o updater corrigido.",
+        "Sem mudanças de preço ou ranking: o modelo de preço continua v5 e o pódio da liga não é resetado."
+      ],
+      "en": [
+        "Fixed the \"Failed to load Python DLL ...python313.dll\" error at the end of the automatic update: the new executable no longer inherits PyInstaller's internal variables (_PYI_*) from the old process, the swap script clears those variables and sets PYINSTALLER_RESET_ENVIRONMENT=1, and the updater also waits for the parent (bootloader) process to exit.",
+        "The v0.8.10 executable itself ignores the inherited old variables, so updating from v0.8.9 (or older) to v0.8.10 should restart normally; from v0.8.10 onward future updates use the fixed updater as well.",
+        "No pricing or ranking changes: pricing model stays v5 and the league podium is not reset."
+      ],
+      "es": [
+        "Corregido el error \"Failed to load Python DLL ...python313.dll\" al finalizar la actualización automática: el nuevo ejecutable ya no hereda las variables internas de PyInstaller (_PYI_*) del proceso antiguo, el script de intercambio limpia esas variables y define PYINSTALLER_RESET_ENVIRONMENT=1, y el actualizador también espera a que termine el proceso padre (bootloader).",
+        "El ejecutable de la v0.8.10 ya ignora las variables antiguas heredadas, así que la actualización de la v0.8.9 (o anterior) a la v0.8.10 debería reiniciar normalmente; a partir de la v0.8.10 las próximas actualizaciones usan también el actualizador corregido.",
+        "Sin cambios de precio ni de ranking: el modelo de precio sigue en v5 y el podio de la liga no se borra."
+      ]
+    }
+  },
   "0.8.9": {
     "date": "2026-12-29",
     "highlights": {

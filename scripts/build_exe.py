@@ -71,6 +71,28 @@ VSVersionInfo(
     return target
 
 
+def patch_bootloader_env_key(exe: Path) -> None:
+    """Troca a chave interna `_PYI_ARCHIVE_FILE` do bootloader por `_PYI_ARCHIVE_FILX`.
+
+    Compatibilidade na transição de atualização: versões antigas (<= v0.8.9) iniciam o novo
+    exe a partir do processo filho onefile, herdando `_PYI_APPLICATION_HOME_DIR`/`_PYI_ARCHIVE_FILE`
+    do processo antigo (mesmo caminho de arquivo). O bootloader novo, vendo a chave antiga, acharia
+    que deveria reutilizar o `_MEI...` antigo (já apagado) e falharia com "Failed to load Python DLL".
+    Com a chave renomeada, o exe novo ignora as variáveis herdadas antigas e extrai um `_MEI` novo;
+    os processos pai/filho do próprio exe novo usam a chave nova normalmente. O updater novo também
+    limpa o ambiente e define PYINSTALLER_RESET_ENVIRONMENT=1 (dupla proteção).
+    """
+    old = b"_PYI_ARCHIVE_FILE"
+    new = b"_PYI_ARCHIVE_FILX"
+    data = exe.read_bytes()
+    occurrences = data.count(old)
+    if occurrences != 1 or len(old) != len(new):
+        print(f"AVISO: chave do bootloader não encontrada exatamente 1x ({occurrences}); patch não aplicado")
+        return
+    exe.write_bytes(data.replace(old, new))
+    print("Bootloader: chave de ambiente do PyInstaller ajustada para compatibilidade de update")
+
+
 def main() -> int:
     version = read_version()
     build_dir = ROOT / "build"
@@ -139,6 +161,7 @@ def main() -> int:
     exe = dist_dir / f"{EXE_NAME}.exe"
     if not exe.exists():
         raise SystemExit(f"executável não encontrado: {exe}")
+    patch_bootloader_env_key(exe)
     digest = hashlib.sha256(exe.read_bytes()).hexdigest()
     sha_file = dist_dir / f"{EXE_NAME}.exe.sha256"
     sha_file.write_text(f"{digest}  {exe.name}\n", encoding="utf-8")

@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.9` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.10` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -378,7 +378,8 @@ O app pode se atualizar sozinho usando apenas as **releases públicas do GitHub*
 
 - **Verificação automática:** ao abrir (em background, alguns segundos depois) e a cada 6 horas o app consulta a última release; o resultado fica em cache por 6 horas. Se houver versão nova, aparece um **alerta compacto no canto superior esquerdo do cabeçalho**, agrupado com o botão **Buscar atualização**, com **Atualizar agora**, **Detalhes** e um botão para dispensar o aviso (o botão ganha um destaque), além de uma notificação na bandeja do Windows.
 - **Buscar atualização manual:** clique em **⬆ Buscar atualização** no canto superior esquerdo do cabeçalho (ou abra o modal de atualizações). Ele mostra a versão atual, a última versão e a data da última verificação. Também é possível reconsultar pelo botão **Buscar atualização** dentro do modal.
-- **Baixar e instalar:** ao clicar em **Atualizar agora**, o app baixa o asset `ScorpioNPriceFilterLoot.exe` da release, confere o **SHA-256** contra o arquivo `.sha256` publicado junto, mostra o progresso, gera um script auxiliar do PowerShell, fecha o app, substitui o `.exe` (com backup `.old` para rollback), inicia a nova versão e apaga o backup.
+- **Baixar e instalar:** ao clicar em **Atualizar agora**, o app baixa o asset `ScorpioNPriceFilterLoot.exe` da release, confere o **SHA-256** contra o arquivo `.sha256` publicado junto, mostra o progresso, gera um script auxiliar do PowerShell, fecha o app, substitui o `.exe` (com backup `.old` para rollback), inicia a nova versão e apaga o backup.
+- **Reinício confiável (v0.8.10+):** antes de iniciar a nova versão o script limpa as variáveis internas do PyInstaller (`_PYI_*`/`_MEIPASS*`) e define `PYINSTALLER_RESET_ENVIRONMENT=1`, aguardando o processo filho e o bootloader pai encerrarem. Isso evita o erro “Failed to load Python DLL” que podia aparecer ao finalizar uma atualização em versões anteriores (nesses casos bastava clicar OK e reabrir o app, que já estava atualizado).
 - **Segurança:** só aceita URLs `https://github.com/<repo>/releases/download/...`; aborta se o SHA-256 não conferir, se o arquivo não começar com `MZ` (executável Windows) ou se exceder o limite de tamanho. Seus dados em `data\poe2loot.db`, `config.yaml` externo e ícones/sons não são afetados.
 - **Modo desenvolvimento / falhas:** a instalação automática só funciona no executável (`.exe`); no modo Python/browser o modal informa e oferece o link para baixar no GitHub. Sem internet, rate limit do GitHub ou erro de rede, o modal mostra a mensagem e permite tentar de novo.
 - **What's new:** na **primeira abertura de cada versão** (controle em `app_state.last_seen_version`), aparece o modal **Novidades** com os destaques daquela versão no idioma da interface (dados em `data/whats_new.json`, embutido no `.exe`), com link para a release e botão **Entendi**. Se o popup **Como usar** também estiver pendente, o **Novidades** aparece primeiro; ao fechar, o **Como usar** abre em seguida.
@@ -651,7 +652,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.8.9 (beta público).
+- **Versão deste guia:** v0.8.10 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

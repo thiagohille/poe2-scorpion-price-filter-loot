@@ -316,14 +316,19 @@ def test_download_update_verifies_sha256_and_cleans_partial_files(
 def test_update_script_escapes_paths_and_launches_hidden(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     target = Path(r"C:\Users\O'Brien\ScorpioNPriceFilterLoot.exe")
     new = tmp_path / "ScorpioNPriceFilterLoot-9.9.9.exe"
-    script_text = updater.build_update_script(target, new, 4242, args=["--headless", "it's"])
-    assert "$pidToWait = 4242" in script_text
+    script_text = updater.build_update_script(target, new, 4242, args=["--headless", "it's"], parent_pid=4241)
+    assert "$pidsToWait = @(4242, 4241)" in script_text
+    assert "$env:PYINSTALLER_RESET_ENVIRONMENT = '1'" in script_text
+    assert "Remove-Item -Path \"Env:$name\"" in script_text
     assert "'C:\\Users\\O''Brien\\ScorpioNPriceFilterLoot.exe'" in script_text
     assert '$old = "$target.old"' in script_text
     assert "Move-Item -LiteralPath $target -Destination $old -Force" in script_text
     assert "Move-Item -LiteralPath $new -Destination $target -Force" in script_text
     assert "$arguments = @('--headless', 'it''s')" in script_text
     assert "Start-Process -FilePath $target" in script_text
+    # sem parent_pid, aguarda apenas o pid principal (e não duplica pid)
+    assert "$pidsToWait = @(4242)" in updater.build_update_script(target, new, 4242)
+    assert "$pidsToWait = @(4242)" in updater.build_update_script(target, new, 4242, parent_pid=4242)
 
     script = updater.write_update_script(tmp_path, target, new, 4242)
     assert script.exists() and script.name.startswith("apply_update_4242_")
@@ -347,8 +352,29 @@ def test_update_script_escapes_paths_and_launches_hidden(tmp_path: Path, monkeyp
     kwargs = captured["kwargs"]
     assert isinstance(kwargs, dict) and kwargs.get("creationflags")
     assert kwargs.get("stdin") == updater.subprocess.DEVNULL
+    env = kwargs.get("env")
+    assert isinstance(env, dict)
+    assert env.get("PYINSTALLER_RESET_ENVIRONMENT") == "1"
+    assert not any(k.upper().startswith(("_PYI_", "_MEIPASS")) for k in env)
     with pytest.raises(updater.UpdateError, match="não encontrado"):
         updater.launch_updater(tmp_path / "missing.ps1")
+
+
+def test_update_launch_env_strips_pyinstaller_vars_and_forces_reset() -> None:
+    source = {
+        "PATH": r"C:\Windows",
+        "_PYI_ARCHIVE_FILE": r"C:\app\ScorpioNPriceFilterLoot.exe",
+        "_PYI_APPLICATION_HOME_DIR": r"C:\Temp\_MEI123",
+        "_PYI_PARENT_PROCESS_LEVEL": "1",
+        "_PYI_SPLASH_IPC": "0",
+        "_MEIPASS": r"C:\Temp\_MEI123",
+        "_MEIPASS2": r"C:\Temp\_MEI123",
+    }
+    cleaned = updater.update_launch_env(source)
+    assert cleaned["PATH"] == r"C:\Windows"
+    assert cleaned["PYINSTALLER_RESET_ENVIRONMENT"] == "1"
+    assert not any(k.upper().startswith(("_PYI_", "_MEIPASS")) for k in cleaned)
+    assert source["_PYI_ARCHIVE_FILE"].endswith("ScorpioNPriceFilterLoot.exe")  # não muta o dict original
 
 
 def test_whats_new_data_and_app_state(tmp_path: Path) -> None:

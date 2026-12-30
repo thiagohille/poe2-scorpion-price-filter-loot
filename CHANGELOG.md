@@ -3,6 +3,16 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.8.10] - 2026-12-29 (public beta)
+
+- **Fixed "Failed to load Python DLL ...\\_MEI...\\python313.dll" after automatic update (reported by tester Bruno):** during an in-app update the old onefile child process launched PowerShell which started the new executable. On Windows the new process inherited PyInstaller's internal environment variables (`_PYI_ARCHIVE_FILE`, `_PYI_APPLICATION_HOME_DIR`, `_PYI_PARENT_PROCESS_LEVEL`, `_PYI_SPLASH_IPC`), and because the target executable path/archive name is the same, the new bootloader treated itself as a child of the **old** extraction and tried to load `python313.dll` from the old `%TEMP%\\_MEI...` folder, which the old bootloader had already deleted. The app closed with that error; reopening manually worked (new extraction + What's new).
+- **Updater fix (`src/poe2loot/updater.py`):** `launch_updater` now starts PowerShell with a sanitized environment (`update_launch_env()` removes every `_PYI_*`/`_MEIPASS*` variable and sets `PYINSTALLER_RESET_ENVIRONMENT=1`, PyInstaller's official switch to force a fresh extraction). The generated PowerShell script also clears those variables defensively and sets `PYINSTALLER_RESET_ENVIRONMENT=1` before `Start-Process`. The script now waits for **both** the child PID and the PyInstaller parent/bootloader PID (`parent_pid`) to exit before swapping/starting the new exe, avoiding races with old temp cleanup.
+- **Transition fix (`scripts/build_exe.py`):** after PyInstaller build, the single bootloader occurrence of `_PYI_ARCHIVE_FILE` is renamed to `_PYI_ARCHIVE_FILX`. That makes a v0.8.10 executable ignore stale environment inherited from **old** updaters (v0.8.9 and earlier), so updating from those versions to v0.8.10 should restart normally as well. The new updater/parent/child flows use the renamed key consistently.
+- **No pricing or podium changes:** `PRICING_MODEL_VERSION` remains `5`; league podium is not reset by this patch.
+- **Tests:** 176 passing — `tests/test_updater.py` covers env sanitization/reset var, script env cleanup lines, dual-PID wait (child+parent) and PowerShell script generation; ruff/mypy/JS clean.
+
+[0.8.10]: ../../releases/tag/v0.8.10
+
 ## [0.8.9] - 2026-12-29 (public beta)
 
 - **Exact 3440×1440 ultrawide calibration:** measured live from a full-resolution 3440×1440 game test screenshot (stash open, tester on 21:9 WQHD). The 12×12 stash grid is at **x=21, y=167 with 70.12×70.12 px cells** (grid spans ~841 px). The previous height-based estimate assumed the 2560×1440 reference position `(22, 214, 70, 70)`; at 3440×1440 the stash actually sits **~47 px higher**, which shifted map rows up by one cell in the tester's captures (columns matched). Added `(3440, 1440)` to `BUILTIN_CALIBRATIONS` (status `exact`, no estimated-grid banner). Resolution table/docs updated; other 21:9 (2560×1080), 16:10 and other 16:9 resolutions keep the proportional estimate.
