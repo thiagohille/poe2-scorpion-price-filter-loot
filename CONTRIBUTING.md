@@ -88,6 +88,8 @@ The project uses SemVer with a **beta 0.x** cadence, so the minor number is not 
 
 ## Release process (maintainers)
 
+**Batch changes before releasing (from v0.8.10 onward):** do **not** publish a release for every small fix/change. Accumulate small changes on `main` (commits, tests, docs) and publish when a meaningful batch is ready — the next release after `v0.8.10` must be **`v0.9.0`** and should bundle those accumulated changes. While accumulating, keep the last published version/exe untouched (`dist/ScorpioNPriceFilterLoot.exe` stays on the current release) and only bump version/tag/build/publish when cutting the release.
+
 1. Update version in `pyproject.toml` and `src/poe2loot/__init__.py`; update `src/poe2loot/web/static/i18n.js` footer and `CHANGELOG.md`.
 2. Commit, tag `vX.Y.Z` and push the tag. The **Release** GitHub Action runs tests, builds `ScorpioNPriceFilterLoot.exe` with `scripts/build_exe.py` and publishes the release with the executable and its `.sha256` file.
 3. Optionally update the item catalog first with `scripts/build_item_catalog.py` after a game patch.
