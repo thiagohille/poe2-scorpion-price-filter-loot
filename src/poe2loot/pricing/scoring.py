@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -116,6 +117,19 @@ RESISTANCE_KEYWORDS = (
 ATTRIBUTE_KEYWORDS = ("strength", "dexterity", "intelligence", "all attributes")
 DEFENCE_KEYWORDS = ("armour", "evasion", "energy shield", "ward")
 
+#: Tipos de mod que contam para a "força" do item (afixos de item, incluindo craft/desecrated/fractured).
+#: Implícitos, encantos e runas ficam de fora, como no `score_item` original.
+POWER_MOD_KINDS: tuple[ModifierKind, ...] = (
+    ModifierKind.EXPLICIT,
+    ModifierKind.CRAFTED,
+    ModifierKind.DESECRATED,
+    ModifierKind.FRACTURED,
+)
+
+#: Marcação do Trade2 em descrições de mods: `[Texto]` ou `[Interno|Texto]` → `Texto`.
+TRADE_MOD_MARKUP_RE = re.compile(r"\[(?:[^|\]]*\|)?([^\]]*)\]")
+TRADE_MOD_NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
+
 
 @dataclass(frozen=True)
 class ScoredMod:
@@ -208,36 +222,70 @@ def resolve_weights(slot: str, weights_override: Mapping[str, Mapping[str, float
     return profile
 
 
+def _score_modifier(modifier: Modifier, profile: Mapping[str, float]) -> ScoredMod | None:
+    """Calcula peso, fator e contribuição de um modificador conforme o perfil do slot."""
+    categories = classify_mod_categories(modifier)
+    matched_weights = [profile[category] for category in categories if profile.get(category, 0.0) > 0]
+    if not matched_weights:
+        return None
+    weight = max(matched_weights)
+    factor = value_factor(categories, modifier.values)
+    return ScoredMod(
+        modifier=modifier,
+        categories=tuple(sorted(categories)),
+        weight=weight,
+        factor=factor,
+        contribution=weight * factor,
+    )
+
+
 def score_item(
     item: ParsedItem,
     weights_override: Mapping[str, Mapping[str, float]] | None = None,
     *,
     slot: str | None = None,
+    kinds: Sequence[ModifierKind] = (ModifierKind.EXPLICIT,),
 ) -> ItemScore:
-    """Pontua os mods explícitos do item conforme o perfil do slot."""
+    """Pontua os mods do item conforme o perfil do slot."""
     target_slot = slot or item.slot or detect_slot(item)
     profile = resolve_weights(target_slot, weights_override)
     ranked: list[ScoredMod] = []
     for modifier in item.modifiers:
-        if modifier.kind != ModifierKind.EXPLICIT:
+        if modifier.kind not in kinds:
             continue
-        categories = classify_mod_categories(modifier)
-        matched_weights = [profile[category] for category in categories if profile.get(category, 0.0) > 0]
-        if not matched_weights:
-            continue
-        weight = max(matched_weights)
-        factor = value_factor(categories, modifier.values)
-        ranked.append(
-            ScoredMod(
-                modifier=modifier,
-                categories=tuple(sorted(categories)),
-                weight=weight,
-                factor=factor,
-                contribution=weight * factor,
-            )
-        )
+        scored = _score_modifier(modifier, profile)
+        if scored is not None:
+            ranked.append(scored)
     ranked.sort(key=lambda scored: (-scored.contribution, scored.modifier.text))
     return ItemScore(slot=target_slot, score=round(sum(item.contribution for item in ranked), 4), ranked=ranked)
+
+
+def clean_trade_mod_text(text: str) -> str:
+    """Remove a marcação `[Internal|Display]` das descrições de mod do Trade2."""
+    return TRADE_MOD_MARKUP_RE.sub(r"\1", text)
+
+
+def score_mod_descriptions(
+    descriptions: Sequence[str],
+    *,
+    slot: str,
+    weights_override: Mapping[str, Mapping[str, float]] | None = None,
+) -> float:
+    """Pontua uma lista de descrições de mods explícitos vindas do fetch do Trade2.
+
+    Usa as mesmas categorias/pesos de `score_item` (valores extraídos do texto da descrição,
+    que traz o roll real do anúncio) para medir a força dos itens comparáveis.
+    """
+    profile = resolve_weights(slot, weights_override)
+    total = 0.0
+    for description in descriptions:
+        text = clean_trade_mod_text(str(description))
+        values = [float(token) for token in TRADE_MOD_NUMBER_RE.findall(text)]
+        modifier = Modifier(kind=ModifierKind.EXPLICIT, text=text, values=values)
+        scored = _score_modifier(modifier, profile)
+        if scored is not None:
+            total += scored.contribution
+    return round(total, 4)
 
 
 def select_query_mods(

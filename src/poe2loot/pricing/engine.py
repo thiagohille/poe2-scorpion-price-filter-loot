@@ -20,18 +20,25 @@ from poe2loot.market.queries import (
     type_query,
     unique_query,
     waystone_query,
+    weapon_equipment_filters,
 )
 from poe2loot.market.trade2 import Trade2Client
 from poe2loot.models.item import ItemFamily, ParsedItem
 from poe2loot.models.market import CurrencySnapshot, Listing, UnknownCurrencyError
 from poe2loot.models.valuation import Confidence, PriceQuote, Tier, Valuation
 from poe2loot.pricing.queue import BudgetExhausted, RequestBudget
-from poe2loot.pricing.scoring import ItemScore, score_item
+from poe2loot.pricing.scoring import (
+    POWER_MOD_KINDS,
+    ItemScore,
+    score_item,
+    score_mod_descriptions,
+)
 from poe2loot.pricing.statistics import (
     PRICING_MODEL_VERSION,
     PriceSample,
     RobustSummary,
     choose_price,
+    choose_price_ranked,
     classify_tier,
     confidence_from_summary,
     summarize_prices,
@@ -67,6 +74,8 @@ class MarketResult:
     error: str | None = None
     notes: list[str] = field(default_factory=list)
     label: str = ""
+    #: Força dos mods de cada anúncio (listing_id → pontuação), usada no preço por ranking de força.
+    listing_scores: dict[str, float] = field(default_factory=dict)
 
 
 class PricingEngine:
@@ -118,7 +127,13 @@ class PricingEngine:
         return await self._price_fallback(item)
 
     # ------------------------------------------------------------------ execução de query
-    async def _run_query(self, query: dict[str, Any], *, relaxation_level: int = 0) -> MarketResult:
+    async def _run_query(
+        self,
+        query: dict[str, Any],
+        *,
+        relaxation_level: int = 0,
+        score_slot: str | None = None,
+    ) -> MarketResult:
         if not self._budget.can_search():
             raise BudgetExhausted("orçamento de buscas da sessão esgotado")
         result = MarketResult(query=query, relaxation_level=relaxation_level)
@@ -184,6 +199,12 @@ class PricingEngine:
                     included=True,
                 )
             )
+            if score_slot and listing.listing_id and listing.explicit_mods:
+                result.listing_scores[listing.listing_id] = score_mod_descriptions(
+                    listing.explicit_mods,
+                    slot=score_slot,
+                    weights_override=self._pricing.weights,
+                )
             samples.append(
                 PriceSample(
                     price_ex=price_ex,
@@ -198,7 +219,10 @@ class PricingEngine:
             now=now,
             min_samples=self._pricing.min_samples,
             max_listing_age_days=self._pricing.max_listing_age_days,
-            floor_ratio=self._pricing.price_fixer_floor_ratio,
+            # Raros com ranking de força: sem piso por mediana/p25 (ele descartava anúncios
+            # baratos legítimos, ex.: 1 Ex, quando os comparáveis eram itens melhores e mais caros).
+            # O IQR continua removendo outliers e o preço sai do percentil de força do item.
+            floor_ratio=0.0 if score_slot else self._pricing.price_fixer_floor_ratio,
             iqr_factor=self._pricing.outlier_iqr_factor,
         )
         excluded_reasons = {sample.listing_id: reason for sample, reason in clean.excluded if sample.listing_id}
@@ -224,6 +248,7 @@ class PricingEngine:
         *,
         relaxation_level: int,
         extra_details: Mapping[str, Any] | None = None,
+        item_mod_score: float | None = None,
     ) -> Valuation:
         now = self._now()
         base_details: dict[str, Any] = {
@@ -266,6 +291,19 @@ class PricingEngine:
 
         summary = result.summary
         chosen = choose_price(summary, self._pricing.strategy)
+        strength_rank: float | None = None
+        if item_mod_score is not None and self._pricing.strategy == "balanced":
+            included = [quote for quote in result.quotes if quote.included and quote.price_ex is not None]
+            priced_scores: list[tuple[float, float]] = []
+            for quote in included:
+                if quote.listing_id and quote.listing_id in result.listing_scores and quote.price_ex is not None:
+                    priced_scores.append((float(quote.price_ex), result.listing_scores[quote.listing_id]))
+            # Anúncios sem mods explícitos (ex.: raros não identificados) não têm força calculada:
+            # ficam fora do ranking. Sem pelo menos 2 anúncios pontuados, mantém a fórmula clássica.
+            if len(priced_scores) >= 2:
+                ranked = choose_price_ranked(priced_scores, item_mod_score, strategy=self._pricing.strategy)
+                if ranked is not None:
+                    chosen, strength_rank = ranked
         display = suggest_display(
             chosen, self._snapshot, divine_display_threshold=self._pricing.divine_display_threshold
         )
@@ -276,10 +314,14 @@ class PricingEngine:
         )
         confidence = confidence_from_summary(summary, min_samples=self._pricing.min_samples)
         label = STRATEGY_LABELS.get(self._pricing.strategy, self._pricing.strategy)
+        if strength_rank is not None:
+            label = "preço para vender (ajustado à força do item na amostra)"
         reason = (
             f"{summary.n} anúncios válidos de {summary.raw_n} convertidos ({len(result.quotes)} coletados); "
             f"preço sugerido = {label} = {display.text}."
         )
+        if strength_rank is not None:
+            reason += f" Força dos mods do item: percentil {int(round(strength_rank * 100))}% da amostra."
         if result.error:
             reason += f" Aviso: {result.error}."
         details = {
@@ -288,6 +330,10 @@ class PricingEngine:
             "pricing_version": PRICING_MODEL_VERSION,
             "summary": asdict(summary),
         }
+        if item_mod_score is not None:
+            details["item_mod_score"] = round(item_mod_score, 4)
+        if strength_rank is not None:
+            details["strength_rank"] = strength_rank
         return Valuation(
             strategy=strategy,
             family=item.family,
@@ -410,6 +456,7 @@ class PricingEngine:
         category: str | None = None,
         *,
         prefer_base_type: bool = False,
+        use_strength_rank: bool = False,
     ) -> Valuation:
         cfg = self._query_cfg
         item_score: ItemScore = score_item(item, self._pricing.weights)
@@ -417,6 +464,14 @@ class PricingEngine:
         max_attempts = 1 + self._config.market.budget.max_relaxations_per_item
         attempts = attempts[:max_attempts]
         defence_filters = defence_equipment_filters(item, self._pricing.defence_band_ratio)
+        offence_filters = weapon_equipment_filters(item, self._pricing.defence_band_ratio)
+        equipment_filters = {**defence_filters, **offence_filters}
+        score_slot = item_score.slot if use_strength_rank else None
+        item_power = (
+            score_item(item, self._pricing.weights, slot=item_score.slot, kinds=POWER_MOD_KINDS).score
+            if use_strength_rank
+            else None
+        )
 
         # Fases da busca: raros com base conhecida comparam primeiro com a MESMA base
         # (`type`, sem `category`) e só caem para a categoria ampla se a base não tiver
@@ -454,9 +509,9 @@ class PricingEngine:
                     rarity=rarity,
                     status=cfg.status,
                     collapse=cfg.collapse_by_account,
-                    equipment_filters=defence_filters or None,
+                    equipment_filters=equipment_filters or None,
                 )
-                result = await self._run_query(query, relaxation_level=attempt.level)
+                result = await self._run_query(query, relaxation_level=attempt.level, score_slot=score_slot)
                 result.label = attempt.label
                 if self._is_better(result, best):
                     best = result
@@ -486,11 +541,17 @@ class PricingEngine:
             "attempt_label": best_label,
             "mods_matched": best_mods,
             "defence_filters": defence_filters,
+            "offence_filters": offence_filters,
             "query_scope": best_scope,
             "base_type": item.base_type or None,
         }
         return self._finalize(
-            item, f"{strategy}:{best_label}", best, relaxation_level=best_level, extra_details=details
+            item,
+            f"{strategy}:{best_label}",
+            best,
+            relaxation_level=best_level,
+            extra_details=details,
+            item_mod_score=item_power,
         )
 
     async def _price_rare_gear(self, item: ParsedItem) -> Valuation:
@@ -503,6 +564,7 @@ class PricingEngine:
             "rare",
             category,
             prefer_base_type=bool(base_type and category),
+            use_strength_rank=True,
         )
 
     async def _price_tablet(self, item: ParsedItem) -> Valuation:

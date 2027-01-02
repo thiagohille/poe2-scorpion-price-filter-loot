@@ -53,12 +53,19 @@ class FakeTrade2:
         return f"https://trade.test/{search_id}"
 
 
-def _listing(price: float, currency: str = "exalted", seller: str | None = None, age_days: float = 0.0) -> Listing:
+def _listing(
+    price: float,
+    currency: str = "exalted",
+    seller: str | None = None,
+    age_days: float = 0.0,
+    mods: list[str] | None = None,
+) -> Listing:
     return Listing(
         price_amount=price,
         currency=currency,
         seller=seller or f"seller-{price}-{currency}-{age_days}",
         indexed_at=NOW - timedelta(days=age_days),
+        explicit_mods=list(mods or []),
     )
 
 
@@ -107,7 +114,7 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     assert valuation.suggested_amount == 9.0
     assert valuation.suggested_currency == "exalted"
     assert valuation.suggested_text == "9 Exalted Orbs"
-    assert valuation.details["pricing_version"] == "5"
+    assert valuation.details["pricing_version"] == "6"
     assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
     assert valuation.samples_used == 5
     assert valuation.samples_total == 7
@@ -388,7 +395,9 @@ async def test_rare_dusk_ram_uses_canonical_weapon_mods_and_life_leech(
         ("explicit.stat_1037193709", 10),
         ("explicit.stat_55876295", 5),
     ]
-    assert "equipment_filters" not in query["query"]["filters"]
+    # Arma (Torment Club, 115,27 DPS) ganha faixa de DPS total 75%..133% (86..154).
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"dps": {"min": 86, "max": 154}}
+    assert valuation.details["offence_filters"] == {"dps": {"min": 86, "max": 154}}
     assert valuation.details["query_scope"] == "base_type"
 
 
@@ -418,6 +427,85 @@ async def test_rare_gale_road_boots_use_widened_defence_band(
         ("explicit.stat_2451402625", 34),
     ]
     assert valuation.details["query_scope"] == "base_type"
+
+
+async def test_rare_ghoul_edge_bladed_spear_uses_dps_band_and_strength_rank(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_bladed_spear_ghoul_edge.txt"), stats_index)
+    assert item.weapon["total_dps"] == 105.75
+    # Anúncios com mods mais fortes que a lança do usuário (força 12): o item fica no piso.
+    strong_mods = [
+        "103% increased [Physical|Physical] Damage",
+        "Adds 36 to 52 [Cold|Cold] Damage",
+        "[ManaLeech|Leeches] 5.24% of [Physical|Physical] Damage as Mana",
+    ]
+    listings = [
+        _listing(float(price), mods=strong_mods)
+        for price in (1.0, 2.0, 3.0, 10.0, 20.0, 50.0)
+    ]
+    engine, fake = _engine([listings], config)
+    valuation = await engine.price(item)
+
+    assert valuation.strategy.startswith("rare:")
+    assert valuation.estimated_ex == 1.0  # mais fraco que todos → menor anúncio válido
+    assert valuation.tier == Tier.JUNK
+    assert valuation.low_ex == 2.0 and valuation.high_ex == 10.0
+    assert valuation.details["item_mod_score"] == 12.0
+    assert valuation.details["strength_rank"] == 0.0
+    assert valuation.details["pricing_version"] == "6"
+    query = fake.search_calls[0]
+    assert query["query"]["type"] == "Bladed Spear"
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"dps": {"min": 79, "max": 141}}
+    assert valuation.details["offence_filters"] == {"dps": {"min": 79, "max": 141}}
+    stats = query["query"]["stats"][0]["filters"]
+    assert {entry["id"] for entry in stats} == {
+        "explicit.stat_1037193709",
+        "explicit.stat_669069897",
+        "explicit.stat_3261801346",
+    }
+
+
+async def test_rare_strength_rank_does_not_apply_price_fixer_floor(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard((clipboard_dir / "rare_boots_agony_stride.txt").read_text(encoding="utf-8"), stats_index)
+    strong = [
+        "+137 to maximum Life",
+        "45% increased [Evasion] and [EnergyShield|Energy Shield]",
+        "+40% to [Resistances|Lightning Resistance]",
+        "+35% to [Resistances|Cold Resistance]",
+    ]
+    listings = [
+        _listing(1.0, seller="cheap", mods=strong),
+        *[_listing(price, seller=f"s{price}", mods=strong) for price in (100.0, 200.0, 300.0, 400.0)],
+    ]
+    engine, _ = _engine([listings], config)
+    valuation = await engine.price(item)
+    # 1 Ex não é descartado como below_floor: o item (força 16) é mais fraco que os anúncios (força >16).
+    assert valuation.estimated_ex == 1.0
+    assert valuation.samples_used == 5
+    assert valuation.details["strength_rank"] == 0.0
+    assert all(quote.reason != "below_floor" for quote in valuation.quotes)
+
+
+async def test_rare_strength_rank_prices_strongest_item_at_p75(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_bladed_spear_ghoul_edge.txt"), stats_index)
+    # Anúncios bem mais fracos (só +6 de Dex = força 1) que a lança (força 12): item é o mais forte.
+    weak_mods = ["+6 to [Dexterity|Dexterity]"]
+    listings = [_listing(float(price), mods=weak_mods) for price in (10.0, 20.0, 30.0, 40.0, 50.0)]
+    engine, _ = _engine([listings], config)
+    valuation = await engine.price(item)
+
+    assert valuation.estimated_ex == 40.0  # percentil 75 = p75
+    assert valuation.details["strength_rank"] == 1.0
+    assert valuation.low_ex == 20.0 and valuation.high_ex == 40.0
+    assert "percentil 100%" in valuation.reason
 
 
 async def test_waystone_uses_tier_query(clipboard_dir: Path, project_config_path: Path) -> None:

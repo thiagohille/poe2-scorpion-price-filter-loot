@@ -10,7 +10,7 @@ from datetime import datetime
 from poe2loot.models.valuation import Confidence, Tier
 
 #: Versão do modelo de precificação; valuations antigos sem esta versão não são reutilizados do cache.
-PRICING_MODEL_VERSION = "5"
+PRICING_MODEL_VERSION = "6"
 
 #: Acima desta dispersão (faixa p25-p75 / mediana) a amostra é larga demais para confiança média.
 MEDIUM_MAX_DISPERSION = 1.0
@@ -18,6 +18,10 @@ MEDIUM_MAX_DISPERSION = 1.0
 #: Estratégia `balanced`: parte do p25 e sobe só 25% do caminho até a mediana.
 #: Anúncios são preços pedidos (não vendas); o terço inferior da faixa vende de fato.
 BALANCED_P25_WEIGHT = 0.25
+
+#: Na estratégia `balanced` com força dos mods, o preço fica no percentil de preço igual a
+#: 75% do percentil de força do item (mais fraco → menor anúncio; mediano → ~p37,5; mais forte → p75).
+BALANCED_STRENGTH_WEIGHT = 0.75
 
 
 @dataclass(frozen=True)
@@ -121,9 +125,12 @@ def summarize_prices(
         notes.append("amostra recente insuficiente; anúncios antigos foram mantidos")
         phase = collapsed
 
-    # 3) Piso anti-price-fixer: descarta anúncios abaixo de floor_ratio * mediana bruta.
-    raw_median = median([sample.price_ex for sample in phase])
-    floor = raw_median * floor_ratio
+    # 3) Piso anti-price-fixer: descarta anúncios abaixo de floor_ratio * p25 da amostra.
+    #    Ancorar no p25 (e não na mediana) evita descartar anúncios baratos legítimos quando
+    #    a mediana está inflada por pedidos altos de itens melhores (ex.: 1 Ex num mercado de 1-2 chaos).
+    phase_prices = sorted(sample.price_ex for sample in phase)
+    raw_median = median(phase_prices)
+    floor = percentile(phase_prices, 25.0) * floor_ratio
     after_floor = [sample for sample in phase if sample.price_ex >= floor]
     for sample in phase:
         if sample.price_ex < floor:
@@ -181,7 +188,7 @@ def confidence_from_summary(summary: RobustSummary | None, *, min_samples: int =
 
 
 def choose_price(summary: RobustSummary, strategy: str) -> float:
-    """Preço sugerido por estratégia.
+    """Preço sugerido por estratégia (fallback sem força dos mods dos comparáveis).
 
     - `balanced` (padrão): preço para vender = `p25 + 25% * (mediana - p25)`.
       A mediana é o preço pedido típico (anúncios parados incluem asks otimistas);
@@ -196,6 +203,35 @@ def choose_price(summary: RobustSummary, strategy: str) -> float:
         return summary.p75_ex
     price = summary.p25_ex + BALANCED_P25_WEIGHT * (summary.median_ex - summary.p25_ex)
     return round(price, 4)
+
+
+def choose_price_ranked(
+    priced_scores: Sequence[tuple[float, float]],
+    item_score: float,
+    *,
+    strategy: str = "balanced",
+) -> tuple[float, float] | None:
+    """Preço `balanced` ajustado pela posição do item na força dos comparáveis.
+
+    `priced_scores` são pares (preço_em_ex, força_de_mods_do_anúncio) da amostra limpa.
+    A busca por raros exige "pelo menos" os mods do item; por isso os comparáveis podem ser
+    todos mais fortes (ex.: armas com DPS/mod muito maior) e a mediana dos pedidos infla o
+    preço de um item fraco. Aqui o percentil de força do item na amostra define o percentil
+    de preço (75% dele): item mais fraco que todos → menor anúncio válido; mediano → ~p37,5;
+    mais forte que todos → p75. Devolve (preço, percentil_de_força) ou None para fallback.
+    """
+    if strategy != "balanced" or not priced_scores:
+        return None
+    scores = [score for _, score in priced_scores]
+    below = sum(1 for score in scores if score < item_score)
+    equal = sum(1 for score in scores if score == item_score)
+    rank = (below + 0.5 * equal) / len(scores)
+    prices = sorted(price for price, _ in priced_scores)
+    if rank <= 0:
+        price = prices[0]
+    else:
+        price = percentile(prices, 100.0 * BALANCED_STRENGTH_WEIGHT * rank)
+    return round(price, 4), round(rank, 4)
 
 
 def classify_tier(price_ex: float, *, junk_below_exalted: float, high_threshold_exalted: float) -> Tier:

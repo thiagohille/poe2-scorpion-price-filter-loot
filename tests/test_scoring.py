@@ -2,12 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from poe2loot.config import PricingSection
 from poe2loot.models.item import Modifier, ModifierKind
 from poe2loot.parser import StatsIndex, parse_clipboard
 from poe2loot.pricing.scoring import (
+    POWER_MOD_KINDS,
     classify_mod_categories,
     score_item,
+    score_mod_descriptions,
     select_query_mods,
     value_factor,
 )
@@ -65,6 +69,37 @@ def test_select_query_mods_small_values_get_minimum_one() -> None:
     selected = select_query_mods(score, top_k=4, similarity_ratio=0.8)
     assert len(selected) == 1
     assert selected[0][1].min_value == 1.0
+
+
+def test_score_mod_descriptions_matches_item_scoring_and_cleans_markup() -> None:
+    descriptions = [
+        "+91 to maximum Life",
+        "41% increased [Evasion] and [EnergyShield|Energy Shield]",
+        "13.9 Life Regeneration per second",
+        "+16% to [Resistances|Lightning Resistance]",
+        "+6 to [Dexterity|Dexterity]",
+    ]
+    assert score_mod_descriptions(descriptions, slot="boots") == 16.0
+    assert score_mod_descriptions([], slot="boots") == 0.0
+    assert score_mod_descriptions(["+137 to maximum Life"], slot="boots") == 7.5
+
+
+def test_power_score_includes_crafted_and_desecrated_mods() -> None:
+    crafted = Modifier(
+        kind=ModifierKind.CRAFTED,
+        text="+31% to Cold Resistance",
+        values=[31.0],
+    )
+    explicit = Modifier(
+        kind=ModifierKind.EXPLICIT,
+        text="+91 to maximum Life",
+        values=[91.0],
+    )
+    item = _boots(Path("tests/fixtures/clipboard"), None).model_copy(
+        update={"modifiers": [explicit, crafted], "slot": "boots"}
+    )
+    assert score_item(item).score == 7.5  # apenas explícitos (como antes)
+    assert score_item(item, kinds=POWER_MOD_KINDS).score == pytest.approx(12.1)
 
 
 def test_plan_rare_attempts_full_ladder(clipboard_dir: Path, stats_index: StatsIndex) -> None:

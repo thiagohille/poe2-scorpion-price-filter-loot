@@ -60,6 +60,8 @@ def test_normalize_listing_from_real_fixture(market_dir: Path) -> None:
     assert first.ilvl == 76
     assert first.indexed_at is not None and first.indexed_at.tzinfo is not None
     assert first.indexed_at.year == 2026
+    assert first.explicit_mods and first.explicit_mods[0] == "+100 to maximum Life"
+    assert all("[" not in mod or "]" in mod for mod in first.explicit_mods)
 
 
 def test_normalize_listing_ignores_invalid_entries() -> None:

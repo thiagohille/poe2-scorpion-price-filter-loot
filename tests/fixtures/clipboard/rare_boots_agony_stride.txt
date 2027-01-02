@@ -1,0 +1,22 @@
+Item Class: Boots
+Rarity: Rare
+Agony Stride
+Wanderer Shoes
+--------
+Evasion Rating: 172 (augmented)
+Energy Shield: 52 (augmented)
+--------
+Requires: Level 65, 47 Dex, 47 Int
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Robust" (Tier: 4) — Life }
++91(80-99) to maximum Life
+{ Prefix Modifier "Ethereal" (Tier: 6) — Evasion, Energy Shield }
+41(27-42)% increased Evasion and Energy Shield
+{ Suffix Modifier "of Convalescence" (Tier: 2) — Life }
+13.9(13.1-18) Life Regeneration per second
+{ Suffix Modifier "of the Storm" (Tier: 6) — Elemental, Lightning, Resistance }
++16(16-20)% to Lightning Resistance
+{ Suffix Modifier "of the Mongoose" (Tier: 8) — Attribute }
++6(5-8) to Dexterity

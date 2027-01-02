@@ -9,6 +9,7 @@ from poe2loot.pricing.statistics import (
     PriceSample,
     RobustSummary,
     choose_price,
+    choose_price_ranked,
     classify_tier,
     confidence_from_summary,
     percentile,
@@ -134,6 +135,32 @@ def test_low_price_market_keeps_cheap_asks_and_flags_wide_dispersion() -> None:
     assert result.summary.median_ex == pytest.approx(15.9)
     assert choose_price(result.summary, "balanced") == pytest.approx(6.6)
     assert confidence_from_summary(result.summary) == Confidence.LOW
+
+
+def test_floor_is_anchored_to_lower_quartile_not_inflated_median() -> None:
+    # Mediana 150 (inflada por pedidos altos) e p25 25,75: o piso de 2% do p25 (0,52)
+    # mantém os anúncios baratos legítimos de 1 Ex; o piso antigo (2% da mediana = 3) os descartava.
+    samples = [_sample(price, f"s{i}") for i, price in enumerate((1.0, 1.0, 100.0, 200.0, 300.0, 400.0))]
+    result = summarize_prices(samples, now=NOW)
+    assert result.summary is not None
+    assert result.summary.n == 6
+    assert not any(reason == "below_floor" for _, reason in result.excluded)
+    assert [sample.price_ex for sample in result.kept].count(1.0) == 2
+
+
+def test_choose_price_ranked_uses_item_strength_percentile() -> None:
+    priced = [(1.0, 30.0), (20.0, 24.0), (30.0, 22.0), (40.0, 18.0), (100.0, 10.0)]
+    weakest = choose_price_ranked(priced, 5.0)
+    assert weakest == (1.0, 0.0)
+    strongest = choose_price_ranked(priced, 50.0)
+    assert strongest == (40.0, 1.0)  # percentil 75 do preço ordenado
+    middle = choose_price_ranked(priced, 22.0)
+    assert middle is not None
+    price, rank = middle
+    assert rank == 0.5
+    assert price == pytest.approx(percentile([1.0, 20.0, 30.0, 40.0, 100.0], 37.5))
+    assert choose_price_ranked(priced, 22.0, strategy="quick_sale") is None
+    assert choose_price_ranked([], 22.0) is None
 
 
 def test_choose_price_strategies() -> None:

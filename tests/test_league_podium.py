@@ -5,6 +5,7 @@ from pathlib import Path
 
 from poe2loot.app import AppState
 from poe2loot.config import load_config
+from poe2loot.pricing.statistics import PRICING_MODEL_VERSION
 
 NOW = "2026-01-01T00:00:00+00:00"
 
@@ -25,7 +26,7 @@ def _insert_item(
     tier: str = "medium",
     session_id: int | None = None,
     status: str = "done",
-    pricing_version: str | None = "5",
+    pricing_version: str | None = PRICING_MODEL_VERSION,
 ) -> int:
     sid = session_id or app.current_session_id()
     valuation_json = (
@@ -189,7 +190,7 @@ def test_seed_podium_history_ignores_old_pricing_models(tmp_path: Path) -> None:
             120.0,
             tier="high",
             session_id=session_id,
-            pricing_version="5",
+            pricing_version=PRICING_MODEL_VERSION,
         )
         app._seed_podium_history()
         assert [entry["name"] for entry in app.podium_history_top()] == ["New Mid"]
@@ -232,14 +233,21 @@ def test_pricing_model_change_clears_podium_history_and_reseeds_current_only(tmp
 
     reopened = _make_app(tmp_path)
     try:
-        # modelo mudou (4 -> 5): pódio antigo é apagado e não é re-semeado com itens do modelo anterior
+        # modelo mudou (4 -> atual): pódio antigo é apagado e não é re-semeado com itens do modelo anterior
         assert reopened.podium_history_top() == []
-        assert reopened.get_state_value("podium_model_version") == "5"
+        assert reopened.get_state_value("podium_model_version") == PRICING_MODEL_VERSION
         reopened._seed_podium_history()
         assert reopened.podium_history_top() == []
         session_id = reopened.current_session_id()
         _insert_item(
-            reopened, "fresh", "Fresh Relic", "Emerald", 80.0, tier="medium", session_id=session_id, pricing_version="5"
+            reopened,
+            "fresh",
+            "Fresh Relic",
+            "Emerald",
+            80.0,
+            tier="medium",
+            session_id=session_id,
+            pricing_version=PRICING_MODEL_VERSION,
         )
         reopened._seed_podium_history()
         assert [entry["name"] for entry in reopened.podium_history_top()] == ["Fresh Relic"]

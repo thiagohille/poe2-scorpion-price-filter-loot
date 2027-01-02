@@ -54,13 +54,13 @@ market:
 pricing:
   base_currency: exalted
   display_currencies: [exalted, chaos, divine]   # as três moedas de referência do mercado
-  strategy: balanced                # balanced (p25 + 25% até a mediana = preço p/ vender) | quick_sale (p25) | patient (p75)
+  strategy: balanced                # balanced (preço p/ vender ajustado à força do item na amostra; fallback p25 + 25% até a mediana) | quick_sale (p25) | patient (p75)
   similarity_ratio: 0.80
-  defence_band_ratio: 0.75        # defesa total comparável: item*0.75 .. item/0.75
+  defence_band_ratio: 0.75        # defesa total / DPS total comparável: item*0.75 .. item/0.75
   top_k_mods: 4
   min_samples: 5
   max_listing_age_days: 5
-  price_fixer_floor_ratio: 0.02   # piso anti-price-fixer (2% da mediana bruta; IQR remove outliers extremos)
+  price_fixer_floor_ratio: 0.02   # piso anti-price-fixer: 2% do p25 da amostra (IQR remove outliers extremos)
   outlier_iqr_factor: 1.5
   junk_below_exalted: 10            # Lixo: < 10 Ex
   high_from_divine: 1.0             # Alto valor/Jackpot: >= 1 Div

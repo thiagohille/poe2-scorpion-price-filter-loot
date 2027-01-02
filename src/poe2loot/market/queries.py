@@ -38,6 +38,24 @@ def defence_equipment_filters(item: ParsedItem, ratio: float = 0.8) -> dict[str,
     return filters
 
 
+def weapon_equipment_filters(item: ParsedItem, ratio: float = 0.8) -> dict[str, dict[str, float]]:
+    """Faixa de DPS total em torno da arma para comparar armas de poder parecido.
+
+    Sem essa faixa, uma arma rara fraca (ex.: Bladed Spear de 105 DPS) entra na mesma
+    busca de armas com 200+ DPS só por ter 2 mods em comum, e os pedidos altos dessas
+    armas muito melhores inflam o preço sugerido.
+    """
+    filters: dict[str, dict[str, float]] = {}
+    if not (0 < ratio <= 1):
+        return filters
+    dps = float(item.weapon.get("total_dps") or 0.0)
+    if dps > 0:
+        low = max(1, floor(dps * ratio))
+        high = max(low + 1, ceil(dps / ratio))
+        filters["dps"] = {"min": low, "max": high}
+    return filters
+
+
 def _num(value: float) -> int | float:
     rounded = round(float(value), 2)
     if abs(rounded - round(rounded)) < 1e-9:

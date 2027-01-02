@@ -36,6 +36,12 @@ def normalize_listing(entry: Mapping[str, Any]) -> Listing | None:
     account = listing.get("account")
     seller = str(account.get("name")) if isinstance(account, Mapping) and account.get("name") else None
     ilvl_raw = item.get("ilvl")
+    explicit_mods: list[str] = []
+    raw_mods = item.get("explicitMods")
+    if isinstance(raw_mods, list):
+        for mod in raw_mods:
+            if isinstance(mod, Mapping) and isinstance(mod.get("description"), str):
+                explicit_mods.append(mod["description"])
     return Listing(
         listing_id=str(entry["id"]) if entry.get("id") else None,
         item_name=str(item.get("name") or ""),
@@ -48,6 +54,7 @@ def normalize_listing(entry: Mapping[str, Any]) -> Listing | None:
         indexed_at=parse_iso_datetime(listing.get("indexed") if isinstance(listing.get("indexed"), str) else None),
         seller=seller,
         trade_type=str(price.get("type")) if price.get("type") else None,
+        explicit_mods=explicit_mods,
     )
 
 
@@ -130,7 +137,8 @@ class Trade2Client:
         if not ids:
             return []
         id_text = ",".join(ids)
-        key = "trade2:fetch:" + search_id + ":" + hashlib.sha256(id_text.encode("utf-8")).hexdigest()
+        # v2: inclui `explicit_mods` no payload normalizado (invalida caches antigos sem mods).
+        key = "trade2:fetch:v2:" + search_id + ":" + hashlib.sha256(id_text.encode("utf-8")).hexdigest()
         if use_cache and self._cache is not None:
             cached = self._cache.get(key)
             if cached is not None and isinstance(cached.get("listings"), list):

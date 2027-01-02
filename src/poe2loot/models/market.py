@@ -32,6 +32,8 @@ class Listing(BaseModel):
     indexed_at: datetime | None = None
     seller: str | None = None
     trade_type: str | None = None
+    #: Descrições dos mods explícitos (com os valores rolados) usadas para medir a força do anúncio.
+    explicit_mods: list[str] = Field(default_factory=list)
 
 
 class StatFilter(BaseModel):

@@ -11,6 +11,7 @@ import pytest
 from poe2loot import app as appmod
 from poe2loot.app import AppState
 from poe2loot.config import load_config
+from poe2loot.pricing.statistics import PRICING_MODEL_VERSION
 from poe2loot.sounds import build_wav, ensure_wav
 
 
@@ -335,9 +336,9 @@ def test_cached_valuation_requires_current_pricing_version(tmp_path: Path) -> No
             )
             return int(cur.lastrowid or 0)
 
-        insert_raw(json.dumps({"details": {"pricing_version": "4"}}))
+        insert_raw(json.dumps({"details": {"pricing_version": "5"}}))
         assert app.find_cached_valuation("fp-cache", 999) is None
-        new_raw = json.dumps({"details": {"pricing_version": "5"}})
+        new_raw = json.dumps({"details": {"pricing_version": PRICING_MODEL_VERSION}})
         new_id = insert_raw(new_raw)
         assert app.find_cached_valuation("fp-cache", 999) == new_raw
         # o proprio item novo nao conta como cache; o antigo sem versao e ignorado

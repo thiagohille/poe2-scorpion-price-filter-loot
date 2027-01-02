@@ -1,0 +1,27 @@
+Item Class: Spears
+Rarity: Rare
+Ghoul Edge
+Bladed Spear
+--------
+Physical Damage: 33-62
+Cold Damage: 17-29 (cold)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.50
+--------
+Requires: Level 54, 20 (augmented) Str, 50 (augmented) Dex
+--------
+Item Level: 68
+--------
+{ Implicit Modifier }
+18(15-20)% of Blood Loss on enemies Leeched as Life on Killing Blow
+--------
+Grants Skill: Spear Throw
+--------
+{ Prefix Modifier "Freezing" (Tier: 6) — Damage, Elemental, Cold, Attack }
+Adds 17(17-20) to 29(26-32) Cold Damage
+{ Suffix Modifier "of the Worthy" (Tier: 5) }
+15% reduced Attribute Requirements
+{ Suffix Modifier "of the Lynx" (Tier: 7) — Attribute }
++9(9-12) to Dexterity
+{ Suffix Modifier "of the Arid" (Tier: 3) — Mana, Physical, Attack }
+Leeches 6.02(6-6.9)% of Physical Damage as Mana

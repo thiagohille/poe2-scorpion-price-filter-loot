@@ -12,6 +12,7 @@ from poe2loot.market.queries import (
     type_query,
     unique_query,
     waystone_query,
+    weapon_equipment_filters,
 )
 from poe2loot.models.item import ItemFamily, ItemRarity, ParsedItem
 from poe2loot.models.market import StatFilter
@@ -110,6 +111,20 @@ def test_rare_like_query_equipment_filters_and_defence_bands() -> None:
     # Sem defesas (anéis, amuletos, cintos, tablets) não adiciona filtro.
     assert defence_equipment_filters(ParsedItem(item_class="Rings")) == {}
     assert defence_equipment_filters(armour, 0) == {}
+
+
+def test_weapon_equipment_filters_use_total_dps_band() -> None:
+    spear = ParsedItem(
+        item_class="Spears",
+        weapon={"physical_dps": 71.25, "elemental_dps": 34.5, "total_dps": 105.75},
+    )
+    assert weapon_equipment_filters(spear, 0.75) == {"dps": {"min": 79, "max": 141}}
+    # Sceptros/armas sem DPS calculado não recebem filtro de DPS.
+    sceptre = ParsedItem(item_class="Sceptres", weapon={})
+    assert weapon_equipment_filters(sceptre, 0.75) == {}
+    assert weapon_equipment_filters(spear, 0.0) == {}
+    query = rare_like_query("Bladed Spear", equipment_filters={"dps": {"min": 79, "max": 141}})
+    assert query["query"]["filters"]["equipment_filters"]["filters"] == {"dps": {"min": 79, "max": 141}}
 
 
 def test_category_for_item_maps_gear_and_weapons() -> None:
