@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.8.10` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.9.0` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -652,7 +652,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.8.10 (public beta).
+- **This guide version:** v0.9.0 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 

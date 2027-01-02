@@ -1,4 +1,24 @@
 {
+  "0.9.0": {
+    "date": "2026-01-02",
+    "highlights": {
+      "pt-BR": [
+        "Preço de raros agora considera a força real do item: armas ganham faixa de DPS (75%-133%) e o preço sugerido usa o percentil de força dos mods do item na amostra de comparáveis — raros fracos não herdam mais o preço de anúncios muito melhores da mesma base.",
+        "Anúncios baratos legítimos (ex.: 1 Ex) não são mais descartados pelo piso anti-price-fixer em raros; casos reais: Ghoul Edge 342 Ex -> 1 Ex, Agony Stride 95 Ex -> 1 Ex, Gale Road 139 Ex -> 9 Ex, Wrath Knell 129 Ex -> 6 Ex.",
+        "Modelo de preço v6: ao atualizar, recopie os itens para recalcular os preços (o cache antigo é invalidado) e o ranking histórico da liga é zerado uma vez, passando a ser preenchido só com os preços novos."
+      ],
+      "en": [
+        "Rare prices now consider the item's real strength: weapons get a DPS band (75%-133%) and the suggested price uses the item's mod-strength percentile within the comparable sample — weak rares no longer inherit prices from much better listings of the same base.",
+        "Legitimate cheap listings (e.g. 1 Ex) are no longer dropped by the anti-price-fixer floor for rares; real cases: Ghoul Edge 342 Ex -> 1 Ex, Agony Stride 95 Ex -> 1 Ex, Gale Road 139 Ex -> 9 Ex, Wrath Knell 129 Ex -> 6 Ex.",
+        "Pricing model v6: after updating, recopy items to recalculate prices (the old cache is invalidated) and the league podium is reset once, then rebuilt only from the new prices."
+      ],
+      "es": [
+        "El precio de los raros ahora considera la fuerza real del objeto: las armas reciben una banda de DPS (75%-133%) y el precio sugerido usa el percentil de fuerza de los mods del objeto en la muestra comparable — los raros débiles ya no heredan el precio de anuncios mucho mejores de la misma base.",
+        "Los anuncios baratos legítimos (ej.: 1 Ex) ya no son descartados por el piso anti-price-fixer en raros; casos reales: Ghoul Edge 342 Ex -> 1 Ex, Agony Stride 95 Ex -> 1 Ex, Gale Road 139 Ex -> 9 Ex, Wrath Knell 129 Ex -> 6 Ex.",
+        "Modelo de precio v6: tras actualizar, vuelve a copiar los objetos para recalcular los precios (la caché antigua se invalida) y el podio de la liga se borra una vez, para llenarse solo con los precios nuevos."
+      ]
+    }
+  },
   "0.8.10": {
     "date": "2026-12-29",
     "highlights": {

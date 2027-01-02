@@ -3,6 +3,18 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.9.0] - 2026-01-02 (public beta)
+
+- **Pricing model v6 - rare items are now compared by real item strength, not only matching minimum mods:**
+  - **Weapon DPS band:** rare weapons with parsed damage now add `equipment_filters.dps` at 75%-133% of the item's total DPS (same band ratio as defences). A 105.75 DPS Bladed Spear no longer gets compared with 200+ DPS weapons just because they share two mods.
+  - **Strength-ranked `balanced` price:** the Trade2 fetch now keeps each listing's explicit mod descriptions (`Listing.explicit_mods`); the engine scores them with the same per-slot weights/factors used for the user's item and picks the price at the price percentile equal to 75% of the item's strength percentile in the clean sample (weakest -> cheapest valid listing; median -> ~p37.5; strongest -> p75). Listings without explicit mods fall back to the previous `p25 + 25% x (median - p25)` formula.
+  - **Cheap legitimate listings are no longer discarded for rares:** the median/p25 anti-price-fixer floor is skipped for rare items with strength ranking (it was dropping genuine 1 Ex asks when comparables were stronger, more expensive items); IQR x 1.5, seller collapse and the 5-day age filter still apply. For other families the floor is anchored to p25 (2% of p25) instead of the raw median.
+  - **Pricing model bump v5 -> v6:** cached v5 valuations are not reused (recopy items to reprice). The league podium resets once on the first start of v0.9.0 and is rebuilt only from v6 valuations.
+- **Validation (live, Conquerors of Wraeclast; 1 Div = 370.81 Ex, 1 chaos = 20.82 Ex):** Ghoul Edge 342 Ex -> **1 Ex (junk)**; Agony Stride 95 Ex -> **1 Ex (junk)**; Gale Road 139.5 Ex -> **9 Ex (junk)**; Wrath Knell 128.9 Ex -> **6 Ex (junk)**; Dusk Ram 15.7 Ex -> **1 Ex (junk)**.
+- **Tests:** 184 passing (new weapon DPS-band, strength-rank pricing, no-floor, scoring/description and listing parity tests; fixtures `rare_bladed_spear_ghoul_edge.txt`, `rare_boots_agony_stride.txt`); ruff/mypy/JS clean.
+
+[0.9.0]: ../../releases/tag/v0.9.0
+
 ## [0.8.10] - 2026-12-29 (public beta)
 
 - **Fixed "Failed to load Python DLL ...\\_MEI...\\python313.dll" after automatic update (reported by tester Bruno):** during an in-app update the old onefile child process launched PowerShell which started the new executable. On Windows the new process inherited PyInstaller's internal environment variables (`_PYI_ARCHIVE_FILE`, `_PYI_APPLICATION_HOME_DIR`, `_PYI_PARENT_PROCESS_LEVEL`, `_PYI_SPLASH_IPC`), and because the target executable path/archive name is the same, the new bootloader treated itself as a child of the **old** extraction and tried to load `python313.dll` from the old `%TEMP%\\_MEI...` folder, which the old bootloader had already deleted. The app closed with that error; reopening manually worked (new extraction + What's new).
