@@ -92,8 +92,9 @@ class IngestSection(_Model):
 
 class CacheTtlSection(_Model):
     static_data_hours: int = 4
-    search_minutes: int = 60
-    listing_fetch_minutes: int = 30
+    # Buscas/listagens frescas: evita reaproveitar anúncios antigos entre sessões/capturas.
+    search_minutes: int = 10
+    listing_fetch_minutes: int = 10
     scout_minutes: int = 20
 
 
@@ -105,7 +106,8 @@ class BudgetSection(_Model):
 
 
 class QuerySection(_Model):
-    status: Literal["online", "any"] = "online"
+    # "any" inclui anúncios de vendedores offline (como o Mercado do jogo); "online" restringe demais a amostra.
+    status: Literal["online", "any"] = "any"
     collapse_by_account: bool = True
     sort: Literal["price_asc"] = "price_asc"
 
@@ -113,7 +115,7 @@ class QuerySection(_Model):
 class MarketSection(_Model):
     trade2_base_url: str = "https://www.pathofexile.com/api/trade2"
     scout_base_url: str = "https://api.poe2scout.com"
-    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.8 (local; passive price checker)"
+    user_agent: str = "PoE2-Scorpion-PriceFilterLoot/0.9 (local; passive price checker)"
     cache_ttl: CacheTtlSection = Field(default_factory=CacheTtlSection)
     budget: BudgetSection = Field(default_factory=BudgetSection)
     query: QuerySection = Field(default_factory=QuerySection)

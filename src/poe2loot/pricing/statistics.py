@@ -10,18 +10,15 @@ from datetime import datetime
 from poe2loot.models.valuation import Confidence, Tier
 
 #: Versão do modelo de precificação; valuations antigos sem esta versão não são reutilizados do cache.
-PRICING_MODEL_VERSION = "6"
+PRICING_MODEL_VERSION = "7"
 
 #: Acima desta dispersão (faixa p25-p75 / mediana) a amostra é larga demais para confiança média.
 MEDIUM_MAX_DISPERSION = 1.0
 
-#: Estratégia `balanced`: parte do p25 e sobe só 25% do caminho até a mediana.
-#: Anúncios são preços pedidos (não vendas); o terço inferior da faixa vende de fato.
+#: Na estratégia `balanced` com força dos mods, o peso do caminho p25→mediana é proporcional ao
+#: rank suavizado (`BALANCED_P25_WEIGHT * rank`, no máximo o peso clássico de 25%).
 BALANCED_P25_WEIGHT = 0.25
-
-#: Na estratégia `balanced` com força dos mods, o preço fica no percentil de preço igual a
-#: 75% do percentil de força do item (mais fraco → menor anúncio; mediano → ~p37,5; mais forte → p75).
-BALANCED_STRENGTH_WEIGHT = 0.75
+STRENGTH_RANK_PRIOR = 1.0
 
 
 @dataclass(frozen=True)
@@ -214,23 +211,25 @@ def choose_price_ranked(
     """Preço `balanced` ajustado pela posição do item na força dos comparáveis.
 
     `priced_scores` são pares (preço_em_ex, força_de_mods_do_anúncio) da amostra limpa.
-    A busca por raros exige "pelo menos" os mods do item; por isso os comparáveis podem ser
-    todos mais fortes (ex.: armas com DPS/mod muito maior) e a mediana dos pedidos infla o
-    preço de um item fraco. Aqui o percentil de força do item na amostra define o percentil
-    de preço (75% dele): item mais fraco que todos → menor anúncio válido; mediano → ~p37,5;
-    mais forte que todos → p75. Devolve (preço, percentil_de_força) ou None para fallback.
+    A busca por raros exige "pelo menos" os mods do item; os comparáveis podem ser mais
+    fortes/mais caros que o item. O preço parte do p25 e sobe até 25% do caminho até a
+    mediana, proporcionalmente ao rank de força suavizado (`BALANCED_P25_WEIGHT * rank`):
+    item mais fraco que a amostra fica no p25; item forte chega ao clássico
+    `p25 + 25% * (mediana - p25)`. O preço fica sempre dentro de [p25, mediana] ⊆ [p25, p75],
+    então nunca contradiz a faixa exibida nem herda o topo de preços de anúncios melhores.
+    Devolve (preço, percentil_de_força) ou None para fallback.
     """
     if strategy != "balanced" or not priced_scores:
         return None
     scores = [score for _, score in priced_scores]
     below = sum(1 for score in scores if score < item_score)
     equal = sum(1 for score in scores if score == item_score)
-    rank = (below + 0.5 * equal) / len(scores)
+    rank = (below + 0.5 * equal + 0.5 * STRENGTH_RANK_PRIOR) / (len(scores) + STRENGTH_RANK_PRIOR)
     prices = sorted(price for price, _ in priced_scores)
-    if rank <= 0:
-        price = prices[0]
-    else:
-        price = percentile(prices, 100.0 * BALANCED_STRENGTH_WEIGHT * rank)
+    p25 = percentile(prices, 25.0)
+    median = percentile(prices, 50.0)
+    weight = BALANCED_P25_WEIGHT * rank
+    price = p25 + weight * (median - p25)
     return round(price, 4), round(rank, 4)
 
 

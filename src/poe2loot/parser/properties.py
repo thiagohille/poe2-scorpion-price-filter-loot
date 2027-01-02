@@ -32,8 +32,13 @@ PROPERTY_PREFIXES: tuple[str, ...] = (
     "evasion rating:",
     "energy shield:",
     "ward:",
+    "runic ward:",
     "block chance:",
     "spirit:",
+    "grants skill:",
+    "revives available:",
+    "monster effectiveness:",
+    "waystone drop chance:",
     "requires:",
     "requirements:",
     "level:",
@@ -59,6 +64,7 @@ PROPERTY_PREFIXES: tuple[str, ...] = (
 
 NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 PAIR_RE = re.compile(r"([\d.,]+)\s*[-–]\s*([\d.,]+)")
+PROPERTY_LINE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9 ()/'%+\-]{0,60}:\s*")
 
 
 def is_flag_section(lines: list[str]) -> bool:
@@ -66,10 +72,15 @@ def is_flag_section(lines: list[str]) -> bool:
 
 
 def looks_like_properties(lines: list[str]) -> bool:
-    """True se todas as linhas da seção começam com uma chave de propriedade conhecida."""
-    if not lines:
+    """True se todas as linhas da seção são `Chave: valor` (propriedades/requisitos).
+
+    Ser tolerante a chaves novas (ex.: `Runic Ward:`, `Grants Skill:`) evita que uma
+    linha de propriedade desconhecida derrube a seção inteira e vire "mod" falso.
+    """
+    cleaned = [line.strip() for line in lines if line.strip()]
+    if not cleaned:
         return False
-    return all(line.strip().lower().startswith(PROPERTY_PREFIXES) for line in lines)
+    return all(PROPERTY_LINE_RE.match(line) for line in cleaned)
 
 
 def _to_float(value: str) -> float | None:
@@ -137,8 +148,9 @@ def apply_properties(lines: list[str], item: ParsedItem) -> None:
 
 
 def _parse_inline_requirements(value: str, item: ParsedItem) -> None:
-    # Formatos reais do PoE 2: "Requires: Level 61, 81 (unmet) Dex" / "Level 48" / "Level 65, 100 Str, 45 Int".
-    pattern = r"(level|str|dex|int)\s*:?\s*(\d+)|(\d+)\s*(?:\(unmet\)\s*)?(level|str|dex|int)\b"
+    # Formatos reais do PoE 2: "Requires: Level 61, 81 (unmet) Dex" / "Level 48" /
+    # "Level 65, 100 Str, 45 Int" / "Level 54, 20 (augmented) Str, 50 (augmented) Dex".
+    pattern = r"(level|str|dex|int)\s*:?\s*(\d+)|(\d+)\s*(?:\((?:unmet|augmented)\)\s*)?(level|str|dex|int)\b"
     for match in re.finditer(pattern, value, re.IGNORECASE):
         if match.group(1):
             name, number = match.group(1), match.group(2)
@@ -207,7 +219,7 @@ def _apply_property(key: str, value: str, item: ParsedItem) -> None:
         number = _to_int(value)
         if number is not None:
             item.defences["energy_shield"] = float(number)
-    elif key == "ward":
+    elif key in ("ward", "runic ward"):
         number = _to_int(value)
         if number is not None:
             item.defences["ward"] = float(number)

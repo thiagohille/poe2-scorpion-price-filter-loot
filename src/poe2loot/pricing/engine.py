@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Any
@@ -58,6 +58,30 @@ STRATEGY_LABELS: dict[str, str] = {
     "quick_sale": "percentil 25 (venda rápida)",
     "patient": "percentil 75 (paciente)",
 }
+
+
+def sample_fetch_ids(ids: Sequence[str], limit: int) -> list[str]:
+    """Escolhe até `limit` ids distribuídos ao longo da lista ordenada por preço.
+
+    A busca do Trade2 devolve os ids ordenados do mais barato para o mais caro (até ~50).
+    Pegar só os N primeiros (mais baratos) enviesa o preço para baixo em bases populares;
+    amostrar de forma espaçada cobre do anúncio mais barato até o mais caro da lista.
+    """
+    if limit <= 0 or not ids:
+        return []
+    if len(ids) <= limit:
+        return list(ids)
+    if limit == 1:
+        return [ids[0]]
+    step = (len(ids) - 1) / (limit - 1)
+    picked: list[str] = []
+    seen: set[int] = set()
+    for position in range(limit):
+        index = round(position * step)
+        if index not in seen:
+            seen.add(index)
+            picked.append(ids[index])
+    return picked
 
 
 @dataclass
@@ -148,7 +172,7 @@ class PricingEngine:
         result.trade_url = self._trade2.trade_url(self._config.league, search.search_id)
 
         batches = max(1, self._config.market.budget.fetch_batches_per_item)
-        ids = search.ids[: batches * 10]
+        ids = sample_fetch_ids(search.ids, batches * 10)
         listings: list[Listing] = []
         for start in range(0, len(ids), 10):
             chunk = ids[start : start + 10]
@@ -298,9 +322,13 @@ class PricingEngine:
             for quote in included:
                 if quote.listing_id and quote.listing_id in result.listing_scores and quote.price_ex is not None:
                     priced_scores.append((float(quote.price_ex), result.listing_scores[quote.listing_id]))
-            # Anúncios sem mods explícitos (ex.: raros não identificados) não têm força calculada:
-            # ficam fora do ranking. Sem pelo menos 2 anúncios pontuados, mantém a fórmula clássica.
-            if len(priced_scores) >= 2:
+            # O ranking de força só vale se TODOS os anúncios mantidos têm mods explícitos
+            # disponíveis e há amostra mínima; senão (ex.: raros não identificados), fallback clássico.
+            if (
+                len(included) == summary.n
+                and len(priced_scores) == len(included)
+                and len(priced_scores) >= self._pricing.min_samples
+            ):
                 ranked = choose_price_ranked(priced_scores, item_mod_score, strategy=self._pricing.strategy)
                 if ranked is not None:
                     chosen, strength_rank = ranked
@@ -313,6 +341,9 @@ class PricingEngine:
             high_threshold_exalted=self._high_threshold_ex(),
         )
         confidence = confidence_from_summary(summary, min_samples=self._pricing.min_samples)
+        stale_sample = any("recente insuficiente" in note for note in result.notes)
+        if stale_sample:
+            confidence = Confidence.LOW
         label = STRATEGY_LABELS.get(self._pricing.strategy, self._pricing.strategy)
         if strength_rank is not None:
             label = "preço para vender (ajustado à força do item na amostra)"
@@ -330,6 +361,8 @@ class PricingEngine:
             "pricing_version": PRICING_MODEL_VERSION,
             "summary": asdict(summary),
         }
+        if stale_sample:
+            details["stale_sample"] = True
         if item_mod_score is not None:
             details["item_mod_score"] = round(item_mod_score, 4)
         if strength_rank is not None:

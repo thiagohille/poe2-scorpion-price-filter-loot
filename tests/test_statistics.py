@@ -151,14 +151,12 @@ def test_floor_is_anchored_to_lower_quartile_not_inflated_median() -> None:
 def test_choose_price_ranked_uses_item_strength_percentile() -> None:
     priced = [(1.0, 30.0), (20.0, 24.0), (30.0, 22.0), (40.0, 18.0), (100.0, 10.0)]
     weakest = choose_price_ranked(priced, 5.0)
-    assert weakest == (1.0, 0.0)
+    # p25=20, mediana=30; item mais fraco (rank 0,0833) sobe só ~2% do caminho até a mediana.
+    assert weakest == (20.2083, 0.0833)
     strongest = choose_price_ranked(priced, 50.0)
-    assert strongest == (40.0, 1.0)  # percentil 75 do preço ordenado
+    assert strongest == (22.2917, 0.9167)  # quase o clássico p25 + 25% até a mediana (22,5)
     middle = choose_price_ranked(priced, 22.0)
-    assert middle is not None
-    price, rank = middle
-    assert rank == 0.5
-    assert price == pytest.approx(percentile([1.0, 20.0, 30.0, 40.0, 100.0], 37.5))
+    assert middle == (21.25, 0.5)  # rank 0,5 → p25 + 12,5% até a mediana
     assert choose_price_ranked(priced, 22.0, strategy="quick_sale") is None
     assert choose_price_ranked([], 22.0) is None
 

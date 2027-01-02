@@ -327,7 +327,7 @@ Veja [Resolução de tela e calibração](#11-resolução-de-tela-e-calibração
 
 ### 8.10 Rodapé
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.9.0` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.9.1` (o ano é fixo; a versão vem de `/api/state` e acompanha a versão do app).
 
 ---
 
@@ -337,17 +337,17 @@ O preço sugerido é uma **estimativa estatística** baseada em anúncios reais 
 
 1. **Identificação do item:** o parser em inglês extrai classe, raridade, nome, base, ilvl, propriedades (incluindo dano físico/elemental e chance de crítico da arma, que não são tratados como mods), requisitos e modificadores (incluindo tiers e faixas de rolagem). Para itens mágicos/normais sem linha de base, o catálogo tenta inferir a base pelo nome.
 2. **Montagem da busca:** o app escolhe a estratégia por família:
-   - **unique** (nome + base, depois base); **rare** (primeiro pela mesma base do item — `type` + raridade + modificadores com pesos por slot e similaridade de ~80%; life leech pesa mais que mana leech em armas —, com faixa de defesa total de ~75%-133% para peças com defesa e faixa de DPS total de ~75%-133% para armas com dano; só cai para a categoria ampla se a mesma base não tiver nenhum anúncio utilizável); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base).
-3. **Coleta:** busca no Trade2 (status online, ordenado por preço, colapso por conta) e baixa até 2 lotes de 10 anúncios (os mais baratos primeiro).
+   - **unique** (nome + base, depois base); **rare** (primeiro pela mesma base do item — `type` + raridade + modificadores com pesos por slot e similaridade de ~80%; life leech pesa mais que mana leech em armas —, com faixa de defesa total de ~75%-133% para peças com defesa e faixa de DPS total de ~75%-133% para armas com dano; só cai para a categoria ampla se a mesma base não tiver nenhum anúncio utilizável); **waystone** (por tier); **tablet** (tratado como raro); **commodity** (moedas via taxa de referência do PoE2Scout ou mercado); **gema** (tipo + nível). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base). Mods locais de armadura/arma (ex.: `+# to Armour`, `#% increased Armour`, `#% increased Attack Speed`) usam o stat `(Local)` correspondente do Trade2 para casar com os anúncios.
+3. **Coleta:** busca no Trade2 com `status: any` (inclui anúncios de vendedores offline, como o Mercado do jogo), ordenada por preço e com colapso por conta; baixa até 2 lotes de 10 anúncios amostrados ao longo dos ~50 primeiros resultados (do mais barato ao mais caro dessa faixa, não só os 10 mais baratos). Caches de busca/listagem duram 10 minutos.
 4. **Limpeza anti-price-fixer / anúncios suspeitos:**
    - colapsa anúncios do mesmo vendedor (fica só o mais barato da conta);
-   - ignora anúncios com mais de **5 dias** quando há amostra recente suficiente (senão mantém com aviso);
+   - ignora anúncios com mais de **5 dias** quando há amostra recente suficiente (senão mantém com aviso e força confiança baixa);
    - descarta outliers por IQR × 1,5 (corta tanto iscas muito baixas quanto pedidos irreais muito altos);
    - em raros com ranking de força o piso anti-price-fixer por mediana/p25 não é aplicado (ele descartava anúncios baratos legítimos, ex.: 1 Ex em itens fracos); nas demais famílias (ex.: únicas) aplica piso de **2% do p25** para descartar anúncios-isca absurdamente baixos (ex.: 1 Ex num item de 100 Ex). O IQR × 1,5 continua removendo outliers extremos.
-5. **Preço sugerido (estratégia `balanced`, padrão):** para itens raros, o app pontua os mods de cada anúncio comparável com os mesmos pesos por slot e usa o **percentil de força do item na amostra**: o preço fica no percentil de preço igual a 75% desse percentil (item mais fraco que todos → menor anúncio válido; item mediano → ~p37,5; item mais forte que todos → p75). Isso evita que um raro fraco (ex.: sem movement speed ou com DPS baixo) herde o preço de anúncios muito melhores que casaram só pelos 2-3 mods mínimos da busca. Quando a força não está disponível (ex.: anúncios sem mods explícitos), o fallback é `preço = p25 + 25% × (mediana − p25)`. `quick_sale` usa p25 e `patient` usa p75 (configuráveis em `config.yaml`).
+5. **Preço sugerido (estratégia `balanced`, padrão):** para itens raros, o app pontua os mods de cada anúncio comparável com os mesmos pesos por slot e calcula um **rank de força suavizado** do item na amostra. O preço parte do **p25** e sobe até 25% do caminho até a mediana proporcionalmente a esse rank (`preço = p25 + 25% × rank × (mediana − p25)`): item mais fraco fica no p25; item forte chega ao clássico `p25 + 25% × (mediana − p25)`. Assim o preço fica sempre dentro da faixa p25–p75 e não herda o topo de anúncios melhores. Sem força disponível (ex.: anúncios sem mods explícitos), usa `p25 + 25% × (mediana − p25)`. `quick_sale` usa p25 e `patient` usa p75 (configuráveis em `config.yaml`).
 6. **Faixa p25–p75:** são os percentis 25 e 75 da **amostra limpa** de anúncios (25% dos anúncios válidos ficam abaixo do p25 e 25% acima do p75) — é a dispersão real do mercado, não uma margem inventada. Use-a para escolher entre vender rápido (perto do p25), justo (sugerido) ou esperar (perto do p75).
 7. **Conversão:** moeda base Exalted; o câmbio da sessão (PoE2Scout) converte para Chaos e Divine; valores = 1 Divine são exibidos em Divine, abaixo disso em Exalted, com equivalências nas três moedas.
-8. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca: alta (10+ anúncios e dispersão ≤ 0,5), média (5+ e dispersão ≤ 1,0) ou baixa (menos de 5 anúncios ou dispersão > 1,0).
+8. **Confiança:** calculada apenas da amostra final limpa (`n` e dispersão), nunca do número de relaxamentos de busca: alta (10+ anúncios e dispersão ≤ 0,5), média (5+ e dispersão ≤ 1,0) ou baixa (menos de 5 anúncios ou dispersão > 1,0). Se a amostra recente for insuficiente e anúncios antigos forem mantidos, a confiança é forçada para baixa.
 9. **Falhas / sem preço:** anúncios em moedas de barter (ex.: `waystone-10`) não são convertidos → o item fica **Sem preço**; itens sem anúncios suficientes também. O motivo aparece junto ao item.
 
 > **Importante:** preços de PoE 2 mudam rápido (especialmente no começo de liga). Use o botão **abrir Trade** para conferir os anúncios atuais antes de vender ou comprar.
@@ -566,7 +566,7 @@ Pode ser moeda de barter não convertível (`waystone-N`), item sem anúncios su
 O Trade oficial limitou as requisições. O app respeita o limite, dorme o tempo indicado e retoma automaticamente; a contagem regressiva aparece no card. Não é preciso reiniciar; evite copiar dezenas de itens muito rápido no começo de liga.
 
 **O preço parece errado (muito baixo ou muito alto).**
-O preço sugerido é um valor para vender calculado sobre anúncios válidos após a limpeza anti-price-fixer — para raros, ajustado pela força dos mods do item na amostra (itens fracos ficam perto do menor anúncio válido); anúncios são preços pedidos, não vendas concluídas. Itens raros com mods incomuns podem ter pouca amostra (confiança baixa/média). Confira sempre a faixa p25-p75 e o link do Trade. Se a liga estiver errada, troque em Configurações. Se o câmbio estiver estranho, clique em **↻ Atualizar**.
+O preço sugerido é um valor para vender calculado sobre anúncios válidos após a limpeza anti-price-fixer — para raros, ajustado pela força dos mods do item na amostra (itens fracos ficam no p25 e o preço sempre fica dentro da faixa p25-p75; a busca inclui anúncios online e offline como o Mercado do jogo); anúncios são preços pedidos, não vendas concluídas. Itens raros com mods incomuns podem ter pouca amostra (confiança baixa/média). Confira sempre a faixa p25-p75 e o link do Trade. Se a liga estiver errada, troque em Configurações. Se o câmbio estiver estranho, clique em **↻ Atualizar**.
 
 **Baixei o relatório `.md` e o arquivo não apareceu.**
 Na janela nativa, o clique abre o diálogo **Salvar como**; confirme a pasta escolhida (por padrão, Downloads/Documentos). No modo `--browser`, o download vai para a pasta de downloads do navegador. Se o botão não abrir nada, verifique se o app é a versão atual (o suporte a download no WebView2 foi corrigido na v0.6) e veja `logs\app.log`.
@@ -652,7 +652,7 @@ Abra uma **issue** no GitHub usando o template de bug. Inclua:
 - **Licença do código:** **MIT** (veja [LICENSE](../LICENSE)).
 - **Assets do jogo:** Path of Exile 2, nomes, artes, ícones e marcas pertencem à **Grinding Gear Games** e **não** são cobertos pela licença MIT. Este projeto não é afiliado, patrocinado nem endossado pela GGG.
 - **Dados e serviços:** agradecimentos à comunidade por manter serviços públicos como **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) e os espelhos de arte; e à GGG pelas APIs públicas do Trade.
-- **Versão deste guia:** v0.9.0 (beta público).
+- **Versão deste guia:** v0.9.1 (beta público).
 
 > **Lembrete final:** use a ferramenta de forma **passiva e manual**, pressionando `Ctrl+Alt+C` você mesmo, item por item. Não combine com macros, scripts ou qualquer automação. Boa sorte nas drops! 🎁
 

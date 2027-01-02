@@ -228,14 +228,33 @@ def test_pricing_model_change_clears_podium_history_and_reseeds_current_only(tmp
             ),
         )
         app.set_state_value("podium_model_version", "4")
+        app.db.execute(
+            "INSERT OR REPLACE INTO market_cache(cache_key, source, payload_json, fetched_at, expires_at) "
+            "VALUES (?,?,?,?,?)",
+            ("trade2:search:velho", "trade2", "{}", NOW, NOW),
+        )
+        app.db.execute(
+            "INSERT OR REPLACE INTO market_cache(cache_key, source, payload_json, fetched_at, expires_at) "
+            "VALUES (?,?,?,?,?)",
+            ("trade2:fetch:v2:velho", "trade2", "{}", NOW, NOW),
+        )
+        app.db.execute(
+            "INSERT OR REPLACE INTO market_cache(cache_key, source, payload_json, fetched_at, expires_at) "
+            "VALUES (?,?,?,?,?)",
+            ("trade2:/data/stats", "trade2", "{}", NOW, NOW),
+        )
     finally:
         app.shutdown()
 
     reopened = _make_app(tmp_path)
     try:
-        # modelo mudou (4 -> atual): pódio antigo é apagado e não é re-semeado com itens do modelo anterior
+        # modelo mudou (4 -> atual): pódio antigo é apagado e não é re-semeado com itens do modelo anterior;
+        # buscas/listagens antigas do Trade2 também são limpas (dados estáticos ficam).
         assert reopened.podium_history_top() == []
         assert reopened.get_state_value("podium_model_version") == PRICING_MODEL_VERSION
+        assert reopened.db.fetchone("SELECT 1 FROM market_cache WHERE cache_key = 'trade2:search:velho'") is None
+        assert reopened.db.fetchone("SELECT 1 FROM market_cache WHERE cache_key = 'trade2:fetch:v2:velho'") is None
+        assert reopened.db.fetchone("SELECT 1 FROM market_cache WHERE cache_key = 'trade2:/data/stats'") is not None
         reopened._seed_podium_history()
         assert reopened.podium_history_top() == []
         session_id = reopened.current_session_id()

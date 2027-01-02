@@ -114,7 +114,7 @@ async def test_unique_valuation_cleans_samples_and_suggests_price(
     assert valuation.suggested_amount == 9.0
     assert valuation.suggested_currency == "exalted"
     assert valuation.suggested_text == "9 Exalted Orbs"
-    assert valuation.details["pricing_version"] == "6"
+    assert valuation.details["pricing_version"] == "7"
     assert valuation.low_ex == 9.0 and valuation.high_ex == 11.0
     assert valuation.samples_used == 5
     assert valuation.samples_total == 7
@@ -449,12 +449,13 @@ async def test_rare_ghoul_edge_bladed_spear_uses_dps_band_and_strength_rank(
     valuation = await engine.price(item)
 
     assert valuation.strategy.startswith("rare:")
-    assert valuation.estimated_ex == 1.0  # mais fraco que todos → menor anúncio válido
+    assert valuation.estimated_ex == 2.0208  # item fraco → quase no p25 (2 Ex), nunca o mínimo isolado
     assert valuation.tier == Tier.JUNK
     assert valuation.low_ex == 2.0 and valuation.high_ex == 10.0
+    assert valuation.low_ex <= valuation.estimated_ex <= valuation.high_ex
     assert valuation.details["item_mod_score"] == 12.0
-    assert valuation.details["strength_rank"] == 0.0
-    assert valuation.details["pricing_version"] == "6"
+    assert valuation.details["strength_rank"] == 0.0833
+    assert valuation.details["pricing_version"] == "7"
     query = fake.search_calls[0]
     assert query["query"]["type"] == "Bladed Spear"
     assert query["query"]["filters"]["equipment_filters"]["filters"] == {"dps": {"min": 79, "max": 141}}
@@ -465,6 +466,21 @@ async def test_rare_ghoul_edge_bladed_spear_uses_dps_band_and_strength_rank(
         "explicit.stat_669069897",
         "explicit.stat_3261801346",
     }
+
+
+async def test_rare_stale_sample_forces_low_confidence(
+    clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
+) -> None:
+    config = load_config(project_config_path)
+    item = parse_clipboard(_read(clipboard_dir, "rare_bladed_spear_ghoul_edge.txt"), stats_index)
+    # 3 recentes + 2 antigos (>5 dias): a nota "amostra recente insuficiente" aparece e a confiança cai para baixa.
+    listings = [_listing(float(price), seller=f"r{price}", age_days=1.0) for price in (10.0, 11.0, 12.0)]
+    listings += [_listing(float(price), seller=f"o{price}", age_days=10.0) for price in (13.0, 14.0)]
+    engine, _ = _engine([listings], config)
+    valuation = await engine.price(item)
+    assert any("recente insuficiente" in note for note in valuation.details["notes"])
+    assert valuation.confidence == Confidence.LOW
+    assert valuation.details.get("stale_sample") is True
 
 
 async def test_rare_strength_rank_does_not_apply_price_fixer_floor(
@@ -479,19 +495,20 @@ async def test_rare_strength_rank_does_not_apply_price_fixer_floor(
         "+35% to [Resistances|Cold Resistance]",
     ]
     listings = [
-        _listing(1.0, seller="cheap", mods=strong),
-        *[_listing(price, seller=f"s{price}", mods=strong) for price in (100.0, 200.0, 300.0, 400.0)],
+        _listing(float(price), seller=f"cheap{idx}", mods=strong)
+        for idx, price in enumerate((1.0, 1.0, 1.0, 1.0, 100.0))
     ]
     engine, _ = _engine([listings], config)
     valuation = await engine.price(item)
-    # 1 Ex não é descartado como below_floor: o item (força 16) é mais fraco que os anúncios (força >16).
+    # Os anúncios de 1 Ex não são descartados como below_floor; item mais fraco → p25 da amostra (1 Ex).
     assert valuation.estimated_ex == 1.0
+    assert valuation.low_ex == 1.0
     assert valuation.samples_used == 5
-    assert valuation.details["strength_rank"] == 0.0
+    assert valuation.details["strength_rank"] == 0.0833
     assert all(quote.reason != "below_floor" for quote in valuation.quotes)
 
 
-async def test_rare_strength_rank_prices_strongest_item_at_p75(
+async def test_rare_strength_rank_prices_strongest_item_near_upper_quartile(
     clipboard_dir: Path, stats_index: StatsIndex, project_config_path: Path
 ) -> None:
     config = load_config(project_config_path)
@@ -502,10 +519,12 @@ async def test_rare_strength_rank_prices_strongest_item_at_p75(
     engine, _ = _engine([listings], config)
     valuation = await engine.price(item)
 
-    assert valuation.estimated_ex == 40.0  # percentil 75 = p75
-    assert valuation.details["strength_rank"] == 1.0
+    # Rank suavizado 0,9167 → sobe 22,9% do caminho p25(20)→mediana(30) = 22,29 (dentro de p25..p75).
+    assert valuation.estimated_ex == 22.2917
+    assert valuation.details["strength_rank"] == 0.9167
     assert valuation.low_ex == 20.0 and valuation.high_ex == 40.0
-    assert "percentil 100%" in valuation.reason
+    assert valuation.low_ex <= valuation.estimated_ex <= valuation.high_ex
+    assert "percentil 92%" in valuation.reason
 
 
 async def test_waystone_uses_tier_query(clipboard_dir: Path, project_config_path: Path) -> None:
@@ -625,6 +644,19 @@ async def test_unknown_family_uses_fallback(clipboard_dir: Path, project_config_
     assert valuation.estimated_ex == 13.25
     assert valuation.tier == Tier.MEDIUM
     assert fake.search_calls[0]["query"]["type"] == "Mystery Box"
+
+
+def test_sample_fetch_ids_spreads_across_price_sorted_results() -> None:
+    from poe2loot.pricing.engine import sample_fetch_ids
+
+    ids = [f"id-{i}" for i in range(50)]
+    picked = sample_fetch_ids(ids, 20)
+    assert len(picked) == 20
+    assert picked[0] == "id-0" and picked[-1] == "id-49"
+    assert picked == sorted(picked, key=lambda value: int(value.split("-")[1]))
+    assert sample_fetch_ids(ids[:15], 20) == ids[:15]
+    assert sample_fetch_ids([], 20) == []
+    assert sample_fetch_ids(ids, 0) == []
 
 
 def test_pricing_section_defaults_match_rfc() -> None:

@@ -1,4 +1,24 @@
 {
+  "0.9.1": {
+    "date": "2026-01-02",
+    "highlights": {
+      "pt-BR": [
+        "Auditoria de precificação: a busca agora usa status any (inclui anúncios de vendedores offline, como o Mercado do jogo — Gale Road tinha 5 anúncios online vs 207 no mercado real) e mods locais de armadura/arma (+Armour, % increased Armour, Attack Speed etc.) usam o stat (Local) correto, sem cair para buscas vazias.",
+        "Runic Ward e Grants Skill não viram mais mods falsos (Runic Ward vira defesa/ward e entra na faixa de defesa), e o preço ajustado pela força do item fica sempre dentro da faixa p25-p75; amostra sem anúncios recentes força confiança baixa e o preço usa amostragem distribuída dos resultados.",
+        "Modelo de preço v7: ao atualizar, recopie os itens para recalcular os preços (cache antigo invalidado) e o ranking histórico da liga é zerado uma vez, sendo preenchido só com os preços novos."
+      ],
+      "en": [
+        "Pricing audit: searches now use status any (includes offline sellers' listings, like the in-game Market — Gale Road had 5 online listings vs 207 in the real market) and local armour/weapon mods (+Armour, % increased Armour, Attack Speed etc.) use the correct (Local) stat instead of falling back to empty searches.",
+        "Runic Ward and Grants Skill no longer become fake mods (Runic Ward becomes ward defence and joins the defence band), and the strength-adjusted price always stays inside the p25-p75 range; a sample without enough recent listings forces low confidence and fetch sampling is spread across results.",
+        "Pricing model v7: after updating, recopy items to recalculate prices (old cache invalidated) and the league podium is reset once, then rebuilt only from the new prices."
+      ],
+      "es": [
+        "Auditoría de precios: la búsqueda ahora usa status any (incluye anuncios de vendedores offline, como el Mercado del juego — Gale Road tenía 5 anuncios online vs 207 en el mercado real) y los mods locales de armadura/arma (+Armour, % increased Armour, Attack Speed etc.) usan el stat (Local) correcto, sin caer en búsquedas vacías.",
+        "Runic Ward y Grants Skill ya no se convierten en mods falsos (Runic Ward pasa a defensa ward y entra en la banda de defensa), y el precio ajustado por la fuerza del objeto siempre queda dentro de la banda p25-p75; una muestra sin anuncios recientes fuerza confianza baja y el muestreo de anuncios se reparte entre los resultados.",
+        "Modelo de precio v7: tras actualizar, vuelve a copiar los objetos para recalcular los precios (caché antigua invalidada) y el podio de la liga se borra una vez, para llenarse solo con los precios nuevos."
+      ]
+    }
+  },
   "0.9.0": {
     "date": "2026-01-02",
     "highlights": {

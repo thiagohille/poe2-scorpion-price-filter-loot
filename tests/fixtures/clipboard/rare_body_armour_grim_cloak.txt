@@ -1,0 +1,32 @@
+Item Class: Body Armours
+Rarity: Rare
+Grim Cloak
+Runeforged Abyssal Cuirass
+--------
+Quality: +20% (augmented)
+Armour: 766 (augmented)
+Runic Ward: 361 (augmented)
+--------
+Requires: Level 73, 121 Str
+--------
+Sockets: S S 
+--------
+Item Level: 78
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+18% increased Mana Regeneration Rate (rune)
+--------
+{ Prefix Modifier "Pangolin's" (Tier: 3) — Armour }
++52(42-57) to Armour
+31(27-32)% increased Armour
+{ Prefix Modifier "Crocodile's" (Tier: 1) — Life, Armour }
+41(39-42)% increased Armour
++44(42-49) to maximum Life
+{ Prefix Modifier "Studded" (Tier: 10) — Armour }
++36(28-56) to Armour
+{ Suffix Modifier "of the Lightning" (Tier: 2) — Elemental, Lightning, Resistance }
++37(36-40)% to Lightning Resistance
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++31(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Wrestler" (Tier: 7) — Attribute }
++9(9-12) to Strength

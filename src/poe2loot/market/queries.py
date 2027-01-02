@@ -141,7 +141,7 @@ def build_query(
     category: str | None = None,
     rarity: str | None = None,
     stat_filters: Sequence[StatFilter] = (),
-    status: str = "online",
+    status: str = "any",
     collapse: bool = True,
     misc_filters: Mapping[str, Any] | None = None,
     equipment_filters: Mapping[str, Any] | None = None,
@@ -183,7 +183,7 @@ def build_query(
     return {"query": query, "sort": {"price": "asc"}}
 
 
-def unique_query(item: ParsedItem, *, status: str = "online", collapse: bool = True) -> dict[str, Any]:
+def unique_query(item: ParsedItem, *, status: str = "any", collapse: bool = True) -> dict[str, Any]:
     return build_query(
         name=item.name or None,
         type_text=item.base_type or item.name or None,
@@ -197,7 +197,7 @@ def type_query(
     type_text: str | None,
     *,
     rarity: str | None = None,
-    status: str = "online",
+    status: str = "any",
     collapse: bool = True,
     misc_filters: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -216,7 +216,7 @@ def rare_like_query(
     *,
     category: str | None = None,
     rarity: str | None = "rare",
-    status: str = "online",
+    status: str = "any",
     collapse: bool = True,
     equipment_filters: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -243,11 +243,11 @@ def waystone_type_text(item: ParsedItem) -> str:
     return base or name
 
 
-def waystone_query(item: ParsedItem, *, status: str = "online", collapse: bool = True) -> dict[str, Any]:
+def waystone_query(item: ParsedItem, *, status: str = "any", collapse: bool = True) -> dict[str, Any]:
     return build_query(type_text=waystone_type_text(item) or None, status=status, collapse=collapse)
 
 
-def gem_query(item: ParsedItem, *, status: str = "online", collapse: bool = True) -> dict[str, Any]:
+def gem_query(item: ParsedItem, *, status: str = "any", collapse: bool = True) -> dict[str, Any]:
     type_text = item.name or item.base_type or None
     misc: dict[str, Any] = {}
     if item.gem_level is not None:
@@ -260,7 +260,7 @@ def gem_query(item: ParsedItem, *, status: str = "online", collapse: bool = True
     )
 
 
-def commodity_query(item: ParsedItem, *, status: str = "online", collapse: bool = True) -> dict[str, Any]:
+def commodity_query(item: ParsedItem, *, status: str = "any", collapse: bool = True) -> dict[str, Any]:
     return build_query(type_text=item.name or item.base_type or None, status=status, collapse=collapse)
 
 

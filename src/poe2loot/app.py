@@ -307,6 +307,11 @@ class AppState:
         # entradas antigas foram calculadas com comparações injustas (bases diferentes etc.).
         if self.get_state_value("podium_model_version", "") != PRICING_MODEL_VERSION:
             self.db.execute("DELETE FROM podium_history")
+            # Buscas/listagens em cache do Trade2 também ficam velhas quando o modelo muda.
+            self.db.execute(
+                "DELETE FROM market_cache WHERE source='trade2' AND "
+                "(cache_key LIKE 'trade2:search:%' OR cache_key LIKE 'trade2:fetch:%')"
+            )
             self.set_state_value("podium_model_version", PRICING_MODEL_VERSION)
         self._lock = threading.RLock()
         self._probe = Win32WindowProbe()
@@ -1870,12 +1875,14 @@ class AppState:
         self.db.execute(f"UPDATE session_items SET {columns} WHERE id = ?", (*fields.values(), item_id))
 
     def find_cached_valuation(self, fingerprint: str, exclude_id: int) -> str | None:
+        # Reaproveita apenas valuations da MESMA sessão (mesmo câmbio/mercado da captura).
+        # Entre sessões o item é recalculado para não reaproveitar preço antigo indefinidamente.
         rows = self.db.fetchall(
             "SELECT si.valuation_json FROM session_items si LEFT JOIN sessions s ON s.id = si.session_id "
             "WHERE si.fingerprint = ? AND si.id <> ? AND si.status = 'done' "
-            "AND si.valuation_json IS NOT NULL AND (s.league = ? OR s.league IS NULL) "
+            "AND si.session_id = ? AND si.valuation_json IS NOT NULL AND (s.league = ? OR s.league IS NULL) "
             "ORDER BY si.id DESC LIMIT 50",
-            (fingerprint, exclude_id, self.current_league()),
+            (fingerprint, exclude_id, self.current_session_id(), self.current_league()),
         )
         for row in rows:
             raw = row["valuation_json"]

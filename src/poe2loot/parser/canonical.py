@@ -11,7 +11,31 @@ from poe2loot.models.item import STAT_GROUP_BY_KIND, Modifier
 
 MARKUP_RE = re.compile(r"\[([^\]|]+)\|[^\]]+\]")
 NUMBER_GROUP = r"([+-]?\d+(?:\.\d+)?)"
-CompiledTemplate = tuple[str, str, re.Pattern[str]]  # (stat_id, template, regex)
+@dataclass(frozen=True)
+class CompiledTemplate:
+    stat_id: str
+    template: str
+    regex: re.Pattern[str]
+    local_scope: str | None = None  # None=global; "defence"/"weapon"=variante (Local)
+
+
+#: Escopo das variantes `(Local)` do /data/stats: defesa em peças de armadura/escudo, arma em armas.
+def local_scope_for_template(template: str) -> str:
+    low = template.lower()
+    if "attack speed" in low or "accuracy rating" in low:
+        return "weapon"
+    if any(keyword in low for keyword in ("armour", "evasion", "energy shield", "block chance")):
+        return "defence"
+    return "local"
+
+
+def local_scope_for_slot(slot: str | None) -> str | None:
+    """Escopo local permitido para o slot do item (None = só variantes globais)."""
+    if slot == "weapon":
+        return "weapon"
+    if slot in {"boots", "gloves", "helmet", "body_armour", "offhand"}:
+        return "defence"
+    return None
 
 
 @dataclass(frozen=True)
@@ -76,11 +100,17 @@ class StatsIndex:
                 text = entry.get("text")
                 if not stat_id or not text:
                     continue
+                raw_text = str(text)
+                local_scope: str | None = None
+                pattern_text = raw_text
+                if raw_text.endswith(" (Local)"):
+                    pattern_text = raw_text[: -len(" (Local)")]
+                    local_scope = local_scope_for_template(pattern_text)
                 try:
-                    pattern = compile_template(str(text))
+                    pattern = compile_template(pattern_text)
                 except re.error:
                     continue
-                templates.append((str(stat_id), str(text), pattern))
+                templates.append(CompiledTemplate(str(stat_id), raw_text, pattern, local_scope))
             groups[group_id] = templates
         return cls(groups)
 
@@ -94,7 +124,13 @@ class StatsIndex:
     def group_size(self, group: str) -> int:
         return len(self._groups.get(group, []))
 
-    def match(self, text: str, preferred_groups: Sequence[str] = ()) -> StatMatch | None:
+    def match(
+        self,
+        text: str,
+        preferred_groups: Sequence[str] = (),
+        *,
+        local_scope: str | None = None,
+    ) -> StatMatch | None:
         norm = normalize_ws(text)
         order: list[str] = []
         for group in preferred_groups:
@@ -104,18 +140,28 @@ class StatsIndex:
             if group not in order:
                 order.append(group)
         for group in order:
-            for stat_id, template, pattern in self._groups.get(group, []):
-                found = pattern.match(norm)
-                if found:
-                    values: list[float] = []
-                    for raw in found.groups():
-                        if raw is None:
-                            continue
-                        try:
-                            values.append(float(raw))
-                        except ValueError:
-                            continue
-                    return StatMatch(stat_id=stat_id, template=template, group=group, values=values)
+            global_hit: StatMatch | None = None
+            for template in self._groups.get(group, []):
+                if template.local_scope is not None and template.local_scope != local_scope:
+                    continue
+                found = template.regex.match(norm)
+                if not found:
+                    continue
+                values: list[float] = []
+                for raw in found.groups():
+                    if raw is None:
+                        continue
+                    try:
+                        values.append(float(raw))
+                    except ValueError:
+                        continue
+                hit = StatMatch(stat_id=template.stat_id, template=template.template, group=group, values=values)
+                if template.local_scope is not None:
+                    return hit  # variante (Local) tem prioridade quando o item permite
+                if global_hit is None:
+                    global_hit = hit
+            if global_hit is not None:
+                return global_hit
         return None
 
 
@@ -128,20 +174,29 @@ SYNONYM_REWRITES: tuple[tuple[str, str], ...] = (
 
 
 def _match_with_synonyms(
-    text: str, preferred_groups: Sequence[str], index: StatsIndex
+    text: str,
+    preferred_groups: Sequence[str],
+    index: StatsIndex,
+    *,
+    local_scope: str | None = None,
 ) -> tuple[StatMatch, bool] | None:
     norm = normalize_ws(text)
     lower = f" {norm.lower()} "
     for source, target in SYNONYM_REWRITES:
         if source in lower:
             rewritten = re.sub(re.escape(source), target, f" {norm} ", flags=re.IGNORECASE).strip()
-            found = index.match(rewritten, preferred_groups)
+            found = index.match(rewritten, preferred_groups, local_scope=local_scope)
             if found is not None:
                 return found, True
     return None
 
 
-def canonicalize_modifiers(modifiers: Sequence[Modifier], index: StatsIndex) -> int:
+def canonicalize_modifiers(
+    modifiers: Sequence[Modifier],
+    index: StatsIndex,
+    *,
+    local_scope: str | None = None,
+) -> int:
     """Preenche stat_id/template/values dos mods; retorna a quantidade sem correspondência."""
     unknown = 0
     for modifier in modifiers:
@@ -149,10 +204,10 @@ def canonicalize_modifiers(modifiers: Sequence[Modifier], index: StatsIndex) -> 
         group = STAT_GROUP_BY_KIND.get(modifier.kind)
         if group:
             preferred.append(group)
-        match = index.match(modifier.text, preferred)
+        match = index.match(modifier.text, preferred, local_scope=local_scope)
         negate = False
         if match is None:
-            synonym = _match_with_synonyms(modifier.text, preferred, index)
+            synonym = _match_with_synonyms(modifier.text, preferred, index, local_scope=local_scope)
             if synonym is not None:
                 match, negate = synonym
         if match is None:

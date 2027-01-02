@@ -184,12 +184,62 @@ def test_real_advanced_boots_copy_from_game(clipboard_dir: Path, stats_index: St
     mana, evasion, life, rarity = item.modifiers
     assert mana.stat_id == "explicit.stat_1050105434"
     assert mana.values == [42.0] and mana.ranges == [(35.0, 54.0)] and mana.tags == ["Mana"]
-    assert evasion.stat_id == "explicit.stat_2144192055"
+    # Em botas, "+# to Evasion Rating" é o mod LOCAL (afeta a defesa do próprio item),
+    # que é o stat que os anúncios do Trade2 usam (explicit.stat_53045048).
+    assert evasion.stat_id == "explicit.stat_53045048"
     assert evasion.values == [123.0] and evasion.ranges == [(117.0, 146.0)]
     assert life.stat_id == "explicit.stat_3299347043"
     assert life.values == [34.0] and life.ranges == [(30.0, 39.0)]
     assert rarity.stat_id == "explicit.stat_3917489142"
     assert rarity.values == [14.0] and rarity.ranges == [(11.0, 14.0)]
+
+
+def test_weapon_local_attack_speed_vs_global_on_gloves(stats_index: StatsIndex) -> None:
+    template = """Item Class: {cls}
+Rarity: Rare
+Test Item
+{base}
+--------
+--------
+{{ Suffix Modifier "of Ease" (Tier: 7) }}
+15% increased Attack Speed
+"""
+    weapon = parse_clipboard(template.format(cls="Bows", base="Recurve Bow"), stats_index)
+    gloves = parse_clipboard(template.format(cls="Gloves", base="Silk Gloves"), stats_index)
+    assert weapon.explicit_mods[0].stat_id == "explicit.stat_210067635"  # #% increased Attack Speed (Local)
+    assert gloves.explicit_mods[0].stat_id == "explicit.stat_681332047"  # #% increased Attack Speed (global)
+
+
+def test_grim_cloak_properties_runic_ward_local_armour_and_augmented_requirements(
+    clipboard_dir: Path, stats_index: StatsIndex
+) -> None:
+    item = parse_clipboard(_read(clipboard_dir, "rare_body_armour_grim_cloak.txt"), stats_index)
+    assert item.base_type == "Runeforged Abyssal Cuirass"
+    assert item.item_class == "Body Armours"
+    assert item.slot == "body_armour"
+    assert item.quality == 20
+    assert item.defences == {"armour": 766.0, "ward": 361.0}
+    assert item.requirements == {"level": 73.0, "str": 121.0}
+    assert item.warnings == []
+    # Nenhuma linha de propriedade (Quality/Armour/Runic Ward) vira "mod" falso.
+    assert all(mod.kind == ModifierKind.RUNE or mod.kind == ModifierKind.EXPLICIT for mod in item.modifiers)
+    assert all(not mod.text.startswith(("Quality:", "Armour:", "Runic Ward:")) for mod in item.modifiers)
+    assert len(item.explicit_mods) == 8
+    explicit = {mod.text: mod.stat_id for mod in item.explicit_mods}
+    assert explicit["+52 to Armour"] == "explicit.stat_3484657501"  # # to Armour (Local)
+    assert explicit["+36 to Armour"] == "explicit.stat_3484657501"
+    assert explicit["31% increased Armour"] == "explicit.stat_1062208444"  # #% increased Armour (Local)
+    assert explicit["41% increased Armour"] == "explicit.stat_1062208444"
+    assert explicit["+44 to maximum Life"] == "explicit.stat_3299347043"
+
+
+def test_ghoul_edge_grants_skill_is_property_and_augmented_requirements_parse(
+    clipboard_dir: Path, stats_index: StatsIndex
+) -> None:
+    item = parse_clipboard(_read(clipboard_dir, "rare_bladed_spear_ghoul_edge.txt"), stats_index)
+    assert item.requirements == {"level": 54.0, "str": 20.0, "dex": 50.0}
+    assert item.properties["Grants Skill"] == "Spear Throw"
+    assert all(not mod.text.startswith("Grants Skill") for mod in item.modifiers)
 
 
 def test_real_advanced_quiver_copy_from_game(clipboard_dir: Path, stats_index: StatsIndex) -> None:

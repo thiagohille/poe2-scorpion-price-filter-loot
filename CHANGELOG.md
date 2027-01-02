@@ -3,6 +3,19 @@
 All notable changes to **ScorpioN Price Filter Loot** are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.9.1] - 2026-01-02 (public beta)
+
+- **Pricing correctness audit (Grim Cloak / Gale Road / Agony Stride): fixed four systemic holes that made rare prices diverge from the in-game Market:**
+  - **All listings (status `any`) instead of online-only:** the Trade2 query filtered `status: online`, which hid offline sellers' listings and shrank samples severely (Gale Road: 5 online listings vs **207** with status `any`; the better Rune Spark at 2 Ex was absent). The default query status is now `any`, matching the in-game Market.
+  - **Local stat IDs fixed:** armour/weapon local mods (`+# to Armour`, `#% increased Armour`, `+# to maximum Energy Shield`, `+# to Evasion Rating`, `#% increased Evasion/Attack Speed`, Accuracy, Block) were canonicalized to the **global** stat IDs, so stat-filtered searches returned 0 results and the ladder fell back to `base + rarity`. They now map to the `(Local)` stat IDs for the matching item slots (armour pieces/offhands vs weapons) and to global IDs on accessories.
+  - **Property sections are parsed line-wise and never become fake mods:** added `Runic Ward` → `defences["ward"]` (equipment filter `ward`) and `Grants Skill`/waystone properties; one unknown property line no longer rejects the whole block (Grim Cloak had `Quality`/`Armour: 766`/`Runic Ward: 361` parsed as explicit mods, inflating its strength score and disabling its defence band). `(augmented)` attributes in `Requires:` are parsed too.
+  - **Price/range consistency and robustness:** the strength adjustment now gives `p25 + 25% x smoothed_rank x (median - p25)` (weak item → p25; strong item → the classic `p25 + 25%` toward median), so the suggested price always stays inside p25–p75; it requires at least `min_samples` scored listings and forces low confidence when old listings are kept due to insufficient recent sample. Fetch sampling is spread across the first ~50 price-sorted results instead of only the cheapest 20; search/fetch caches last 10 minutes and are cleared on pricing-model changes; cached valuations are reused only within the same session.
+  - **Pricing model v7 — podium reset once:** cached v6 valuations are recalculated when items are copied again; the league podium resets once on the first start of v0.9.1 and is rebuilt only from v7 prices.
+- **Validation (live, Conquerors of Wraeclast; 1 Div = 373.88 Ex, 1 chaos = 20.84 Ex):** Grim Cloak **30 Ex** (range 20.84–104.21 Ex, 4 mods @ 80%, local armour stats + `ar 574..1022`/`ward 270..482`; was 167 Ex); Gale Road **2 Ex** (range 2–20.84 Ex, junk; matches the 2 Ex Rune Spark; was 42 Ex); Agony Stride **16 Ex** (range 12.92–72.95 Ex; was 1 Ex outside the displayed 67.7–364.7 Ex range); Ghoul Edge **1 Ex** (range 1–4.5 Ex; was 342 Ex in v0.8.10).
+- **Tests:** 189 passing (local stat mapping, Runic Ward/Grants Skill/augmented requirements, status `any`, spread fetch sampling, curved price inside range, stale-sample confidence, cache invalidation on model change and current-session valuation reuse); ruff/mypy/JS clean.
+
+[0.9.1]: ../../releases/tag/v0.9.1
+
 ## [0.9.0] - 2026-01-02 (public beta)
 
 - **Pricing model v6 - rare items are now compared by real item strength, not only matching minimum mods:**

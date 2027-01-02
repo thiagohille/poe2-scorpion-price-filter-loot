@@ -28,6 +28,11 @@ def test_project_config_matches_default_stash_layout(project_config_path: Path) 
     assert cfg.pricing.high_from_divine == 1.0
     assert cfg.pricing.strategy == "balanced"
     assert cfg.market.budget.search_per_session == 500
+    # Busca no mercado real usa status any (inclui anúncios de vendedores offline, como o Mercado do jogo)
+    # e cache curto de buscas/listagens para não reaproveitar anúncios velhos entre capturas.
+    assert cfg.market.query.status == "any"
+    assert cfg.market.cache_ttl.search_minutes == 10
+    assert cfg.market.cache_ttl.listing_fetch_minutes == 10
     # não há mais configuração de automação (Modo B / mouse sintético / kill switch)
     assert not hasattr(cfg, "safety")
     assert not hasattr(cfg.app, "mode")
@@ -45,6 +50,8 @@ def test_minimal_config_uses_defaults(tmp_path: Path) -> None:
     assert cfg.game.process_name == "PathOfExileSteam.exe"
     assert cfg.pricing.junk_below_exalted == 10.0
     assert cfg.pricing.strategy == "balanced"
+    assert cfg.market.query.status == "any"
+    assert cfg.market.cache_ttl.search_minutes == 10
 
 
 def test_local_override_is_deep_merged(tmp_path: Path) -> None:

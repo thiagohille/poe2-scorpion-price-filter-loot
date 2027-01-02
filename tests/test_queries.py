@@ -28,7 +28,7 @@ def test_unique_query_structure(clipboard_dir: Path) -> None:
     query = unique_query(item)
     assert query["sort"] == {"price": "asc"}
     inner = query["query"]
-    assert inner["status"] == {"option": "online"}
+    assert inner["status"] == {"option": "any"}
     assert inner["name"] == "Fixation of Yix"
     assert inner["type"] == "Stellar Amulet"
     assert inner["filters"]["type_filters"]["filters"]["rarity"] == {"option": "unique"}
@@ -200,7 +200,7 @@ def test_build_query_minimal_has_no_type_filters() -> None:
     query = build_query(type_text="Foo")
     assert query == {
         "query": {
-            "status": {"option": "online"},
+            "status": {"option": "any"},
             "type": "Foo",
             "filters": {"trade_filters": {"filters": {"collapse": {"option": "true"}}}},
         },

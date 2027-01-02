@@ -343,6 +343,9 @@ def test_cached_valuation_requires_current_pricing_version(tmp_path: Path) -> No
         assert app.find_cached_valuation("fp-cache", 999) == new_raw
         # o proprio item novo nao conta como cache; o antigo sem versao e ignorado
         assert app.find_cached_valuation("fp-cache", new_id) is None
+        # cache de valuation vale so dentro da mesma sessao (nao reaproveita preco antigo em nova sessao)
+        app.new_session()
+        assert app.find_cached_valuation("fp-cache", 0) is None
     finally:
         app.shutdown()
 

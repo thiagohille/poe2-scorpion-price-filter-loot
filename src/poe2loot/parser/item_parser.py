@@ -6,7 +6,7 @@ import re
 
 from poe2loot.item_catalog import infer_base_type
 from poe2loot.models.item import ItemRarity, Modifier, ParsedItem
-from poe2loot.parser.canonical import StatsIndex, canonicalize_modifiers
+from poe2loot.parser.canonical import StatsIndex, canonicalize_modifiers, local_scope_for_slot
 from poe2loot.parser.families import classify_family, detect_slot
 from poe2loot.parser.modifiers import parse_mod_section
 from poe2loot.parser.properties import (
@@ -96,7 +96,9 @@ def parse_clipboard(text: str, stats_index: StatsIndex | None = None) -> ParsedI
     item.slot = detect_slot(item)
 
     if stats_index is not None:
-        unknown = canonicalize_modifiers(item.modifiers, stats_index)
+        unknown = canonicalize_modifiers(
+            item.modifiers, stats_index, local_scope=local_scope_for_slot(item.slot)
+        )
         if unknown:
             item.warnings.append(f"{unknown} modificador(es) sem stat_id canônico")
         item.warnings.extend(_value_count_mismatches(item.modifiers))

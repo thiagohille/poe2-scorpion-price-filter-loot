@@ -327,7 +327,7 @@ See [Screen resolution and grid calibration](#11-screen-resolution-and-grid-cali
 
 ### 8.10 Footer
 
-`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.9.0` (the year is fixed; the version comes from `/api/state` and follows the app version).
+`ScorpioN PoE 2 Price Filter Loot - 2026 · v0.9.1` (the year is fixed; the version comes from `/api/state` and follows the app version).
 
 ---
 
@@ -337,17 +337,17 @@ The suggested price is a **statistical estimate** based on real official Trade l
 
 1. **Item identification:** the English parser extracts class, rarity, name, base, ilvl, properties (including weapon physical/elemental damage and critical hit chance, which are not treated as mods), requirements and modifiers (including tiers and roll ranges). For magic/normal items without a base line, the catalog infers the base from the name.
 2. **Query building:** the engine picks a strategy per family:
-   - **unique** (name + base, then base); **rare** (same base type first — `type` + rarity + mods with per-slot weights and ~80% similarity; life leech outweighs mana leech on weapons — with a total-defence band of ~75%-133% for armour pieces and a total-DPS band of ~75%-133% for damaging weapons; only falls back to the broad category if the same base has no usable listings); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). When a strict query returns too few listings, the engine relaxes filters in a ladder (e.g. 4 mods → 3 → 2 @ 60% → base).
-3. **Fetching:** Trade2 search (online status, price ascending, collapse by account) and up to 2 batches of 10 listings (cheapest first).
+   - **unique** (name + base, then base); **rare** (same base type first — `type` + rarity + mods with per-slot weights and ~80% similarity; life leech outweighs mana leech on weapons — with a total-defence band of ~75%-133% for armour pieces and a total-DPS band of ~75%-133% for damaging weapons; only falls back to the broad category if the same base has no usable listings); **waystone** (by tier); **tablet** (treated as rare); **commodity** (currencies via PoE2Scout reference rate or market); **gem** (type + level). Se a busca estrita retorna pouco, o motor relaxa filtros em escada (ex.: 4 mods → 3 → 2 @ 60% → base). Local armour/weapon mods (e.g. `+# to Armour`, `#% increased Armour`, `#% increased Attack Speed`) use the matching Trade2 `(Local)` stat so filters match listings.
+3. **Fetching:** Trade2 search with `status: any` (includes offline sellers' listings, like the in-game Market), price ascending and collapse by account; fetches up to 2 batches of 10 listings sampled across the first ~50 results (from cheapest to priciest in that range, not just the 10 cheapest). Search/listing caches last 10 minutes.
 4. **Anti-price-fixer / suspicious-listing cleanup:**
    - collapses listings by seller (keeps the cheapest listing per account);
-   - ignores listings older than **5 days** when there is enough recent sample (otherwise keeps them with a note);
+   - ignores listings older than **5 days** when there is enough recent sample (otherwise keeps them with a note and forces low confidence);
    - removes outliers by IQR × 1.5 (trimming both very low bait listings and unrealistic high asks);
    - for rares with strength ranking the median/p25 anti-price-fixer floor is not applied (it was discarding legitimate cheap asks, e.g. 1 Ex on weak items); for the other families (e.g. uniques) a **2% of p25** floor drops absurd lowball bait listings (e.g. 1 Ex on a 100 Ex item). IQR × 1.5 still removes extreme outliers.
-5. **Suggested price (`balanced` strategy, default):** for rare items, the app scores each comparable listing's mods with the same per-slot weights and uses the **item's strength percentile in the sample**: the price sits at the price percentile equal to 75% of that percentile (item weaker than all → cheapest valid listing; median item → ~p37.5; item stronger than all → p75). This stops a weak rare (e.g. no movement speed or low DPS) from inheriting the price of much better listings that only matched the 2-3 minimum query mods. When strength is unavailable (e.g. listings without explicit mods), the fallback is `price = p25 + 25% × (median − p25)`. `quick_sale` uses p25 and `patient` uses p75 (configurable in `config.yaml`).
+5. **Suggested price (`balanced` strategy, default):** for rare items, the app scores each comparable listing's mods with the same per-slot weights and computes a smoothed **strength rank** for the item in the sample. The price starts at **p25** and climbs up to 25% of the way to the median proportionally to that rank (`price = p25 + 25% × rank × (median − p25)`): a weaker item stays at p25; a strong item reaches the classic `p25 + 25% × (median − p25)`. The price therefore always sits inside p25–p75 and never inherits the top of better listings. When strength is unavailable (e.g. listings without explicit mods), it falls back to `p25 + 25% × (median − p25)`. `quick_sale` uses p25 and `patient` uses p75 (configurable in `config.yaml`).
 6. **p25–p75 range:** these are the 25th and 75th percentiles of the **clean listing sample** (25% of valid listings are below p25 and 25% are above p75) — the real market spread, not an invented margin. Use it to choose between selling fast (near p25), fair (suggested) or waiting (near p75).
 7. **Conversion:** base currency is Exalted; the session exchange rate (PoE2Scout) converts to Chaos and Divine; values = 1 Divine are displayed in Divine, below that in Exalted, with equivalents in all three currencies.
-8. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations: high (10+ listings and spread ≤ 0.5), medium (5+ and spread ≤ 1.0) or low (fewer than 5 listings or spread > 1.0).
+8. **Confidence:** calculated only from the final clean sample (`n` and spread), never from the number of query relaxations: high (10+ listings and spread ≤ 0.5), medium (5+ and spread ≤ 1.0) or low (fewer than 5 listings or spread > 1.0). If recent listings are insufficient and older ones are kept, confidence is forced to low.
 9. **Failures / no price:** barter-currency listings (e.g. `waystone-10`) are not converted → **No price**; items without enough listings also show **No price**, with the reason.
 
 > **Important:** PoE 2 prices move fast (especially at league start). Use the **abrir Trade** button to review current listings before selling or buying.
@@ -566,7 +566,7 @@ It may be an unconvertible barter currency (`waystone-N`), an item with too few 
 The official Trade API rate-limited requests. The app respects the limit, sleeps the indicated time and resumes automatically; the countdown is shown in the card. No restart needed; avoid copying dozens of items very quickly at league start.
 
 **The price looks wrong (too low or too high).**
-The suggested price is a sell-through price computed from valid listings after anti-price-fixer cleanup — for rares, adjusted by the item's mod strength within the sample (weak items land near the cheapest valid listing); listings are asking prices, not completed sales. Rare items with unusual mods may have a small sample (medium/low confidence). Always check the p25-p75 range and the Trade link. If the league is wrong, change it in Settings. If exchange rates look odd, click **↻ Atualizar**.
+The suggested price is a sell-through price computed from valid listings after anti-price-fixer cleanup — for rares, adjusted by the item's mod strength within the sample (weak items stay at p25 and the price always sits inside the p25-p75 range; the search includes online and offline listings like the in-game Market); listings are asking prices, not completed sales. Rare items with unusual mods may have a small sample (medium/low confidence). Always check the p25-p75 range and the Trade link. If the league is wrong, change it in Settings. If exchange rates look odd, click **↻ Atualizar**.
 
 **I downloaded the `.md` report and the file did not appear.**
 In the native window, clicking opens the **Save As** dialog; confirm the destination folder (defaults to Downloads/Documents). In `--browser` mode the download goes to the browser's download folder. If the button does nothing, make sure you are on the current version (WebView2 download support was fixed in v0.6) and check `logs\app.log`.
@@ -652,7 +652,7 @@ Open a GitHub **issue** using the bug report template. Include:
 - **Code license:** **MIT** (see [LICENSE](../LICENSE)).
 - **Game assets:** Path of Exile 2, names, art, icons and trademarks belong to **Grinding Gear Games** and are **not** covered by the MIT license. This project is not affiliated with, sponsored or endorsed by GGG.
 - **Data and services:** thanks to the community for maintaining public services such as **PoE2Scout** (`api.poe2scout.com`), **ExileData** (`data.exiledata.dev`) and art mirrors; and to GGG for the public Trade APIs.
-- **This guide version:** v0.9.0 (public beta).
+- **This guide version:** v0.9.1 (public beta).
 
 > **Final reminder:** use the tool in a **passive, manual** way — press `Ctrl+Alt+C` yourself, item by item. Do not combine it with macros, scripts or any automation. Good luck with your drops! 🎁
 
